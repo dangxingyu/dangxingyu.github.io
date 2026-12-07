@@ -3,6 +3,18 @@ import { BlogPost } from '../types';
 // Blog metadata: local HTML posts or independently hosted articles.
 const blogPostsData: BlogPost[] = [
   {
+    id: 'in-context-weights',
+    title: 'In-Context Weights',
+    slug: 'in-context-weights',
+    url: 'https://dangxingyu.github.io/llm-in-llm-blog/',
+    excerpt: 'We wrote an LLM that serves as a general LLM interpreter: put the weights of another LLM in its prompt, and it runs that model. We ran 13 language models this way, from GPT-2 to the mixture-of-experts Qwen3-30B-A3B, and every next token is the same as with the model run directly.',
+    content: '',
+    publishedAt: '2026-11-30',
+    tags: ['In-Context Weights', 'Interpreters', 'Architecture', 'Language Models'],
+    readingTime: 50,
+    cover: '/covers/blog-in-context-weights.webp',
+  },
+  {
     id: 'megakernel',
     title: 'A Megakernel per Model',
     slug: 'megakernel',
