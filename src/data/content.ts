@@ -102,6 +102,24 @@ export const publications: Publication[] = [
 
 export const talks: Talk[] = [
   {
+    id: "mbzuai-ifm-megakernel-2026",
+    title: "A Megakernel per Model",
+    host: "Institute of Foundation Models, MBZUAI",
+    date: "Dec 3, 2026",
+    year: 2026,
+    url: "/talks/Megakernel-per-Model_Talk_MBZUAI-IFM2026.pdf",
+    linkLabel: "Slides"
+  },
+  {
+    id: "pku-cmlr-batch-size-2026",
+    title: "The Best Optimizer Depends on Batch Size",
+    host: "Center for Machine Learning Research, Peking University",
+    date: "Nov 5, 2026",
+    year: 2026,
+    url: "/talks/Best-Optimizer-Batch-Size_Talk_PKU2026.pdf",
+    linkLabel: "Slides"
+  },
+  {
     id: "lit-power-law-2026",
     title: "The Power of Power Law: Asymmetry Enables Compositional Reasoning",
     host: "ICLR 2026 LIT Workshop",
