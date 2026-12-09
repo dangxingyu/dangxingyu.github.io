@@ -123,7 +123,7 @@ export const talks: Talk[] = [
     id: "lit-power-law-2026",
     title: "The Power of Power Law: Asymmetry Enables Compositional Reasoning",
     host: "ICLR 2026 LIT Workshop",
-    date: "2026",
+    date: "Apr 27, 2026",
     year: 2026,
     url: "/talks/Power-Law_Talk_LIT2026.pdf",
     linkLabel: "Slides"
