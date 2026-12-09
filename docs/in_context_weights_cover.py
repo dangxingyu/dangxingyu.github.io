@@ -1,6 +1,7 @@
 """Ink-wash cover for "In-Context Weights" (笔墨 series): 画中画 — a Mondrian composition in ink whose
 top-right cell has the composition's own proportions and so holds the whole composition again, and again;
-only the innermost cell is red. A model in the prompt of a model. The seal is two nested squares.
+only the innermost cell is red. A model in the prompt of a model. The seal is two nested squares. The banner is a
+wide version: the same language on a painting 3.8 times as wide as it is tall, nested the same way.
 
     python docs/in_context_weights_cover.py <cover.webp> <og.jpg>            # 1600x900 cover + 1200x630 share image
     python docs/in_context_weights_cover.py <banner.webp> - banner           # 2400x480 article banner
@@ -131,6 +132,39 @@ def composition(ink, red, x0, y0, w, depth):
     composition(ink, red, X(1) - nw, Y(0), nw, depth + 1)
 
 
+# The banner's painting, 3.8 times as wide as it is tall: the cover's language with more columns. Fractions of the
+# painting; bars are (orientation, position, from, to, weight, dry end), washes (x0, y0, x1, y1, tone).
+WIDE_BARS = [('v', 0.56, 0, 1, 1.0, True), ('h', 0.44, 0, 1, 1.0, True), ('v', 0.17, 0.44, 1, 1.0, True),
+             ('h', 0.80, 0.56, 1, 1.0, True), ('h', 0.20, 0, 0.56, 0.85, False), ('v', 0.38, 0.44, 1, 0.9, True),
+             ('v', 0.29, 0, 0.20, 0.8, False)]
+WIDE_WASHES = [(0, 0, 0.29, 0.20, 0.13), (0, 0.44, 0.17, 1, 0.84), (0.56, 0.80, 1, 1, 0.38),
+               (0.38, 0.44, 0.56, 1, 0.16)]
+
+
+def wide(ink, red, x0, y0, w, h, depth):
+    """The banner's painting at (x0, y0), w x h. Its top-right cell is 0.44 x 0.44 of it and holds it again; at the
+    third nesting the cell is the red one."""
+    if depth == 3:
+        sd = np.maximum(np.maximum(x0 - XX, XX - x0 - w), np.maximum(y0 - YY, YY - y0 - h)) + 0.4 * COARSE
+        m = np.clip(0.5 - sd / 1.1, 0, 1)
+        pool = np.exp(-((sd + 2.0) / 2.4) ** 2) * (sd < 0)
+        red[:] = np.maximum(red, m * np.clip(0.86 + 0.08 * pool + 0.03 * MOTT, 0, 1))
+        return
+    sc = max(0.35, h / 500)
+    X = lambda f: x0 + f * w
+    Y = lambda f: y0 + f * h
+    lw = max(1.4, 0.027 * h)
+    gap = lw / 2 + max(1.0, 3.0 * sc)
+    side = lambda f, P, lo: P(f) if f in (0, 1) else P(f) + (gap if lo else -gap)
+    for fx0, fy0, fx1, fy1, tone in WIDE_WASHES:
+        wash(ink, side(fx0, X, True), side(fy0, Y, True), side(fx1, X, False), side(fy1, Y, False), tone, sc)
+    for o, pos, a, b, wt, dry in WIDE_BARS:
+        P, Q = (X, Y) if o == 'h' else (Y, X)
+        bar(ink, P(a), P(b), Q(pos), lw * wt, o == 'h', sc, dry=dry and depth == 0)
+    nw = min(X(1) - (X(0.56) + gap), (Y(0.44) - gap - Y(0)) * w / h)
+    wide(ink, red, X(1) - nw, Y(0), nw, nw * h / w, depth + 1)
+
+
 def nested_seal(img, x, y, size):
     """The seal: a square in a square, cut in red (朱文), with the wear of a stone seal at its edges."""
     pad = 6
@@ -158,8 +192,8 @@ def main(out_img, out_jpg):
     ink = np.zeros((H, W), np.float32)
     red = np.zeros((H, W), np.float32)
     if BANNER:
-        composition(ink, red, 1200 - 0.5 * 576, 60, 576, 0)
-        stamp = (2214, 372, 50)
+        wide(ink, red, 410, 46, 1470, 1470 / 3.8, 0)    # ends by x=1880, so the 3:1 phone crop keeps the red cell
+        stamp = (2124, 384, 44)
     else:
         composition(ink, red, 380, 200, 800, 0)
         stamp = (1440, 752, 56)
