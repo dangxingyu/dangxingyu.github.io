@@ -104,7 +104,7 @@ export const talks: Talk[] = [
   {
     id: "neurips-oral-cognitive-well-2026",
     title: "Escaping the Cognitive Well: Efficient Competition Math with Off-the-Shelf Models",
-    host: "NeurIPS 2026",
+    host: "NeurIPS 2026, Atlanta",
     series: "Oral",
     date: "Dec 9, 2026",
     year: 2026,
