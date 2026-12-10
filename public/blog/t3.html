@@ -277,7 +277,6 @@ math .linkable.on { background-color: var(--hl); }
 .refs li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; font: 14px/1.5 var(--sans); margin-top: 10px; scroll-margin-top: 24px; }
 .refs li b { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .refs li:target { background: var(--hl); border-radius: 6px; }
-pre.bib { font: 12.5px/1.6 var(--mono); background: var(--panel); color: var(--ink); padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 16px 0 0; }
 .copyrow { display: flex; justify-content: flex-end; margin-top: 8px; }
 .foot { display: flex; justify-content: flex-end; margin: 40px 0 72px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); }
 
@@ -299,6 +298,29 @@ pre.bib { font: 12.5px/1.6 var(--mono); background: var(--panel); color: var(--i
   /* the TL;DR panel lines up with the card row below it; its text stays in the reading column */
   .tldr { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); padding-left: calc((var(--wide) - var(--col)) / 2); padding-right: calc((var(--wide) - var(--col)) / 2); }
 }
+/* Contents: a list under the masthead on narrow screens, a fixed column left of the figures on wide ones.
+   A rail runs beside the list: grey for the whole post, blue down to the section being read, a thicker mark on that section. */
+.toc { font-family: var(--sans); max-width: var(--col); margin: 26px auto 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { color: var(--muted); text-decoration: none; border: 0; }
+.toc .toc-h { display: block; margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.toc > ol { display: block; position: relative; padding-left: 2px; }
+.toc > ol::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--link), var(--link)) 0 0 / 100% var(--p0, 0px) no-repeat var(--rule); opacity: .55; }
+.toc > ol::after { content: ""; position: absolute; left: -1px; top: var(--p0, 0px); width: 4px; height: var(--p1, 0px); border-radius: 4px; background: var(--link);
+  transition: top .22s ease, height .22s ease; }
+.toc > ol > li > a { display: block; padding: 5px 10px 5px 14px; margin: 1px 0; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.35;
+  transition: color .15s, background-color .15s; }
+.toc > ol > li > a.read { color: var(--text); }
+.toc > ol > li > a:hover { color: var(--ink); background: var(--panel); }
+.toc > ol > li > a.active { color: var(--link); font-weight: 600; background: #eef4fc; }
+@media (min-width: 1180px) {
+  .toc { position: fixed; top: 96px; left: max(12px, calc(50% - var(--wide) / 2 - 248px)); width: min(208px, calc(50vw - var(--wide) / 2 - 28px)); max-width: none; margin: 0; padding: 0;
+         z-index: 30; max-height: calc(100vh - 128px); overflow-y: auto; scrollbar-width: thin; }
+  .toc > ol > li > a { font-size: 13px; }
+}
+@media (min-width: 1400px) { .toc > ol > li > a { font-size: 13.5px; } }
+@media print { .toc { display: none; } }
 /* in-place editing: a small bar for people who can edit the artifact, and outlines on the blocks while editing */
 .t3e { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 50; display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 16px; font: 13px/1 var(--sans); color: var(--muted); background: var(--bg); border: 1px solid var(--rule-2); border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
 .t3e.idle { padding: 4px; }
@@ -332,6 +354,20 @@ pre.bib { font: 12.5px/1.6 var(--mono); background: var(--panel); color: var(--i
     <p class="byline" data-e="e003"><b>Xingyu Dang</b> · Nov 12, 2026</p>
     <p class="soon" data-e="e004">arXiv paper and code repository coming soon.</p>
   </header>
+<nav class="toc" aria-label="Contents">
+  <div class="toc-h">Contents</div>
+  <ol>
+    <li><a href="#overview">TL;DR</a></li>
+    <li><a href="#update">The step</a></li>
+    <li><a href="#first-order">The first-order approximation</a></li>
+    <li><a href="#results">Results on tuned recipes</a></li>
+    <li><a href="#needs">Which tokens do the testing</a></li>
+    <li><a href="#limits">Further discussion</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+    <li><a href="#refs">References</a></li>
+    <li><a href="#cite">Citation</a></li>
+  </ol>
+</nav>
 </div>
 
 <main class="wrap">
@@ -575,15 +611,30 @@ pre.bib { font: 12.5px/1.6 var(--mono); background: var(--panel); color: var(--i
   </ol>
 </section>
 
-<section id="cite">
-  <h2 data-e="e127">Citation</h2>
-<pre class="bib" id="bib">@misc{dang2026t3,
-  title        = {Training-Time Testing for Data-Constrained Pretraining},
-  author       = {Dang, Xingyu},
-  year         = {2026},
-  howpublished = {Blog post}
-}</pre>
-  <div class="copyrow"><button class="pill solid" id="copy-bib">Copy BibTeX</button></div>
+<section id="cite"><h2 data-e="e127">Citation</h2>
+<style>
+.bibcard{margin:18px 0 0;border:1px solid var(--rule,#e4e7ec);border-radius:12px;overflow:hidden;background:var(--bg,#fff)}
+.bibbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--panel,#f3f5f8);border-bottom:1px solid var(--rule,#e4e7ec)}
+.bibtag{font:600 12px/1 var(--sans,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#667080)}
+.bibbar button{display:inline-flex;align-items:center;gap:7px;font:600 13px/1 var(--sans,system-ui,sans-serif);color:var(--ink,#10151c);background:var(--bg,#fff);border:1px solid var(--rule-2,#cdd3dc);border-radius:8px;padding:7px 12px;cursor:pointer;transition:border-color .15s,color .15s}
+.bibbar button:hover{border-color:var(--ink,#10151c)}
+.bibbar button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bibbar button .ok{display:none}
+.bibbar button.done{color:var(--peer,#0f766e);border-color:var(--peer,#0f766e)}
+.bibbar button.done .ok{display:block}.bibbar button.done .cp{display:none}
+pre.bib{font:13px/1.75 var(--mono,ui-monospace,monospace);color:var(--ink,#10151c);background:none;padding:16px 18px 18px;margin:0;border:0;border-radius:0;overflow-x:auto;white-space:pre;tab-size:2}
+pre.bib .bt{color:var(--O,#1f5db8);font-weight:600}pre.bib .bf{color:var(--muted,#667080)}pre.bib .bu{color:var(--O,#1f5db8)}
+</style>
+<div class="bibcard"><div class="bibbar"><span class="bibtag">BibTeX</span><button id="copy-bib" type="button" aria-label="Copy BibTeX"><svg class="cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lab">Copy</span></button></div>
+<pre class="bib" id="bib"><span class="bt">@misc</span>{dang2026t3,
+  <span class="bf">title        =</span> {Training-Time Testing for Data-Constrained Pretraining},
+  <span class="bf">author       =</span> {Dang, Xingyu},
+  <span class="bf">year         =</span> {2026},
+  <span class="bf">month        =</span> nov,
+  <span class="bf">howpublished =</span> {\url{<span class="bu">https://dangxingyu.github.io/blog/t3.html</span>}},
+  <span class="bf">note         =</span> {Blog post}
+}</pre></div>
+<script>(function(){var cb=document.getElementById("copy-bib"),el=document.getElementById("bib");if(!cb||!el)return;var lab=cb.querySelector(".lab"),t0=lab.innerHTML;cb.addEventListener("click",function(){var done=function(){cb.classList.add("done");lab.textContent="Copied";setTimeout(function(){cb.classList.remove("done");lab.innerHTML=t0;},1600);};var fallback=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);lab.textContent="Selected, press \u2318C";};try{navigator.clipboard.writeText(el.textContent).then(done,fallback);}catch(e){fallback();}});})();</script>
   <div class="foot"><a href="#top">Back to top</a></div>
 </section>
 
@@ -1049,14 +1100,23 @@ function wire() {
   document.addEventListener('click', e => {
     if (!e.target.closest('.hit, [data-chart="epochs"]')) document.querySelectorAll('.tip.on').forEach(t => t.classList.remove('on'));
   });
-  // copy BibTeX
-  const cb = document.getElementById('copy-bib');
-  cb.addEventListener('click', () => {
-    const txt = document.getElementById('bib').textContent;
-    const done = () => { cb.textContent = 'Copied'; setTimeout(() => cb.textContent = 'Copy BibTeX', 1600); };
-    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('bib')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); cb.textContent = 'Selected, press ⌘C'; };
-    try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (err) { fallback(); }
-  });
+  // contents: the section being read is marked, and the rail beside the list is filled down to it
+  (function () {
+    const toc = document.querySelector('.toc'), ol = toc && toc.querySelector('ol'), banner = document.querySelector('.post-banner');
+    if (!ol) return;
+    const links = [...ol.querySelectorAll('a')], secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+    const mark = () => {
+      const fixed = getComputedStyle(toc).position === 'fixed', top = Math.max(96, banner ? banner.getBoundingClientRect().bottom + 32 : 0);
+      toc.style.top = fixed ? top + 'px' : ''; toc.style.maxHeight = fixed ? (innerHeight - top - 32) + 'px' : '';
+      let at = 0; const y = innerHeight * 0.3;
+      secs.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= y) at = i; });
+      links.forEach((a, i) => { a.classList.toggle('active', i === at); a.classList.toggle('read', i < at); });
+      ol.style.setProperty('--p0', links[at].offsetTop + 'px'); ol.style.setProperty('--p1', links[at].offsetHeight + 'px');
+    };
+    let pending = false;
+    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; mark(); }); } }, { passive: true });
+    addEventListener('resize', mark); addEventListener('load', mark); mark();
+  })();
   // trailer plays while visible, unless the reader prefers reduced motion
   const vid = document.getElementById('trailer');
   if (vid && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
