@@ -102,6 +102,16 @@ export const publications: Publication[] = [
 
 export const talks: Talk[] = [
   {
+    id: "neurips-oral-cognitive-well-2026",
+    title: "Escaping the Cognitive Well: Efficient Competition Math with Off-the-Shelf Models",
+    host: "NeurIPS 2026",
+    series: "Oral",
+    date: "Dec 9, 2026",
+    year: 2026,
+    url: "/talks/Cognitive-Well_Talk_NeurIPS2026.pdf",
+    linkLabel: "Slides"
+  },
+  {
     id: "mbzuai-ifm-megakernel-2026",
     title: "A Megakernel per Model",
     host: "Institute of Foundation Models, MBZUAI",
