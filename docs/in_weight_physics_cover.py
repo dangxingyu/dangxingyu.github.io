@@ -1,355 +1,293 @@
-"""Ink-wash cover for "In-Weight Physics" (笔墨 series): 权衡 — the steelyard.
+"""Ink-wash cover for "In-Weight Physics" (笔墨 series), concept A: 出格 — out of the grid.
 
-One horizontal stroke is the beam (衡): pressed in wet at the left, then drying along its bristle tracks
-until ~180 hairs fray out into flying white (飞白). From the point a quarter of the way along it (the physics
-is spliced into Qwen3 a quarter of the way up its layers) a hair-thin thread hangs a weight (权), brushed as
-one dot. Behind the weight a pale stroke records its swing, brushed as if moving with it along a real pendulum
-(θ'' = -sin θ, RK4 from rest): wide and wet at the turn where the weight was slow, thin and dry where it ran
-fast through the bottom. One time step ahead, the predicted position is the only red. The seal is the same
-figure cut in red (朱文): a beam, a thread and a weight in a square.
+On the left, Malevich's black square made of weights: 4 x 4 cells of deep ink, a sliver of paper between
+them, the top-right cell gone. That cell has been thrown. It leaves the square's plane face-on, a flat
+square, and tumbles toward the viewer along a real ballistic arc, showing more of its depth each frame.
+The frames are equal time steps, so they crowd at the apex and spread as the cube falls. A cube's inertia
+is isotropic, so in free flight it spins about one fixed axis at a constant rate, and every frame turns by
+the same 28 degrees. Faces are graded by the light; frame by frame the brush runs out of ink, through the
+five shades (焦 浓 重 淡 清), and the next frame, the one the weights predict, is the only red.
+The seal is the same cube cut in red (朱文): an isometric cube in a square.
 
-Every mark is a float32 signed-distance field rendered at 2x and box-filtered down, so edges stay
-anti-aliased at any zoom; the paper and the ink's take-up of its fibres are the series'.
+Every mark is a float32 signed-distance field rendered at 2x and box-filtered down; the paper and the
+ink's take-up of its fibres are the series'.
 
-    python docs/in_weight_physics_cover.py <cover.webp> <og.jpg>     # 1600x900 cover + 1200x630 share image
+    python docs/cover_opt_a.py <cover.png> <cover.webp> <og.jpg>
 """
 import math
 import sys
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 W, H = 1600, 900
-S = 2                                                   # supersampling of every ink mark
-HS, WS = H * S, W * S
-rng = np.random.default_rng(20261212)
+S = 2
+WS, HS = W * S, H * S
+rng = np.random.default_rng(20261213)
 PAPER = np.array([244, 239, 228], np.float32) / 255
-INK = np.array([0.90, 0.92, 0.95], np.float32)          # warm black: blue absorbed slightly more than red
+INK = np.array([0.90, 0.92, 0.95], np.float32)
 RED = np.array([181, 50, 38], np.float32) / 255
 SEAL_RED = np.array([176, 52, 41], np.float32) / 255
 
-# composition (1x pixels)
-P0, P1 = np.array([372.0, 262.0]), np.array([1232.0, 240.0])   # the beam, rising slightly to the right
-HW = 25.0                                               # the beam's half-width
-S_PIVOT = 0.25                                          # the thread hangs a quarter of the way along
-LENGTH = 400.0                                          # thread length
-THETA0 = -0.66                                          # the swing starts from rest here (radians, left)
-STEP = 0.29                                             # time between frames (units of sqrt(L/g))
-NOW = 7                                                 # the weight is drawn at frame 7; frame 8 is red
-BOB = 21.0                                              # the weight's radius
-DOT = 15.5                                              # the red dot's radius
-STAMP = (1440, 752, 56)
+# hi-res sample centres, in final-pixel units
+YY, XX = np.mgrid[0:HS, 0:WS].astype(np.float32)
+XX = (XX + 0.5) / S
+YY = (YY + 0.5) / S
 
 
-def gnoise(sigma, down=1):
-    """Unit-variance smoothed noise on the 2x grid; anisotropic when sigma is (y, x); generated `down`x coarser."""
-    shp = (HS // down, WS // down)
-    sg = tuple(np.atleast_1d(sigma) / down) if np.ndim(sigma) else sigma / down
-    a = gaussian_filter(rng.standard_normal(shp).astype(np.float32), sg, mode='wrap')
-    if down > 1:
-        a = np.asarray(Image.fromarray(a).resize((WS, HS), Image.BICUBIC), np.float32)
-    return (a - a.mean()) / (a.std() + 1e-6)
+def resize_f(a, shape):
+    return np.asarray(Image.fromarray(a.astype(np.float32), 'F').resize((shape[1], shape[0]), Image.BICUBIC), np.float32)
 
 
-FINE = gnoise(1.2)                  # fibre-scale raggedness of edges (sigma in 2x pixels)
-MOTT = gnoise(3.0)                  # granulation inside the ink
-MED = gnoise(10.0, 2)
-STREAK = gnoise((0.9, 34.0))        # bristle tracks along a horizontal stroke
-FIBV = gnoise((14.0, 2.0))          # paper fibres, for the feathered edge of a bloom
-FIBH = gnoise((2.0, 14.0))
-INKS = np.zeros((HS, WS), np.float32)
-REDS = np.zeros((HS, WS), np.float32)
-
-
-def smooth1d(n, corr):
-    corr = max(1.0, float(corr))
-    pad = int(4 * corr) + 2
-    a = gaussian_filter(rng.standard_normal(n + 2 * pad), corr)[pad:pad + n]
-    return a / (a.std() + 1e-9)
-
-
-def box(x0, y0, x1, y1):
-    """Slices into the 2x grid for a 1x box, and its pixel centres in 1x coordinates."""
-    i0, i1 = max(0, int(y0 * S)), min(HS, int(math.ceil(y1 * S)))
-    j0, j1 = max(0, int(x0 * S)), min(WS, int(math.ceil(x1 * S)))
-    yy, xx = np.mgrid[i0:i1, j0:j1].astype(np.float32)
-    return (slice(i0, i1), slice(j0, j1)), (xx + 0.5) / S, (yy + 0.5) / S
-
-
-def cover(sd, soft=1.0):
-    """Coverage of the region sd < 0 for one 2x pixel, sd in 1x pixels: an analytic anti-aliased edge."""
-    return np.clip(0.5 - sd * S / soft, 0, 1)
-
-
-def smin(a, b, k):
-    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
-    return b + (a - b) * h - k * h * (1 - h)
-
-
-def darken(field, sl, tone, m):
-    field[sl] = 1 - (1 - field[sl]) * (1 - np.clip(tone, 0, 1) * np.clip(m, 0, 1))
-
-
-def bloom(sl, a, sigma, level):
-    """Capillary bloom (晕染): ink creeping a few pixels into the paper along its fibres from wherever `a` lies."""
-    halo = gaussian_filter(a, sigma * S)
-    fib = 0.55 * FIBV[sl] + 0.55 * FIBH[sl] + 0.35 * FINE[sl]
-    return level * np.clip(halo * (2.0 + 0.6 * fib) - 0.03, 0, 1) ** 1.2
-
-
-def brush(sl, s, vv, length, g, hw, dry, clumps, cap=None, corr=(25, 90), life=(0.80, 1.0), hair=(0.26, 0.50),
-          s0=0.0, soft=1.2):
-    """One brush stroke in its own coordinates: s in [0, 1] along it, vv the signed distance across it (1x px).
-    `hw` and `dry` are profiles on the grid `g`. A wet core fills the stroke and narrows as the brush dries,
-    uncovering `clumps` clumps of 3-5 hairs that skip together and taper into their gaps and their ends.
-    Returns the ink coverage and the core's signed distance (1x px)."""
-    w = np.interp(s, g, hw)
-    t = vv / w
-    d = np.interp(s, g, dry)
-    edge = 0.30 * FINE[sl] + 0.35 * MED[sl]
-    before = (s0 - s) * length                                     # a round start where the brush was set down
-    sd_out = np.where(before > 0, np.hypot(before, vv) - np.interp(s0, g, hw),
-                      np.maximum(np.abs(vv) - w, (s - 1) * length)) + edge
-    cf = np.clip(1 - 1.3 * d, 0, 1) ** 0.8
-    sd_core = np.maximum((np.abs(t) - cf * (1 + (0.05 + 0.35 * d) * STREAK[sl])) * w, sd_out)
-    if cap is not None:
-        sd_out = smin(cap + edge, sd_out, 8.0)
-        sd_core = smin(cap + edge, sd_core, 8.0)
-    core = cover(sd_core, soft)
-    hairs = np.zeros_like(s)
-    for c0 in np.linspace(-0.97, 0.97, clumps) + rng.uniform(-0.01, 0.01, clumps):
-        clump = smooth1d(g.size, rng.uniform(*corr))
-        ec = abs(c0) ** 1.5
-        thr = -2.3 + 3.7 * dry * (0.80 + 0.45 * ec)
-        for _ in range(int(rng.integers(3, 6))):
-            gi = 0.8 * clump + 0.6 * smooth1d(g.size, rng.uniform(corr[0] / 4, corr[0] / 1.5))
-            alive = np.clip((gi - thr) * 2.4 + 0.5, 0, 1)
-            alive *= np.clip((rng.uniform(*life) - g) / 0.06, 0, 1) ** 0.8 * (g >= s0)
-            h = rng.uniform(*hair) * alive
-            sd = np.abs(vv - (c0 + rng.normal(0, 0.009)) * w) - np.interp(s, g, h)
-            hairs = 1 - (1 - hairs) * (1 - cover(sd) * np.clip(np.interp(s, g, alive) * 4, 0, 1))
-    return np.maximum(core, hairs), sd_core
-
-
-def beam():
-    """The beam (衡): pressed in at the left, swelling, then drying along bristle tracks into a frayed end."""
-    d = P1 - P0
-    lb = float(np.hypot(*d))
-    e = d / lb
-    nrm = np.array([-e[1], e[0]])
-    sl, X, Y = box(P0[0] - 50, min(P0[1], P1[1]) - 60, P1[0] + 40, max(P0[1], P1[1]) + 60)
-    dx, dy = X - P0[0], Y - P0[1]
-    u = dx * e[0] + dy * e[1]
-    v = dx * nrm[0] + dy * nrm[1]
-    s = u / lb
-    g = np.linspace(-0.06, 1.06, 1500)
-    gc = np.clip(g, 0, 1)
-    centre = -4.0 * 4 * gc * (1 - gc) + 0.8 * smooth1d(g.size, 90)
-    hw = HW * (1 + 0.07 * np.exp(-((g - 0.10) / 0.08) ** 2) - 0.05 * np.exp(-((g - 0.45) / 0.18) ** 2)) * (1 - 0.08 * gc) \
-        * (1 + 0.04 * smooth1d(g.size, 60))
-    dry = np.clip((g - 0.16) / 0.84, 0, 1) ** 1.05
-    vv = v - np.interp(s, g, centre)
-    # head (起笔): a rounded, slightly raised press, blended smoothly into the body
-    qu, qv = u - HW * 0.95, v + HW * 0.07
-    ang = math.radians(28)
-    ru, rv = qu * math.cos(ang) + qv * math.sin(ang), -qu * math.sin(ang) + qv * math.cos(ang)
-    a_, b_ = HW * 1.06, HW * 1.12
-    phi = np.arctan2(rv / b_, ru / a_)
-    cap = (np.sqrt((ru / a_) ** 2 + (rv / b_) ** 2) - 1) * b_ + HW * (0.03 * np.cos(3 * phi + 0.7) + 0.02 * np.cos(5 * phi + 2.1))
-    a, sd_core = brush(sl, s, vv, lb, g, hw, dry, 44, cap=cap, corr=(30, 110), life=(0.84, 1.0), s0=HW * 0.9 / lb)
-    sc = np.clip(s, 0, 1)
-    wet = np.exp(-sc / 0.16)
-    inside = np.clip(-sd_core, 0, None)
-    tone = (0.93 - 0.08 * sc) * (1 + 0.045 * MOTT[sl] + 0.02 * MED[sl] + 0.05 * STREAK[sl] * np.interp(s, g, dry))
-    tone = tone + 0.07 * np.exp(-inside / 2.0) * (0.4 + 0.6 * wet)           # pigment pooled at the wet edge
-    tone = tone - 0.16 * wet * (1 - np.exp(-inside / 5.0))                    # paler in the middle of the wettest ink
-    darken(INKS, sl, tone, a)
-    darken(INKS, sl, 1.0, bloom(sl, a * (0.10 + 0.9 * wet), 4.0, 0.22))
-    # the thread is tied on just inside the beam's lower edge, a quarter of the way along
-    return P0 + e * (S_PIVOT * lb) + nrm * (float(np.interp(S_PIVOT, g, centre)) + 0.6 * float(np.interp(S_PIVOT, g, hw)))
-
-
-def swing_stroke(pivot, fine, th_end):
-    """The swing, brushed with the weight: the brush lingers and spreads at the turn where the weight was
-    slow, then thins and dries into flying white as it speeds through the bottom (speed from the ODE)."""
-    th, om = fine[:, 0], np.abs(fine[:, 1])
-    keep = th <= th_end + 0.05
-    order = np.argsort(th[keep])
-    th, om = th[keep][order], om[keep][order]
-    speed = om / om.max()
-    reach = LENGTH + 40
-    sl, X, Y = box(pivot[0] - reach, pivot[1] + LENGTH * math.cos(0.8) - 50, pivot[0] + LENGTH * math.sin(th_end) + 40,
-                   pivot[1] + LENGTH + 40)
-    dx, dy = X - pivot[0], Y - pivot[1]
-    phi = np.arctan2(dx, dy)
-    span = th_end - THETA0
-    s = (phi - THETA0) / span
-    vv = np.hypot(dx, dy) - LENGTH
-    g = np.linspace(-0.08, 1.08, 1200)
-    sp = np.interp(THETA0 + np.clip(g, 0, 1) * span, th, speed)
-    hw = BOB * (0.36 + 0.40 * np.clip(1 - sp, 0, 1) ** 1.3)
-    dry = np.clip((sp - 0.35) / 0.55, 0, 1) ** 0.9 * 0.8
-    a, _ = brush(sl, s, vv, span * LENGTH, g, hw, dry, 30, corr=(18, 60), life=(0.93, 1.04), hair=(0.26, 0.45),
-                 soft=5.0)
-    wet = np.interp(s, g, np.clip(1 - sp, 0, 1) ** 1.5)
-    tone = (0.115 + 0.085 * wet) * (1 + 0.14 * MOTT[sl] + 0.12 * MED[sl] + 0.08 * STREAK[sl])
-    darken(INKS, sl, tone, a)
-    darken(INKS, sl, 1.0, bloom(sl, a * (0.2 + 0.8 * wet), 4.0, 0.07))
-
-
-def swing():
-    """RK4 for θ'' = -sin θ from rest at THETA0. Returns the angle at every frame and a fine (θ, ω) table."""
-    sub = 400
-    h = STEP / sub
-    th, om = THETA0, 0.0
-    frames, fine = [th], [(th, om)]
-    f = lambda a, b: (b, -math.sin(a))
-    for k in range((NOW + 1) * sub):
-        k1 = f(th, om)
-        k2 = f(th + h / 2 * k1[0], om + h / 2 * k1[1])
-        k3 = f(th + h / 2 * k2[0], om + h / 2 * k2[1])
-        k4 = f(th + h * k3[0], om + h * k3[1])
-        th += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
-        om += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
-        fine.append((th, om))
-        if (k + 1) % sub == 0:
-            frames.append(th)
-    return np.array(frames), np.array(fine)
-
-
-def thread(p0, p1, hw=0.92, level=0.80):
-    """A fine thread brushed in one pull, the width and ink varying a little along it."""
-    sl, X, Y = box(min(p0[0], p1[0]) - 8, min(p0[1], p1[1]) - 8, max(p0[0], p1[0]) + 8, max(p0[1], p1[1]) + 8)
-    d = p1 - p0
-    lt = float(np.hypot(*d))
-    tc = np.clip(((X - p0[0]) * d[0] + (Y - p0[1]) * d[1]) / lt ** 2, 0, 1)
-    dist = np.hypot(X - (p0[0] + tc * d[0]), Y - (p0[1] + tc * d[1]))
-    gg = np.linspace(0, 1, 600)
-    width = hw * (1 + 0.12 * smooth1d(600, 30) - 0.10 * gg)
-    sd = dist - np.interp(tc, gg, width) + 0.10 * FINE[sl]
-    m = cover(sd, 1.1)
-    tone = level * (1 + 0.05 * np.interp(tc, gg, smooth1d(600, 60)))
-    darken(INKS, sl, tone, m)
-    darken(INKS, sl, 1.0, bloom(sl, m, 1.2, 0.06))
-
-
-def teardrop(X, Y, c, up, r1, r2, h):
-    """Signed distance to a teardrop (a circle r1 at c joined to a circle r2 at c + h*up)."""
-    dx, dy = X - c[0], Y - c[1]
-    py = dx * up[0] + dy * up[1]
-    px = np.abs(dx * up[1] - dy * up[0])
-    b = (r1 - r2) / h
-    a = math.sqrt(1 - b * b)
-    k = -b * px + a * py
-    return np.where(k < 0, np.hypot(px, py) - r1,
-                    np.where(k > a * h, np.hypot(px, py - h) - r2, a * px + b * py - r1)), px, py
-
-
-def weight(c, pivot):
-    """The weight (权): one pressed dot, its tip toward the thread, ink pooled at its rim, a bloom around it."""
-    up = (pivot - c) / np.hypot(*(pivot - c))
-    sl, X, Y = box(c[0] - BOB * 2.2, c[1] - BOB * 2.6, c[0] + BOB * 2.2, c[1] + BOB * 2.0)
-    sd, px, py = teardrop(X, Y, c, up, BOB, BOB * 0.36, BOB * 1.0)
-    ang = np.arctan2(py, X - c[0])
-    sd = sd + BOB * (0.025 * np.cos(2 * ang + 0.9) + 0.018 * np.cos(3 * ang + 2.6)) + 0.22 * FINE[sl] + 0.30 * MED[sl]
-    m = cover(sd, 1.3)
-    inside = np.clip(-sd, 0, None)
-    settle = np.clip(-py / BOB, 0, 1)                               # ink settles into the heavy end of the dot
-    tone = 0.84 * (1 + 0.05 * MOTT[sl]) + 0.10 * np.exp(-inside / 2.2) + 0.05 * settle - 0.06 * (1 - np.exp(-inside / 6.0))
-    darken(INKS, sl, tone, m)
-    darken(INKS, sl, 1.0, bloom(sl, m, 3.5, 0.16))
-
-
-def red_dot(c):
-    """The prediction: a crisp cinnabar dot, its pigment a little denser at the rim."""
-    sl, X, Y = box(c[0] - DOT * 2, c[1] - DOT * 2, c[0] + DOT * 2, c[1] + DOT * 2)
-    dx, dy = X - c[0], Y - c[1]
-    ang = np.arctan2(dy, dx)
-    sd = np.hypot(dx, dy) - DOT * (1 + 0.015 * np.cos(2 * ang + 0.4) + 0.01 * np.cos(3 * ang + 1.9)) + 0.18 * FINE[sl]
-    m = cover(sd, 1.0)
-    inside = np.clip(-sd, 0, None)
-    level = np.clip(0.88 + 0.06 * np.exp(-inside / 1.8) + 0.03 * MOTT[sl], 0, 1)
-    REDS[sl] = np.maximum(REDS[sl], m * level)
-
-
-def seg_sd(u, v, a, b):
-    d = np.subtract(b, a)
-    t = np.clip(((u - a[0]) * d[0] + (v - a[1]) * d[1]) / (d @ d), 0, 1)
-    return np.hypot(u - a[0] - t * d[0], v - a[1] - t * d[1])
-
-
-def seal(img, x, y, size):
-    """The seal (朱文): the cover's figure — beam, thread, weight — cut in red inside a square, with stone wear."""
-    k, pad = 8, 6
-    n = (size + 2 * pad) * k
-    r = np.random.default_rng(5)
-    yy, xx = (np.mgrid[0:n, 0:n].astype(np.float32) + 0.5) / k - pad
-    u, v = xx / size, yy / size
-    q = np.maximum(np.abs(u - 0.5), np.abs(v - 0.5))
-    bw = 0.085
-    sd = np.abs(q - (0.5 - bw / 2)) - bw / 2
-    sd = np.minimum(sd, seg_sd(u, v, (0.19, 0.335), (0.81, 0.315)) - 0.040)
-    sd = np.minimum(sd, seg_sd(u, v, (0.345, 0.33), (0.42, 0.62)) - 0.017)
-    sd = np.minimum(sd, np.hypot(u - 0.435, v - 0.672) - 0.070)
-    wob = gaussian_filter(r.standard_normal((n, n)).astype(np.float32), 1.5 * k)
-    sd = sd * size + 0.22 * wob / wob.std()                       # in 1x pixels, edges not quite straight
-    a = np.clip(0.5 - sd * k, 0, 1)
-    wear = gaussian_filter(r.random((n, n)).astype(np.float32), 0.9 * k)
-    wear = (wear - wear.mean()) / wear.std()
-    a = a * np.clip((wear + 1.9) * 1.4, 0, 1)                     # small chips where the stone was worn
-    a = a.reshape(n // k, k, n // k, k).mean((1, 3)) * 0.95
-    bx = (x - pad, y - pad, x - pad + a.shape[1], y - pad + a.shape[0])
-    base = np.asarray(img.crop(bx), np.float32) / 255
-    mix = base * (1 - a[..., None]) + SEAL_RED * (base / PAPER).clip(0.8, 1.05) * a[..., None]
-    img.paste(Image.fromarray((np.clip(mix, 0, 1) * 255).astype(np.uint8)), bx[:2])
+def field(small, sigma=0.0, shape=(HS, WS)):
+    a = rng.normal(0, 1, small).astype(np.float32)
+    f = resize_f(a, shape)
+    if sigma:
+        f = gaussian_filter(f, sigma)
+    return (f - f.mean()) / (f.std() + 1e-6)
 
 
 def paper():
-    """The series' paper: vertical fibres, a few long streaks, fine grain and a soft vignette."""
-    cols = rng.normal(0, 1, (H // 40 + 2, W // 2)).astype(np.float32)
-    cols = (cols - cols.min()) / (cols.max() - cols.min())
-    fib = gaussian_filter(np.asarray(Image.fromarray(cols).resize((W, H), Image.BICUBIC), np.float32), 1.6) - 0.5
-    streak = np.repeat(rng.normal(0, 1, (1, W)).astype(np.float32), H, 0)
-    streak = gaussian_filter((streak - streak.min()) / (streak.max() - streak.min()), 2.5) - 0.5
-    grain = rng.normal(0, 1, (H, W)).astype(np.float32) * 0.012
-    shade = 1 - 0.07 * fib - 0.05 * streak - grain
+    """The series' paper: vertical fibres, a few long streaks, fine grain and a soft vignette (at 1x)."""
+    r = np.random.default_rng(20261130)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    vig = 1 - 0.05 * (((xx - W / 2) / W) ** 2 + ((yy - H / 2) / H) ** 2) * 4
-    return np.clip(PAPER * (shade * vig)[..., None], 0, 1)
+    cols = r.normal(0, 1, (H // 40 + 2, W // 2)).astype(np.float32)
+    fib = resize_f((cols - cols.min()) / (cols.max() - cols.min()), (H, W))
+    fib = gaussian_filter(fib, 1.6) - 0.5
+    streak = np.repeat(r.normal(0, 1, (1, W)).astype(np.float32), H, 0)
+    streak = gaussian_filter((streak - streak.min()) / (streak.max() - streak.min()), 2.5) - 0.5
+    grain = r.normal(0, 1, (H, W)).astype(np.float32) * 0.012
+    shade = 1 - 0.07 * fib - 0.05 * streak - grain
+    v = 1 - 0.05 * (((xx - W / 2) / W) ** 2 + ((yy - H / 2) / H) ** 2) * 4
+    return np.clip(PAPER[None, None, :] * (shade * v)[..., None], 0, 1)
 
 
-def main(out_img, out_jpg):
+FINE = field((HS // 10, WS // 10), 1.0)        # ~5 px raggedness of edges
+COARSE = field((HS // 80, WS // 80))           # slow drift of edges and tone
+MOTT = field((HS // 12, WS // 12), 1.0)        # granulation
+BLOT = field((HS // 36, WS // 36), 2.0)        # broken ink: wetter ink pushing into the drying wash
+FIBRE = field((HS // 3, WS // 3), 0.7)         # feathering into the paper's fibres
+BLOOM = field((HS // 90, WS // 90), 2.0)       # larger pools of wetter ink (破墨), with a tide-line at their edge
+
+
+def region(x0, y0, x1, y1, pad=10):
+    j0 = max(0, int((x0 - pad) * S)); j1 = min(WS, int(math.ceil((x1 + pad) * S)))
+    i0 = max(0, int((y0 - pad) * S)); i1 = min(HS, int(math.ceil((y1 + pad) * S)))
+    return np.s_[i0:i1, j0:j1]
+
+
+def poly_sd(P, X, Y):
+    """Signed distance (px, + outside) to a convex polygon; exact inside and along edges."""
+    c = P.mean(0)
+    sd = np.full(X.shape, -1e9, np.float32)
+    for k in range(len(P)):
+        a, b = P[k], P[(k + 1) % len(P)]
+        e = b - a
+        n = np.array([e[1], -e[0]]) / (np.hypot(*e) + 1e-9)
+        if (c - a) @ n > 0:
+            n = -n
+        sd = np.maximum(sd, (X - a[0]) * n[0] + (Y - a[1]) * n[1])
+    return sd
+
+
+def darken(dst, tone, m):
+    dst[:] = 1 - (1 - dst) * (1 - np.clip(tone, 0, 1) * m)
+
+
+TEX = gaussian_filter(rng.normal(0, 1, (384, 4096)).astype(np.float32), (1.6, 30), mode='wrap')
+TEX /= TEX.std()                                        # bristle tracks: long along the stroke, thin across it
+
+
+def tracks(u, v, along=1.0, across=1.25):
+    return map_coordinates(TEX, [(v * across) % 384, (u * along) % 4096], order=1, mode='wrap')
+
+
+def facet(layer, P, level, ang, sc=1.0, gap=1.1, wet=0.0, rim=0.22, blot=0.06, grain=0.025, fade=0.10,
+          bloom=0.10, rag=0.15):
+    """One face, laid in with a flat brush in the direction `ang` (斧劈): a wandering edge stopped `gap` short
+    of the outline, faint bristle tracks along the stroke and the ink thinning along it, pools of wetter ink
+    with a tide-line at their edge (破墨), a darker rim where the wash pooled, and with `wet` a feathered bleed."""
+    x0, y0 = P.min(0); x1, y1 = P.max(0)
+    sl = region(x0, y0, x1, y1, 10 + 14 * wet)
+    X, Y = XX[sl], YY[sl]
+    sd = poly_sd(P, X, Y) + gap + sc * (rag * FINE[sl] + 0.45 * COARSE[sl])
+    m = np.clip(0.5 - sd * S, 0, 1)
+    d = np.array([math.cos(ang), math.sin(ang)])
+    u = X * d[0] + Y * d[1]
+    v = -X * d[1] + Y * d[0]
+    us = P @ d
+    s = np.clip((u - us.min()) / max(1.0, us.max() - us.min()), 0, 1)
+    tr = tracks(u, v)
+    g = np.clip((Y - y0) / max(1.0, y1 - y0), 0, 1)
+    pool = np.exp(-((sd + 1.8 * sc) / (2.0 * sc)) ** 2) * (sd < 0)
+    b = BLOOM[sl] + 0.25 * BLOT[sl]
+    tide = np.exp(-((b - 0.55) / 0.10) ** 2)
+    tone = level * (0.90 + 0.10 * g + 0.035 * MOTT[sl] + blot * BLOT[sl] + grain * tr
+                    + bloom * np.tanh(1.4 * b) + 0.6 * bloom * tide) * (1 + fade / 2 - fade * s)
+    tone = tone + rim * level * pool
+    if wet > 0:
+        out = np.maximum(sd, 0)
+        feather = np.clip(0.55 + 0.45 * FIBRE[sl], 0, 1) * np.exp(-out / (2.0 + 6 * wet))
+        darken(layer[sl], 0.30 * level * wet * feather * (sd > 0), 1.0)
+    darken(layer[sl], tone, m)
+
+
+# ---------------------------------------------------------------- the throw
+
+def rot(axis, ang):
+    a = np.asarray(axis, float); a /= np.linalg.norm(a)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(ang) * K + (1 - math.cos(ang)) * K @ K
+
+
+CAM = 2600.0                                            # camera distance (px) in front of the matrix's plane
+CORNERS = np.array([[i, j, k] for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)], float)
+FACES = [  # (axis, sign, corner indices in cyclic order)
+    (0, -1, [0, 1, 3, 2]), (0, 1, [4, 5, 7, 6]),
+    (1, -1, [0, 1, 5, 4]), (1, 1, [2, 3, 7, 6]),
+    (2, -1, [0, 2, 6, 4]), (2, 1, [1, 3, 7, 5]),
+]
+LIGHT = np.array([-0.45, 0.70, 0.55]); LIGHT /= np.linalg.norm(LIGHT)
+
+
+def project(Pw):
+    """World (x right, y up, z toward the viewer; origin at the screen centre) to screen px."""
+    s = CAM / (CAM - Pw[..., 2])
+    return np.stack([W / 2 + Pw[..., 0] * s, H / 2 - Pw[..., 1] * s], -1)
+
+
+def cube_faces(centre, R, edge):
+    """Visible faces of a cube: (screen polygon, lambert) for each, farthest first."""
+    Vw = centre + (CORNERS * edge / 2) @ R.T
+    out = []
+    for ax, sg, idx in FACES:
+        n = R[:, ax] * sg
+        fc = Vw[idx].mean(0)
+        if (fc - np.array([0, 0, CAM])) @ n >= 0:
+            continue
+        out.append((project(Vw[idx]), float(n @ LIGHT), fc[2]))
+    out.sort(key=lambda f: f[2])
+    return [(p, lam) for p, lam, _ in out]
+
+
+def face_tone(lam):
+    """Light to ink: the lit face a pale wash, the face turned away nearly full ink."""
+    return 0.22 + 0.78 * np.clip((1 - lam) / 0.85, 0, 1) ** 0.85
+
+
+# ---------------------------------------------------------------- the seal
+
+def cube_seal(img, x, y, size):
+    """朱文 seal: a square border and an isometric cube (hexagon and its three inner edges), cut in red,
+    with the chips of a stone seal at its edges. Rendered at 4x and box-filtered."""
+    k = 4
+    pad = 6
+    n = (size + 2 * pad) * k
+    yy, xx = (np.mgrid[0:n, 0:n].astype(np.float32) + 0.5) / k - pad
+    bw = size / 13.0
+    half = size / 2
+    cx = cy = half
+    border = np.abs(np.maximum(np.abs(xx - cx), np.abs(yy - cy)) - (half - bw / 2)) - bw / 2
+    r = size * 0.30
+    lw = bw * 0.78
+    ang = [math.pi / 6 + i * math.pi / 3 for i in range(6)]
+    hexv = [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in ang]
+    segs = [(hexv[i], hexv[(i + 1) % 6]) for i in range(6)]
+    segs += [((cx, cy), hexv[i]) for i in (1, 3, 5)]   # the three edges meeting at the near corner
+
+    def seg_d(p, q):
+        px, py = p; qx, qy = q
+        ex, ey = qx - px, qy - py
+        t = np.clip(((xx - px) * ex + (yy - py) * ey) / (ex * ex + ey * ey), 0, 1)
+        return np.hypot(xx - px - t * ex, yy - py - t * ey)
+
+    dl = np.min([seg_d(p, q) for p, q in segs], 0) - lw / 2
+    sd = np.minimum(border, dl)
+    wr = np.random.default_rng(7)
+    chips = gaussian_filter(wr.normal(0, 1, (n, n)).astype(np.float32), 0.9 * k)
+    chips /= chips.std()
+    sd = sd + 0.9 * np.clip(chips - 1.7, 0, None) + 0.05 * chips    # straight cut edges, a few bites of wear
+    a = np.clip(0.5 - sd * k, 0, 1)
+    speck = gaussian_filter(wr.random((n, n)).astype(np.float32), 0.9 * k)
+    a *= np.clip((speck - 0.36) * 14, 0, 1) * 0.10 + 0.90          # the paste is not quite even
+    a = a.reshape(size + 2 * pad, k, size + 2 * pad, k).mean((1, 3)) * 0.95
+    x0, y0 = x - pad, y - pad
+    base = img[y0:y0 + a.shape[0], x0:x0 + a.shape[1]]
+    lum = (base / PAPER[None, None, :]).clip(0.8, 1.05)
+    img[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = base * (1 - a[..., None]) + SEAL_RED * lum * a[..., None]
+
+
+# ---------------------------------------------------------------- composition
+
+def main(out_png, out_webp, out_jpg):
+    ink = np.zeros((HS, WS), np.float32)
+    red = np.zeros((HS, WS), np.float32)
+    redink = np.zeros((HS, WS), np.float32)
+
+    # The black square, made of weights: 4 x 4 cells of deep ink, each laid in with one flat stroke, their
+    # values drawn like trained weights; between them a sliver of paper. Its top-right cell is gone.
+    cell, gut, n = 72, 4, 4
+    mx0, my0 = 190, 332
+    slot = (0, 3)
+    wr = np.random.default_rng(5)
+    vals = np.clip(0.84 + 0.07 * wr.normal(0, 1, (n, n)), 0.66, 0.97)
+    for i in range(n):
+        for j in range(n):
+            if (i, j) == slot:
+                continue
+            x0 = mx0 + j * (cell + gut); y0 = my0 + i * (cell + gut)
+            P = np.array([[x0, y0], [x0 + cell, y0], [x0 + cell, y0 + cell], [x0, y0 + cell]], float)
+            facet(ink, P, vals[i, j], 0.0, gap=0.0, sc=0.6, wet=0.2, rim=0.10, blot=0.05, grain=0.02, fade=0.06,
+                  bloom=0.07, rag=0.10)
+
+    # The throw. It leaves the slot face-on (front face in the square's plane) and flies toward the viewer;
+    # solved from where it should be seen: apex at frame TA at screen height AY, the red frame at x = EX.
+    sx = mx0 + slot[1] * (cell + gut) + cell / 2
+    sy = my0 + slot[0] * (cell + gut) + cell / 2
+    N, TA, AY, EX = 6, 2.35, 182.0, 1195.0
+    VZ = CAM * (1 - 1 / 1.22) / N                       # the red frame is drawn 1.22x the cells' size
+    sz = lambda t: CAM / (CAM - (-cell / 2 + VZ * t))
+    X0, Y0 = (sx - W / 2) / sz(0), (H / 2 - sy) / sz(0)
+    YA = (H / 2 - AY) / sz(TA)
+    G = 2 * (YA - Y0) / TA ** 2
+    VX = ((EX - W / 2) / sz(N) - X0) / N
+    centre = lambda t: np.array([X0 + VX * t, YA - 0.5 * G * (t - TA) ** 2, -cell / 2 + VZ * t])
+    axis = (0.25, 0.90, 0.35)                           # isotropic inertia: a fixed spin axis, a constant rate
+    dth = math.radians(28)
+    level = [0.96, 0.74, 0.55, 0.39, 0.26]              # 焦 浓 重 淡 清: the brush running out of ink
+    wet = [0.40, 0.22, 0.10, 0.0, 0.0]                  # the first frames still wet enough to feather
+    for f in range(1, N + 1):
+        R = rot(axis, dth * f)
+        for P, lam in cube_faces(centre(float(f)), R, cell):
+            ang = math.atan2(*(P[1] - P[0])[::-1])
+            lt = face_tone(lam)
+            if f < N:
+                facet(ink, P, level[f - 1] * lt, ang, wet=wet[f - 1])
+            else:
+                facet(red, P, 0.56 + 0.42 * lt, ang, rim=0.10, blot=0.03, grain=0.02, fade=0.05, bloom=0.03)
+                facet(redink, P, 0.22 * lt ** 2, ang, rim=0.0, blot=0.0, grain=0.0, fade=0.0, bloom=0.0)
+    def down(a):
+        return a.reshape(H, S, W, S).mean((1, 3))
+
+    ink, red, redink = down(ink), down(red), down(redink)
     img = paper()
-    pivot = beam()
-    frames, fine = swing()
-    pos = lambda th: pivot + LENGTH * np.array([math.sin(th), math.cos(th)])
-    c = pos(frames[NOW])
-    swing_stroke(pivot, fine, frames[NOW] - 0.6 * BOB / LENGTH)       # ends inside the weight
-    up = (pivot - c) / np.hypot(*(pivot - c))
-    thread(pivot, c + up * BOB * 1.3)
-    weight(c, pivot)
-    red_dot(pos(frames[NOW + 1]))
-
-    ink = INKS.reshape(H, S, W, S).mean((1, 3))
-    red = REDS.reshape(H, S, W, S).mean((1, 3))
-    mott = MOTT.reshape(H, S, W, S).mean((1, 3))
     vert = np.repeat(rng.normal(0, 1, (1, W)).astype(np.float32), H, 0)
     vert = gaussian_filter((vert - vert.min()) / (vert.max() - vert.min()), 1.5) - 0.5
-    ink = np.clip(ink * (1 - 0.022 * mott - 0.10 * vert * ink), 0, 1)      # ink takes the paper's fibres
-    img = img * (1 - ink[..., None] * INK)
-    tgt = RED * np.clip(img / PAPER, 0.6, 1.1)
+    mott1 = down(MOTT)
+    ink = np.clip(ink * (1 - 0.022 * mott1 - 0.10 * vert * ink), 0, 1)
+    img = img * (1 - ink[..., None] * INK[None, None, :])
+    lum = img / PAPER[None, None, :]
+    tgt = RED[None, None, :] * np.clip(lum, 0.6, 1.1)
     img = img * (1 - red[..., None]) + tgt * red[..., None]
+    img = img * (1 - redink[..., None] * INK[None, None, :])
+    cube_seal(img, 1440, 752, 56)
     out = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8))
-    seal(out, *STAMP)
-    if out_img.endswith('.webp'):
-        out.save(out_img, 'WEBP', quality=88, method=6)
-    else:
-        out.save(out_img)
-    if out_jpg != '-':
-        og = out.resize((1200, 675), Image.LANCZOS).crop((0, 22, 1200, 652))
-        og.save(out_jpg, 'JPEG', quality=88)
+    out.save(out_png)
+    out.save(out_webp, 'WEBP', quality=90, method=6)
+    og = out.resize((1200, 675), Image.LANCZOS).crop((0, 22, 1200, 652))
+    og.save(out_jpg, 'JPEG', quality=90)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])
