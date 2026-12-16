@@ -70,8 +70,11 @@ function setupTocScrollSpy() {
 
 // ---------- Interactive Day-1 Leaderboard & Learning Curves Explorer ----------
 const SOLVER_STYLE = {
-  active_world_model: { color: '#1f5db8', labelEn: 'Active World Model', labelZh: '主动世界模型', dash: '', chip: 'wm' },
+  qwen_hybrid_world_model: { color: '#7c3aed', labelEn: 'Qwen3 Hybrid WM', labelZh: 'Qwen3 混合世界模型', dash: '', chip: 'wm' },
+  world_model_v2: { color: '#0369a1', labelEn: 'World Model v2', labelZh: '世界模型 v2', dash: '', chip: 'wm' },
+  active_world_model: { color: '#1f5db8', labelEn: 'Active World Model', labelZh: '主动世界模型', dash: '4 2', chip: 'wm' },
   qwen_agentic_features: { color: '#c8661a', labelEn: 'Qwen3-4B Agentic', labelZh: 'Qwen3-4B 智能体', dash: '', chip: 'fm' },
+  qwen_ttt_lora: { color: '#b45309', labelEn: 'Qwen3-4B TTT LoRA', labelZh: 'Qwen3-4B TTT LoRA', dash: '', chip: 'fm' },
   qwen_lora_sft: { color: '#d97706', labelEn: 'Qwen3-1.7B LoRA', labelZh: 'Qwen3-1.7B LoRA', dash: '5 3', chip: 'fm' },
   qwen_embed_ridge: { color: '#9a3412', labelEn: 'Qwen3-4B Embed', labelZh: 'Qwen3-4B 嵌入', dash: '2 2', chip: 'fm' },
   qwen_icl: { color: '#ea580c', labelEn: 'Qwen3-4B ICL', labelZh: 'Qwen3-4B ICL', dash: '6 2 2 2', chip: 'fm' },
@@ -137,7 +140,7 @@ function buildMiniCurveSvg(taskSpec, receipts) {
   }
 
   // Solver series
-  const order = ['random_floor', 'classical_ml', 'qwen_embed_ridge', 'qwen_icl', 'qwen_kshot_icl', 'qwen_lora_sft', 'qwen_agentic_features', 'active_world_model'];
+  const order = ['random_floor', 'classical_ml', 'qwen_embed_ridge', 'qwen_icl', 'qwen_kshot_icl', 'qwen_lora_sft', 'qwen_ttt_lora', 'qwen_agentic_features', 'active_world_model', 'world_model_v2', 'qwen_hybrid_world_model'];
   const solverNames = Array.from(bySolver.keys()).sort((a, b) => {
     const ia = order.indexOf(a);
     const ib = order.indexOf(b);
