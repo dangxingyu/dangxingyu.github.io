@@ -75,6 +75,7 @@ const SOLVER_STYLE = {
   qwen_lora_sft: { color: '#d97706', labelEn: 'Qwen3-1.7B LoRA', labelZh: 'Qwen3-1.7B LoRA', dash: '5 3', chip: 'fm' },
   qwen_embed_ridge: { color: '#9a3412', labelEn: 'Qwen3-4B Embed', labelZh: 'Qwen3-4B 嵌入', dash: '2 2', chip: 'fm' },
   qwen_icl: { color: '#ea580c', labelEn: 'Qwen3-4B ICL', labelZh: 'Qwen3-4B ICL', dash: '6 2 2 2', chip: 'fm' },
+  qwen_kshot_icl: { color: '#ea580c', labelEn: 'Qwen3-4B ICL', labelZh: 'Qwen3-4B ICL', dash: '6 2 2 2', chip: 'fm' },
   classical_ml: { color: '#0f766e', labelEn: 'Classical ML', labelZh: '传统机器学习', dash: '', chip: 'ml' },
   random_floor: { color: '#98a1ae', labelEn: 'Random Floor', labelZh: '随机基线', dash: '3 3', chip: '' },
 };
@@ -136,7 +137,7 @@ function buildMiniCurveSvg(taskSpec, receipts) {
   }
 
   // Solver series
-  const order = ['random_floor', 'classical_ml', 'qwen_embed_ridge', 'qwen_icl', 'qwen_lora_sft', 'qwen_agentic_features', 'active_world_model'];
+  const order = ['random_floor', 'classical_ml', 'qwen_embed_ridge', 'qwen_icl', 'qwen_kshot_icl', 'qwen_lora_sft', 'qwen_agentic_features', 'active_world_model'];
   const solverNames = Array.from(bySolver.keys()).sort((a, b) => {
     const ia = order.indexOf(a);
     const ib = order.indexOf(b);

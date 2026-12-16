@@ -124,6 +124,7 @@ const NEG_CUES = [
 
 const LIFT_SOLVERS = [
   { key: 'classical_ml', en: 'Classical TF-IDF', zh: '传统 TF-IDF', sub: 'TF-IDF + LogReg', color: 'var(--peer)' },
+  { key: 'qwen_kshot_icl', en: 'Qwen3-4B ICL', zh: 'Qwen3-4B ICL', sub: 'frozen · k-shot', color: '#ea580c' },
   { key: 'qwen_embed_ridge', en: 'Qwen3-4B Embed', zh: 'Qwen3-4B 嵌入', sub: 'frozen · ridge', color: '#9a3412' },
   { key: 'qwen_lora_sft', en: 'Qwen3-1.7B LoRA', zh: 'Qwen3-1.7B LoRA', sub: 'weights · SFT', color: '#d97706' },
   { key: 'qwen_agentic_features', en: 'Qwen3-4B Agentic', zh: 'Qwen3-4B 智能体', sub: 'frozen · agentic', color: 'var(--I)' },
@@ -135,6 +136,7 @@ const SOLVER_LABEL = {
   qwen_lora_sft: ['Qwen3-1.7B LoRA', 'Qwen3-1.7B LoRA'],
   qwen_embed_ridge: ['Qwen3-4B Embed', 'Qwen3-4B 嵌入'],
   qwen_icl: ['Qwen3-4B ICL', 'Qwen3-4B ICL'],
+  qwen_kshot_icl: ['Qwen3-4B ICL', 'Qwen3-4B ICL'],
   classical_ml: ['Classical ML', '传统机器学习'],
   random_floor: ['Random Floor', '随机基线'],
 };

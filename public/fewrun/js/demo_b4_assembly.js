@@ -194,6 +194,7 @@ const SOLVER_LABEL = {
   qwen_lora_sft: ['Qwen3-1.7B LoRA', 'Qwen3-1.7B LoRA'],
   qwen_embed_ridge: ['Qwen3-4B Embed', 'Qwen3-4B 嵌入'],
   qwen_icl: ['Qwen3-4B ICL', 'Qwen3-4B ICL'],
+  qwen_kshot_icl: ['Qwen3-4B ICL', 'Qwen3-4B ICL'],
 };
 function benchStripHTML(receipts, spec, T) {
   const best = new Map();
