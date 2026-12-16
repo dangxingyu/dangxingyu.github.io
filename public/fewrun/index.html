@@ -46,32 +46,32 @@
       <span lang="zh">受 <b>modded-nanogpt</b> 与 <b>slowrun</b> 启发，FewRun 将竞速目标从训练耗时转向<em>严格分布外（OOD）下的样本效率</em>。下方 10 个任务全部直接加载自 FewRun 真实导出的程序化世界——你可以随时切换「智能体视角」与「隐藏世界规律」，亲手检验每个 OOD 机制。</span>
     </p>
     <p class="byline">
-      <span lang="en"><b>Xingyu Dang</b> · Dec 16, 2026 · 10 Procedural OOD Worlds · 329 Verified Receipts</span>
-      <span lang="zh"><b>党星宇</b> · 2026 年 12 月 16 日 · 10 个程序化 OOD 世界 · 329 份加密校验收据</span>
+      <span lang="en"><b>Xingyu Dang</b> · Dec 16, 2026 · 10 Procedural OOD Worlds · 354 Verified Dev Receipts</span>
+      <span lang="zh"><b>党星宇</b> · 2026 年 12 月 16 日 · 10 个程序化 OOD 世界 · 354 份开发集校验收据</span>
     </p>
 
     <div class="pills">
       <span class="tpill o">10 OOD Task Families</span>
-      <span class="tpill p">329 Signed Receipts (160 Qwen H100)</span>
-      <span class="tpill i">4 Certified Speedrun Records</span>
-      <span class="tpill e">0% Memorization Leakage</span>
+      <span class="tpill p">354 Verified Dev Receipts (160 Qwen H100)</span>
+      <span class="tpill i">4 Dev-Split Strict-LCB95 Baselines</span>
+      <span class="tpill e">Procedural Seeded Worlds</span>
     </div>
 
     <div class="cards">
       <div class="card3">
         <div class="big">4/10 Certified</div>
-        <span lang="en"><b>Speedrun World Records:</b> <code>C3</code> @ <b>N*=32</b> (1.00), <code>A1</code> @ <b>N*=64</b> (0.95), <code>A2</code> @ <b>N*=180</b> (1.00), <code>B4</code> @ <b>N*=1024</b> (0.99); Macro AUC <b>0.404</b>.</span>
-        <span lang="zh"><b>4 项认证速通纪录：</b><code>C3</code> <b>N*=32</b> (1.00)、<code>A1</code> <b>N*=64</b> (0.95)、<code>A2</code> <b>N*=180</b> (1.00)、<code>B4</code> <b>N*=1024</b> (0.99)；Macro AUC <b>0.404</b>。</span>
+        <span lang="en"><b>Dev-Split Strict-LCB95 Baselines:</b> <code>A1</code> @ <b>N*=20</b> (0.95), <code>C3</code> @ <b>N*=24</b> (1.00), <code>A2</code> @ <b>N*=165</b> (1.00), <code>B4</code> @ <b>N*=768</b> (0.96); Equal-Track Macro AUC <b>0.419</b>.</span>
+        <span lang="zh"><b>开发集严格 LCB95 认证基线：</b><code>A1</code> <b>N*=20</b> (0.95)、<code>C3</code> <b>N*=24</b> (1.00)、<code>A2</code> <b>N*=165</b> (1.00)、<code>B4</code> <b>N*=768</b> (0.96)；等权 Macro AUC <b>0.419</b>。</span>
       </div>
       <div class="card3">
-        <div class="big amber">+12.5% FM-Lift</div>
-        <span lang="en"><b>C1 Hidden Judge &amp; B1 Alchemy:</b> Qwen3-4B Agentic reaches <b>0.641</b> on C1 vs every <code>no-fm</code> solver flat at <code>0.516</code>; Qwen3-4B ICL hits <b>0.312</b> on B1 vs Classical <code>0.000</code>.</span>
-        <span lang="zh"><b>C1 隐藏评审与 B1 炼金 FM 增益：</b>Qwen3-4B 智能体在 C1 达 <b>0.641</b>（所有 <code>no-fm</code> 均停在 <code>0.516</code>）；Qwen3-4B ICL 在 B1 达 <b>0.312</b>（传统基线 <code>0.000</code>）。</span>
+        <div class="big amber">Matched Controls</div>
+        <span lang="en"><b>Rigorous Controls &amp; Honesty Anchors:</b> Pairwise TF-IDF drops from <b>0.598</b> (ID) to <b>0.502</b> (OOD) on 20 fresh C1 worlds (dev5: <b>0.550</b> vs Qwen <b>0.641</b>†); matched CPU planning hits <b>0.900</b> on B1 vs Qwen ICL <code>0.312</code>.</span>
+        <span lang="zh"><b>严格对照与诚实锚点：</b>对称差分 TF-IDF 在 20 个新 C1 世界从分布内 <b>0.598</b> 跌至 OOD <b>0.502</b>（开发集 <b>0.550</b> 对 Qwen <b>0.641</b>†）；等探查 CPU 规划在 B1 达 <b>0.900</b>（高于 Qwen ICL <code>0.312</code>）。</span>
       </div>
       <div class="card3">
         <div class="big teal">6/10 Still Open</div>
-        <span lang="en"><b>Open Frontier:</b> <code>A3</code> (0.075), <code>B1</code> (0.519), <code>B2</code> (0.828), <code>B3</code> (0.869), <code>C1</code> (0.641), and <code>C2</code> (0.825) remain open for the first certified passes.</span>
-        <span lang="zh"><b>开放前沿（6 题待破）：</b><code>A3</code> (0.075)、<code>B1</code> (0.519)、<code>B2</code> (0.828)、<code>B3</code> (0.869)、<code>C1</code> (0.641) 与 <code>C2</code> (0.825) 尚无认证通关纪录。</span>
+        <span lang="en"><b>Open Frontier:</b> <code>A3</code> (0.075), <code>B1</code> (0.900, LCB&lt;&tau;), <code>B2</code> (0.828), <code>B3</code> (0.869), <code>C1</code> (0.641†), and <code>C2</code> (0.825) remain uncertified under strict LCB95.</span>
+        <span lang="zh"><b>开放前沿（6 题待破）：</b><code>A3</code> (0.075)、<code>B1</code> (0.900, LCB&lt;τ)、<code>B2</code> (0.828)、<code>B3</code> (0.869)、<code>C1</code> (0.641†) 与 <code>C2</code> (0.825) 尚无严格 LCB95 认证通关。</span>
       </div>
     </div>
   </header>
@@ -108,8 +108,8 @@
       <div class="tldr">
         <div class="k"><span lang="en">Benchmark Setting &amp; Anti-Gaming Protocol</span><span lang="zh">基准设定与防作弊评测协议</span></div>
         <p>
-          <span lang="en">Every world is freshly generated from an HMAC-derived seed in an isolated parent oracle process communicating over a Unix <code>socketpair</code>. The solver never sees world code or seeds; every query, training example, or environment step is metered in an immutable hash-chained ledger. <b>Speedrun</b> rewards minimum budget <code>N*</code> to certify <code>mean &ge; &tau;</code> (with 95% one-sided LCB or &ge;80% world pass rate across 5+ worlds); <b>Slowrun</b> scores the unclipped log-budget AUC over <code>N &isin; {16, 64, 256, 1024}</code>.</span>
-          <span lang="zh">每个世界都由独立父进程 Oracle 通过 HMAC 派生种子即时生成，并通过 Unix <code>socketpair</code> 与求解器通信。求解器无法接触世界源码或种子；每次查询、训练样本或环境交互步均记录在不可篡改的哈希链账本中。<b>Speedrun</b> 竞争跨 5+ 世界认证达标（<code>mean ≥ τ</code> 且满足 95% 单侧 LCB 或 ≥80% 世界通过率）的最小预算 <code>N*</code>；<b>Slowrun</b> 则衡量 <code>N ∈ {16, 64, 256, 1024}</code> 对数预算学习曲线下面积（AUC）。</span>
+          <span lang="en">Every world is freshly generated from an HMAC-derived seed in an isolated parent oracle process communicating over a Unix <code>socketpair</code>. The solver never sees world code or seeds; every query, training example, or environment step is metered in an immutable hash-chained ledger. <b>Speedrun</b> rewards minimum budget <code>N*</code> to certify <code>mean &ge; &tau;</code> AND strict <code>95% one-sided LCB &ge; &tau;</code> across 5+ worlds (<code>split=dev</code> baselines locally; <code>split=sealed</code> in CI); <b>Slowrun</b> scores the equal-track unclipped log-budget AUC over <code>N &isin; {16, 64, 256, 1024}</code>.</span>
+          <span lang="zh">每个世界都由独立父进程 Oracle 通过 HMAC 派生种子即时生成，并通过 Unix <code>socketpair</code> 与求解器通信。求解器无法接触世界源码或种子；每次查询、训练样本或环境交互步均记录在不可篡改的哈希链账本中。<b>Speedrun</b> 竞争跨 5+ 世界同时满足 <code>mean ≥ τ</code> 且严格 <code>95% 单侧 LCB ≥ τ</code> 的最小预算 <code>N*</code>（本地为 <code>split=dev</code> 基线，官方纪录需经 CI 密封验证）；<b>Slowrun</b> 则衡量三赛道等权的 <code>N ∈ {16, 64, 256, 1024}</code> 对数预算学习曲线下面积（AUC）。</span>
         </p>
         <div class="table-scroll" role="region" tabindex="0" aria-label="Benchmark comparison" style="margin-top:14px">
           <table class="data">
@@ -147,11 +147,11 @@
 
       <figure id="fig-leaderboard">
         <div id="demo-leaderboard" class="wbox">
-          <div class="demo-loading">Loading 329 verified receipts...</div>
+          <div class="demo-loading">Loading 354 verified dev receipts...</div>
         </div>
         <figcaption>
-          <span lang="en"><b>Figure 0 · Verified Paradigm Separation (329 Receipts · 10×8 Matrix).</b> All 329 HMAC-verified receipts spanning CPU algorithmic world models (<code>world_model_v2</code>, <code>active_world_model</code>, <code>classical_ml</code>) and the complete 10-task H100 Qwen3-4B / Qwen3-1.7B grid. Switch between per-task learning curves and the full sortable Speedrun / Slowrun table.</span>
-          <span lang="zh"><b>图 0 · 验证范式分离全景（329 份收据 · 10×8 矩阵）。</b>汇总全部 329 份经 HMAC 校验的真实实验收据（涵盖 CPU 世界模型/传统 ML 基线与全部 10 题监督+交互 H100 Qwen3-4B / 1.7B 完整网格）。可自由切换 10 任务学习曲线与完整 Speedrun / Slowrun 排行榜。</span>
+          <span lang="en"><b>Figure 0 · Verified Dev-Split Paradigm Separation (354 Receipts · 10 Tasks).</b> All 354 verified <code>split=dev</code> receipts spanning CPU algorithmic world models, matched CPU controls (<code>pairwise_tfidf_c1</code>, <code>b1_matched_cpu_control</code>, <code>a3_active_prober</code>), and the 10-task H100 Qwen3-4B / Qwen3-1.7B grid (†archived C1 Qwen Agentic receipt used an earlier prompt with 9 overlapping example attributes, since removed pending clean H100 rerun).</span>
+          <span lang="zh"><b>图 0 · 开发集范式分离全景（354 份校验收据 · 10 任务）。</b>汇总全部 354 份经 <code>verify.py</code> 校验的 <code>split=dev</code> 实验收据，涵盖 CPU 世界模型、严格对照基线（<code>pairwise_tfidf_c1</code>、<code>b1_matched_cpu_control</code>、<code>a3_active_prober</code>）与全部 10 题 H100 Qwen3-4B / 1.7B 网格（†存档 C1 Qwen 智能体收据使用了含 9 个重叠示例属性的旧提示词，现已清理待下一轮 H100 复测）。</span>
         </figcaption>
       </figure>
     </section>
@@ -314,8 +314,8 @@
     </section>
 
     <footer class="site-foot">
-      <span lang="en"><b>FewRun Benchmark</b> · All interactive worlds above are exported verbatim from real procedural world seeds (<code>dev</code> split worlds 0–2) and 329 cryptographically verified receipts (<code>verify.py</code>).</span>
-      <span lang="zh"><b>FewRun Benchmark</b> · 本页所有交互数据均直接导出自真实程序化世界种子（<code>dev</code> 集世界 0–2）及 329 份经 <code>verify.py</code> 加密校验的收据。</span>
+      <span lang="en"><b>FewRun Benchmark</b> · All interactive worlds above are exported verbatim from real procedural world seeds (<code>dev</code> split worlds 0–2) and 354 verified <code>split=dev</code> receipts (<code>verify.py</code>).</span>
+      <span lang="zh"><b>FewRun Benchmark</b> · 本页所有交互数据均直接导出自真实程序化世界种子（<code>dev</code> 集世界 0–2）及 354 份经 <code>verify.py</code> 校验的 <code>split=dev</code> 收据。</span>
     </footer>
   </main>
 </div>

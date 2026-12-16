@@ -79,6 +79,9 @@ const SOLVER_STYLE = {
   qwen_embed_ridge: { color: '#9a3412', labelEn: 'Qwen3-4B Embed', labelZh: 'Qwen3-4B 嵌入', dash: '2 2', chip: 'fm' },
   qwen_icl: { color: '#ea580c', labelEn: 'Qwen3-4B ICL', labelZh: 'Qwen3-4B ICL', dash: '6 2 2 2', chip: 'fm' },
   qwen_kshot_icl: { color: '#ea580c', labelEn: 'Qwen3-4B ICL', labelZh: 'Qwen3-4B ICL', dash: '6 2 2 2', chip: 'fm' },
+  b1_matched_cpu_control: { color: '#0284c7', labelEn: 'B1 Matched CPU', labelZh: 'B1 等探查 CPU 对照', dash: '3 2', chip: 'wm' },
+  pairwise_tfidf_c1: { color: '#0d9488', labelEn: 'Pairwise TF-IDF', labelZh: '对称差分 TF-IDF', dash: '4 2', chip: 'ml' },
+  a3_active_prober: { color: '#4f46e5', labelEn: 'A3 Active Prober', labelZh: 'A3 主动探针', dash: '4 2', chip: 'wm' },
   classical_ml: { color: '#0f766e', labelEn: 'Classical ML', labelZh: '传统机器学习', dash: '', chip: 'ml' },
   random_floor: { color: '#98a1ae', labelEn: 'Random Floor', labelZh: '随机基线', dash: '3 3', chip: '' },
 };
