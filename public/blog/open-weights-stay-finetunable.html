@@ -466,8 +466,8 @@ pre.bib .bu { color: var(--link); }
     <p lang="zh">设隐特征 \(z(X)\in\mathbb R^k\) 满足 \(\mathbb E z=0, \mathbb E zz^\top=I_k\)。对<em>任意</em>上游结构（无论深度、量化或内部混淆），只要倒数第二层 \(H\) 与线性预训练头满足 \(\mathbb E\|W_{\mathrm{pre}}H - Az\|_2^2 \le \varepsilon\) 且 \(s = \sigma_{\min}(A) &gt; 0\)，则对一切单位方向 \(u\in\mathbb R^k\)：</p>
     \[\min_v \mathbb E\bigl[(v^\top H - u^\top z)^2\bigr] \;\le\; \min\!\Bigl\{1,\;\frac{\varepsilon}{\sigma_{\min}(A)^2}\Bigr\}.\]
     <ul>
-      <li lang="en"><strong>Rarity, shift &amp; softmax:</strong> Prevalence \(\pi\) forces \(s^2 \le \pi(1-\pi)\|\delta\|^2\), and shift \(Q\ll P\) multiplies the bound by \(\|dQ/dP\|_\infty\). Under softmax KL \(\le\varepsilon\) and \(\operatorname{osc}(\Delta)\le 2B\), the optimal constant is \(\phi(2B)=(e^{-2B}-1+2B)/(2B)^2\); pointwise latent Fisher bounds alone are <em>refuted</em> by an 8-token counterexample, while a fixed matrix \(F(p^\star(x))\succeq M\) a.s.\ restores \(\varepsilon/(\phi(2B)s_M^2)\).</li>
-      <li lang="zh"><strong>稀有度、偏移与 Softmax：</strong>频率 \(\pi\) 使 \(s^2 \le \pi(1-\pi)\|\delta\|^2\)，分布偏移放大 \(\|dQ/dP\|_\infty\) 倍。Softmax KL \(\le\varepsilon\) 且 \(\operatorname{osc}(\Delta)\le 2B\) 下最优常数为 \(\phi(2B)=(e^{-2B}-1+2B)/(2B)^2\)；逐点隐 Fisher 下界被 8-token 反例<strong>证否</strong>，固定矩阵 \(F(p^\star(x))\succeq M\) a.s.\ 恢复 \(\varepsilon/(\phi(2B)s_M^2)\)。</li>
+      <li lang="en"><strong>Rarity, shift &amp; softmax:</strong> Prevalence \(\pi\) forces \(s^2 \le \pi(1-\pi)\|\delta\|^2\), and shift \(Q\ll P\) multiplies the bound by \(\|dQ/dP\|_\infty\). Under softmax KL \(\le\varepsilon\) and \(\operatorname{osc}(\Delta)\le 2B\), the optimal constant is \(\phi(2B)=(e^{-2B}-1+2B)/(2B)^2\); pointwise latent Fisher bounds alone are <em>refuted</em> by an 8-token counterexample, while a fixed matrix \(F(p^\star(x))\succeq M\) a.s. restores \(\varepsilon/(\phi(2B)s_M^2)\).</li>
+      <li lang="zh"><strong>稀有度、偏移与 Softmax：</strong>频率 \(\pi\) 使 \(s^2 \le \pi(1-\pi)\|\delta\|^2\)，分布偏移放大 \(\|dQ/dP\|_\infty\) 倍。Softmax KL \(\le\varepsilon\) 且 \(\operatorname{osc}(\Delta)\le 2B\) 下最优常数为 \(\phi(2B)=(e^{-2B}-1+2B)/(2B)^2\)；逐点隐 Fisher 下界被 8-token 反例<strong>证否</strong>，固定矩阵 \(F(p^\star(x))\succeq M\) a.s. 恢复 \(\varepsilon/(\phi(2B)s_M^2)\)。</li>
       <li lang="en"><strong>Genericity, smoothing &amp; energy:</strong> Exact cut-blindness has measure zero on real-analytic maps; order-\(k\) smooth traps break at rate \(\sigma^{2k}\) under Carbery–Wright noise (unlike margin-robust Boolean circuits); blind \(q\)-share realizations pay \(\ell_2\)-energy ratio \((q+1)/2\).</li>
       <li lang="zh"><strong>一般性、平滑与能量：</strong>实解析参数化下精确盲区测度为零；\(k\) 阶光滑陷阱在 Carbery–Wright 噪声下以 \(\sigma^{2k}\) 崩塌（与带间隔布尔电路分离）；线性盲的 \(q\)-share 实现需付出 \((q+1)/2\) 最小 \(\ell_2\) 能量比。</li>
     </ul>
@@ -698,7 +698,7 @@ pre.bib .bu { color: var(--link); }
     <ul>
       <li lang="en"><strong>Six-tier \(\mathcal A_2\) ceiling:</strong> Existential Type-B AFT requires OWF (injective OWF suffices in IT; verifiable equals unique weak VUFs, with smooth connected domains ruled out by homotopy lifting); gated class compilers imply witness encryption; <strong>Universal Best-Possible AFT \(\Longleftrightarrow\) iO</strong> (Goldwasser–Rothblum); universal black-box-tight AFT is impossible (Barak et al.).</li>
       <li lang="zh"><strong>六层 \(\mathcal A_2\) 天花板：</strong>存在性 Type-B 需要 OWF（IT 层单射 OWF 充分，可验证层等价于唯一弱 VUF，光滑连通域被同伦提升排除）；门控编译器蕴含见证加密；<strong>通用最优 AFT \(\Longleftrightarrow\) iO</strong>（Goldwasser–Rothblum）；通用黑盒紧致 AFT 不可能（Barak 等人）。</li>
-      <li lang="en"><strong>Game-III controlled execution:</strong> Under cumulative wire support \(|\bigcup S_j|\le t\) and \(\le\rho\) faults, signed-CRT Reed–Solomon masking achieves \(\mathrm{TV}=0\) adaptive simulation. Private-weight <code>W-Priv</code> BitNet Config A pays \(4.66\times\)/\(4.61\times\) decode/prefill projection MACs; lossless 1-byte mod-\(p\) KV packing (\(p_j&lt;256\)) cuts analytic HBM traffic at \(B=1,T=4096\) to \(2.25\times\) vs.\ fp16 (\(9.02\times\) vs.\ 2-bit BitNet) and raises H100 batch capacity \(B_{\max}\) from \(2\) to \(11\) (excludes nonlinearities, conversions, communication, and measured latency).</li>
+      <li lang="en"><strong>Game-III controlled execution:</strong> Under cumulative wire support \(|\bigcup S_j|\le t\) and \(\le\rho\) faults, signed-CRT Reed–Solomon masking achieves \(\mathrm{TV}=0\) adaptive simulation. Private-weight <code>W-Priv</code> BitNet Config A pays \(4.66\times\)/\(4.61\times\) decode/prefill projection MACs; lossless 1-byte mod-\(p\) KV packing (\(p_j&lt;256\)) cuts analytic HBM traffic at \(B=1,T=4096\) to \(2.25\times\) vs. fp16 (\(9.02\times\) vs. 2-bit BitNet) and raises H100 batch capacity \(B_{\max}\) from \(2\) to \(11\) (excludes nonlinearities, conversions, communication, and measured latency).</li>
       <li lang="zh"><strong>Game-III 受控执行：</strong>在累计导线探测 \(|\bigcup S_j|\le t\) 与 \(\le\rho\) 故障下，signed-CRT Reed–Solomon 掩码达 \(\mathrm{TV}=0\) 自适应模拟。私密权重 <code>W-Priv</code> BitNet Config A 投影代价 \(4.66\times\)/\(4.61\times\) MAC；1 字节无损 mod-\(p\) KV（\(p_j&lt;256\)）在 \(B=1,T=4096\) 下使解析 HBM 流量降至 fp16 的 \(2.25\times\)（2-bit BitNet 的 \(9.02\times\)），单张 H100 最大 batch 从 \(2\) 升至 \(11\)（不含非线性、转换、通信与实测延迟）。</li>
     </ul>
   </div>
@@ -742,11 +742,16 @@ var root = document.documentElement;
 var TITLES = { en: 'Open Weights Stay Finetunable', zh: '开放权重之后，还能防微调吗' };
 var btns = Array.prototype.slice.call(document.querySelectorAll('[data-set-lang]'));
 var toc = document.querySelector('.toc');
+var banner = document.querySelector('.post-banner');
 var links = toc ? Array.prototype.slice.call(toc.querySelectorAll('ol a')) : [];
 var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
 
 function updateToc() {
   if (!toc || !links.length) return;
+  var fixed = getComputedStyle(toc).position === 'fixed';
+  var top = Math.max(96, banner ? Math.round(banner.getBoundingClientRect().bottom + 32) : 0);
+  toc.style.top = fixed ? top + 'px' : '';
+  toc.style.maxHeight = fixed ? (window.innerHeight - top - 32) + 'px' : '';
   var ol = toc.querySelector('ol');
   var y = window.innerHeight * 0.28, idx = 0;
   for (var i = 0; i < sections.length; i++) {
