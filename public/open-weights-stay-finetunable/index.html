@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Weights Stay Finetunable · Xingyu Dang</title>
+<script>(function(){var d=document.documentElement,l='en';try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('lang');if(q==='zh'||q==='en')l=q;else if(s==='zh'||s==='en')l=s;else if(/^zh\b/i.test(navigator.language||''))l='zh';}catch(e){}d.setAttribute('data-lang',l);d.setAttribute('lang',l==='zh'?'zh-CN':'en');d.className+=' js';if(l==='zh')document.title='开放权重之后，还能防微调吗 · 党星宇';})();</script>
+<meta name="description" content="Can you release a model's weights so that anyone can run it, but nobody can cheaply finetune it? Why the defenses we studied fail, why pretraining causes much of the problem, and what protection costs once you stop releasing weights.">
+<meta name="author" content="Xingyu Dang">
+<meta name="theme-color" content="#FAF9F5">
+<meta property="og:title" content="Open Weights Stay Finetunable">
+<meta property="og:description" content="Can you release a model's weights so that anyone can run it, but nobody can cheaply finetune it? Why the defenses we studied fail, why pretraining causes much of the problem, and what protection costs once you stop releasing weights.">
+<meta property="og:site_name" content="Xingyu Dang">
+<meta property="og:url" content="https://dangxingyu.github.io/open-weights-stay-finetunable/">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://dangxingyu.github.io/open-weights-stay-finetunable/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141413'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23C6613F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500;1,6..72,600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+@property --p0{syntax:"<length>";inherits:true;initial-value:0px}
+@property --p1{syntax:"<length>";inherits:true;initial-value:0px}
+:root{--paper:#FAF9F5;--paper-2:#F5F2EB;--panel:#F2EFE7;--ink:#141413;--ink-2:#3D3D3A;--stone:#66655F;--rule:#E5E2D8;--rule-2:#CFCBC0;--terracotta:#C6613F;--terracotta-2:#D97757;--tink:#B35532;--slate:#3D6E9E;--sage:#5B7A54;--col:680px;--wide:860px;--gutter:clamp(20px,5vw,32px);--toc-w:208px;--shift:0px;--serif:"Newsreader","Iowan Old Style",Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--display:var(--serif);--body:var(--serif);color-scheme:light}
+html:lang(zh){--display:"Newsreader","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;--body:"Inter","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;--sans:"Inter","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:clamp(1.0625rem,.98rem + .3vw,1.1875rem);line-height:1.65;font-optical-sizing:auto;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+html:lang(zh) body{font-size:clamp(1rem,.95rem + .2vw,1.09rem);line-height:1.85}
+div[lang="zh"],p[lang="zh"],li[lang="zh"]{line-height:1.85}
+::selection{background:rgba(217,119,87,.28)}
+html[data-lang="en"] body [lang="zh"],html[data-lang="zh"] body [lang="en"]{display:none!important}
+html:not(.js) .lang-toggle,html:not(.js) .toc-compact{display:none}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.skip-link.visually-hidden:focus{position:fixed!important;top:12px;left:12px;z-index:100;width:auto;height:auto;margin:0;padding:10px 16px;clip:auto;clip-path:none;white-space:normal;background:var(--ink);color:var(--paper);border-radius:8px;font:500 14px var(--sans);text-decoration:none}
+:focus-visible{outline:2px solid var(--terracotta);outline-offset:2px}
+:focus:not(:focus-visible),main:focus,section[tabindex="-1"]:focus{outline:none}
+a{color:inherit;text-decoration-thickness:1px;text-decoration-color:var(--rule-2);text-underline-offset:.18em;transition:color .15s}
+a:hover{color:var(--tink);text-decoration-color:currentColor}
+strong{font-weight:600}
+code{font-family:var(--mono);font-size:.8em;background:var(--panel);border:1px solid var(--rule);border-radius:5px;padding:.08em .36em;white-space:nowrap}
+.topbar{border-bottom:1px solid var(--rule);background:var(--paper);position:relative;z-index:40}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;max-width:1320px;margin:0 auto;padding:10px var(--gutter)}
+.site-name{display:inline-flex;align-items:center;gap:10px;min-height:32px;font:500 1.1rem var(--display);text-decoration:none}
+.site-mark{width:9px;height:9px;border-radius:50%;background:var(--terracotta)}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--rule-2);border-radius:999px;font:13px var(--sans)}
+.lang-toggle button{min-height:32px;min-width:46px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--stone);font:inherit;font-weight:500;cursor:pointer;transition:background-color .2s,color .2s}
+.lang-toggle button[data-set-lang="zh"]{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+.lang-toggle button:hover{color:var(--ink)}
+.lang-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.lang-sep{color:var(--rule-2);font-size:12px}
+.col{width:min(var(--col),100% - 2*var(--gutter));margin-inline:auto}
+.wide{width:min(var(--wide),100vw - 2*var(--gutter));margin-left:calc((100% - min(var(--wide),100vw - 2*var(--gutter)))/2)}
+section[id]{scroll-margin-top:72px}
+.masthead{padding:clamp(48px,9vw,112px) 0 34px}
+.eyebrow{font:500 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tink);margin:0 0 16px}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.5rem,1.55rem + 3.7vw,4.1rem);line-height:1.04;letter-spacing:-.024em;margin:0 0 24px;text-wrap:balance}
+html:lang(zh) h1{font-weight:600;font-size:clamp(2.05rem,1.4rem + 2.7vw,3.15rem);line-height:1.22;letter-spacing:.01em}
+.dek{font-family:var(--display);font-style:italic;font-size:clamp(1.2rem,1.05rem + .6vw,1.45rem);line-height:1.45;color:var(--ink-2);margin:0 0 34px}
+html:lang(zh) .dek{font-style:normal;line-height:1.7}
+.byline{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding-top:18px;border-top:1px solid var(--rule);font:14px/1.5 var(--sans);color:var(--stone)}
+.byline .author{color:var(--ink);font-weight:500}
+.toc-compact{position:sticky;top:0;z-index:30;background:rgba(250,249,245,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-block:1px solid var(--rule)}
+.toc-compact details{position:relative;width:min(var(--col),100% - 2*var(--gutter));margin-inline:auto}
+.toc-compact summary{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer;list-style:none;font:14px/1.3 var(--sans)}
+.toc-compact summary::-webkit-details-marker{display:none}
+.toc-k{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tink);flex:none}
+.toc-current{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.toc-current .toc-n{margin-right:8px;color:var(--tink)}
+.toc-chev{flex:none;width:9px;height:9px;margin-right:4px;border-right:1.5px solid var(--stone);border-bottom:1.5px solid var(--stone);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+details[open] .toc-chev{transform:translateY(2px) rotate(-135deg)}
+.toc-compact .toc-list{position:absolute;top:calc(100% + 1px);left:calc(-1*var(--gutter));right:calc(-1*var(--gutter));max-height:min(70vh,560px);overflow-y:auto;padding:8px var(--gutter) 18px;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:0 22px 32px -22px rgba(20,20,19,.28)}
+.toc-list,.toc-sub{list-style:none;margin:0;padding:0;scroll-target-group:auto}
+.toc-list a{display:flex;align-items:baseline;gap:10px;min-height:32px;padding:6px 0;font:13.5px/1.38 var(--sans);color:var(--stone);text-decoration:none}
+.toc-list a:hover{color:var(--ink)}
+.toc-n{flex:none;min-width:1.4em;font:11px var(--mono);color:var(--stone)}
+.toc-sub a{padding-left:1.75em;font-size:13px}
+.toc-list a:is(:target-current,.target-current){color:var(--ink);font-weight:500}
+.toc-list a:is(:target-current,.target-current) .toc-n{color:var(--tink)}
+html.js .toc-list a:target-current:not(.target-current){color:var(--stone);font-weight:400}
+.toc-list a.is-parent{color:var(--ink)}
+.toc-rail{display:none}
+.toc-rail .toc-k{display:block;margin:0 0 12px 16px}
+.toc-rail .toc-list{position:relative;padding-left:16px;transition:--p0 .45s cubic-bezier(.2,.7,.2,1),--p1 .45s cubic-bezier(.2,.7,.2,1)}
+.toc-rail .toc-list::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:2px;background:linear-gradient(var(--rule-2),var(--rule-2)) 0 0/100% var(--p0) no-repeat,var(--rule)}
+.toc-rail .toc-list::after{content:"";position:absolute;left:0;top:var(--p0);width:2px;height:calc(var(--p1) - var(--p0));border-radius:2px;background:var(--terracotta)}
+@media (min-width:1220px){:root{--shift:max(0px,calc(1424px - 100vw))}.page{padding-left:var(--shift)}.toc-compact{display:none}.toc-rail{display:block;position:fixed;z-index:20;top:92px;left:max(24px,calc(50vw - 688px));width:var(--toc-w);max-height:calc(100vh - 124px);overflow-y:auto;padding:18px 16px 18px 18px;background:var(--paper);border-radius:14px;scrollbar-width:thin}section[id]{scroll-margin-top:32px}}
+.tldr{padding-top:32px}
+.tldr-panel{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:clamp(22px,4vw,44px)}
+.tldr h2{margin:0 0 18px;font:500 12.5px/1.4 var(--mono);letter-spacing:.16em;color:var(--tink)}
+.tldr-grid{display:grid;column-gap:44px}
+@media (min-width:760px){.tldr-grid{grid-template-columns:1fr 1fr}}
+.tldr-item{border-top:1px solid var(--rule-2);padding:18px 0 22px}
+.tldr-k{margin:0 0 8px;font:11.5px var(--mono);letter-spacing:.1em;color:var(--tink)}
+.tldr-item p:not(.tldr-k){margin:0;font-size:1rem;line-height:1.6;color:var(--ink-2)}
+html:lang(zh) .tldr-item p:not(.tldr-k){line-height:1.85;font-size:.97rem}
+.tldr-item strong{display:block;margin-bottom:6px;font:600 1.14rem/1.3 var(--display);color:var(--ink)}
+.sec{padding-top:clamp(64px,9vw,112px)}
+h2{font-family:var(--display);font-weight:500;font-size:clamp(1.65rem,1.3rem + 1.25vw,2.2rem);line-height:1.15;letter-spacing:-.014em;margin:0 0 26px;text-wrap:balance}
+html:lang(zh) h2{font-weight:600;letter-spacing:.01em;line-height:1.35}
+.h-num{color:var(--tink)}
+h3{font-family:var(--display);font-weight:600;font-size:clamp(1.2rem,1.1rem + .4vw,1.42rem);line-height:1.3;margin:0 0 14px}
+.sub{padding-top:2.2em}
+.sub-k{margin-right:.45em;font:500 .7em var(--mono);color:var(--tink);vertical-align:.08em}
+.sec p,.sec li{margin:0 0 1.15em;text-wrap:pretty}
+.coda{margin-top:1.8em!important;padding-top:1.1em;border-top:1px solid var(--rule);color:var(--ink-2)}
+.math-display{margin:1.3em 0 1.4em;padding:.25em 0;overflow-x:auto;overflow-y:hidden}
+.katex{font-size:1.06em}
+.katex-display{margin:0}
+.note{margin:1.8em 0!important;padding:16px 20px;background:var(--panel);border-left:2px solid var(--terracotta);border-radius:0 12px 12px 0;font-size:.97em;color:var(--ink-2)}
+.note-k{display:block;margin-bottom:6px;font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tink)}
+.ladder{list-style:none;margin:1.3em 0 1.7em;padding:0;border-left:1px solid var(--rule-2)}
+.ladder li{position:relative;padding-left:22px}
+.ladder li::before{content:"";position:absolute;left:-4.5px;top:.72em;width:8px;height:8px;border-radius:50%;background:var(--paper);border:1.5px solid var(--terracotta)}
+.limits{margin:2em 0 0;padding:22px 24px 6px;background:var(--panel);border:1px solid var(--rule);border-radius:14px}
+.limits p{font-size:.97em}
+.table-wrapper{margin:1.9em 0 2em;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:14.5px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+html:lang(zh) table{line-height:1.65}
+caption{caption-side:top;text-align:left;padding:0 0 12px;font:14px/1.45 var(--sans);color:var(--ink-2)}
+.cap-k{margin-right:.6em;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tink)}
+thead th{padding:12px 14px 10px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font:500 11px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stone);text-align:left;vertical-align:bottom}
+tbody th,tbody td{padding:12px 14px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+tbody th{font-weight:600}
+tbody tr:last-child>*{border-bottom:1.5px solid var(--ink)}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.muted{font-weight:400;color:var(--stone)}
+.game-k{font-family:var(--mono);font-size:.86em;color:var(--tink)}
+.col-emph{background:rgba(198,97,63,.07);padding-inline:14px!important}
+thead .col-emph{color:var(--tink)}
+.t-wide{min-width:720px}
+.status::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:currentColor;vertical-align:.1em}
+.st-fail{color:var(--tink)}
+.st-cond{color:var(--slate)}
+.table-note{margin-top:-.7em!important;font:14px/1.6 var(--sans);color:var(--stone)}
+html:lang(zh) .table-note{line-height:1.85}
+figure{margin:0}
+.fig{margin-block:2.6em 2.8em}
+.fig-media{overflow:hidden;border-radius:12px;background:var(--paper-2);box-shadow:0 0 0 1px var(--rule),0 16px 36px -24px rgba(20,20,19,.22)}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption{max-width:var(--col);margin-top:14px;font:14px/1.6 var(--sans);color:var(--stone)}
+html:lang(zh) .fig figcaption{line-height:1.8}
+.fig-label{margin-right:.6em;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tink)}
+@media (max-width:600px){.fig-media{overflow-x:auto}.fig-media svg{min-width:600px}}
+.spotlight{position:relative;width:100vw;margin-block:clamp(44px,6vw,72px);margin-left:calc(50% - 50vw - var(--shift)/2);padding:clamp(60px,8vw,108px) var(--gutter);padding-left:calc(var(--gutter) + var(--shift));background:var(--ink) radial-gradient(rgba(250,249,245,.055) 1px,transparent 1.3px) 0 0/24px 24px;color:#E9E6DD}
+.spot-inner{max-width:var(--wide);margin:0 auto}
+.spot-text{max-width:var(--col);margin:0 auto}
+.spot-eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 18px;font:500 12px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--terracotta-2)}
+.spot-eyebrow::before{content:"";width:28px;height:1px;background:var(--terracotta-2)}
+.spotlight h3{margin:0 0 22px;font-weight:500;font-size:clamp(1.8rem,1.25rem + 2.1vw,2.7rem);line-height:1.1;letter-spacing:-.018em;color:var(--paper)}
+html:lang(zh) .spotlight h3{font-weight:600;line-height:1.3}
+.spot-lead{margin:0;font-size:1.12em;line-height:1.6;color:#EEEBE3}
+html:lang(zh) .spot-lead{line-height:1.9;font-size:1.05em}
+.spot-math{max-width:var(--col);margin:28px auto;padding:22px 0;border-block:1px solid rgba(250,249,245,.16);overflow-x:auto;overflow-y:hidden;color:var(--paper)}
+.spot-math .katex{font-size:1.32em}
+.spot-proof p{margin:0 0 1em;font-size:1rem;color:#D6D2C7}
+.spot-proof strong{color:var(--paper)}
+.spotlight .fig{margin:46px 0 0}
+.spotlight .fig-media{box-shadow:0 0 0 1px rgba(250,249,245,.14),0 28px 56px -28px rgba(0,0,0,.7)}
+.spotlight .fig figcaption{color:#BDB8AC}
+.spotlight .fig-label{color:var(--terracotta-2)}
+.spotlight :focus-visible{outline-color:var(--terracotta-2)}
+.site-footer{margin-top:clamp(80px,10vw,128px);border-top:1px solid var(--rule)}
+.cite{padding-top:56px}
+.cite-plain{font-size:1rem;color:var(--ink-2)}
+.bibtex{margin-top:18px;border:1px solid var(--rule);border-radius:14px;background:var(--panel);overflow:hidden}
+.bibtex-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 18px;border-bottom:1px solid var(--rule)}
+.bibtex-k{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--stone)}
+.copy-btn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:1px solid var(--rule-2);border-radius:999px;background:var(--paper);color:var(--ink);font:500 13.5px var(--sans);cursor:pointer;transition:background-color .2s,color .2s}
+.copy-btn:hover{border-color:var(--ink)}
+.copy-btn .when-done,.copy-btn.is-copied .when-idle{display:none}
+.copy-btn.is-copied{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.copy-btn.is-copied .when-done{display:inline}
+.bibtex pre{margin:0;padding:18px 20px;overflow-x:auto;font:13px/1.7 var(--mono)}
+.bibtex pre code{padding:0;border:0;background:none;font-size:inherit;white-space:pre}
+.copy-status{min-height:1.6em;margin:10px 0 0;font:13.5px var(--sans);color:var(--sage)}
+.copy-status.is-error{color:var(--tink)}
+.footer-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:56px;padding:26px 0 56px;border-top:1px solid var(--rule);font:14px var(--sans);color:var(--stone)}
+.back-link{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--ink);font-weight:500;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{.topbar,.toc-rail,.toc-compact,.copy-btn{display:none!important}.page{padding-left:0!important}.spotlight{width:auto;margin-left:0;background:#fff;color:var(--ink)}.spotlight h3,.spot-lead,.spot-proof p,.spot-math{color:var(--ink)}}
+</style>
+</head>
+<body>
+<a class="skip-link visually-hidden" href="#main-content"><span lang="en">Skip to main content</span><span lang="zh">跳到正文</span></a>
+<header class="topbar"><div class="topbar-inner">
+<a class="site-name" href="https://dangxingyu.github.io/"><span class="site-mark" aria-hidden="true"></span><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></a>
+<div class="lang-toggle" role="group" aria-label="Language / 语言"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" data-set-lang="zh" aria-pressed="false">中文</button></div>
+</div></header>
+<div class="page">
+<nav class="toc-rail" aria-label="Table of contents" data-label-zh="目录">
+<p class="toc-k"><span lang="en">Contents</span><span lang="zh">目录</span></p>
+<ol class="toc-list">
+<li><a href="#tldr"><span class="toc-n" aria-hidden="true">·</span><span>TL;DR</span></a></li>
+<li><a href="#games"><span class="toc-n">1</span><span><span lang="en">The question and three games</span><span lang="zh">三个不同的博弈</span></span></a></li>
+<li><a href="#surface"><span class="toc-n">2</span><span><span lang="en">Why surface traps collapse</span><span lang="zh">表面障碍为什么挡不住</span></span></a>
+<ol class="toc-sub">
+<li><a href="#geometry"><span class="toc-n">a</span><span><span lang="en">Geometry</span><span lang="zh">几何</span></span></a></li>
+<li><a href="#optimizers"><span class="toc-n">b</span><span><span lang="en">Optimizers &amp; bilevel traps</span><span lang="zh">优化器与双层训练</span></span></a></li>
+<li><a href="#quantization"><span class="toc-n">c</span><span><span lang="en">Floating point &amp; 4-bit</span><span lang="zh">数值与 4-bit 量化</span></span></a></li>
+<li><a href="#multistream"><span class="toc-n">d</span><span><span lang="en">Multi-stream residual graphs</span><span lang="zh">多流残差</span></span></a></li>
+</ol></li>
+<li><a href="#legibility"><span class="toc-n">3</span><span><span lang="en">Pretraining forces legibility</span><span lang="zh">预训练迫使可读</span></span></a></li>
+<li><a href="#erasure"><span class="toc-n">4</span><span><span lang="en">Targeted erasure backfires</span><span lang="zh">定向擦除的回旋镖</span></span></a></li>
+<li><a href="#crypto"><span class="toc-n">5</span><span><span lang="en">The cryptography wall</span><span lang="zh">密码学的墙与 Game III</span></span></a></li>
+<li><a href="#implications"><span class="toc-n">6</span><span><span lang="en">Implications and limits</span><span lang="zh">影响与局限</span></span></a></li>
+<li><a href="#cite"><span class="toc-n" aria-hidden="true">·</span><span><span lang="en">Citation</span><span lang="zh">引用</span></span></a></li>
+</ol>
+</nav>
+<main id="main-content" tabindex="-1">
+<article>
+<header class="masthead col">
+<p class="eyebrow"><span lang="en">Research · Open-weight security</span><span lang="zh">研究 · 开放权重安全</span></p>
+<h1><span lang="en">Open Weights Stay Finetunable</span><span lang="zh">开放权重之后，还能防微调吗</span></h1>
+<p class="dek"><span lang="en">Can you release a model’s weights so that anyone can run it, but nobody can cheaply finetune it? We show why the defenses we studied fail, why pretraining causes much of the problem, and what protection costs once you stop releasing weights.</span><span lang="zh">权重公开后，能不能人人可运行，却没人能便宜地微调？</span></p>
+<p class="byline"><span class="author"><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span><span aria-hidden="true">·</span><time datetime="2026-12"><span lang="en">Dec 2026</span><span lang="zh">2026 年 12 月</span></time></p>
+</header>
+<nav class="toc-compact" aria-label="Table of contents" data-label-zh="目录"><details><summary><span class="toc-k"><span lang="en">Contents</span><span lang="zh">目录</span></span><span class="toc-current"></span><span class="toc-chev" aria-hidden="true"></span></summary><ol class="toc-list"></ol></details></nav>
+
+<section id="tldr" class="tldr col" tabindex="-1">
+<div class="tldr-panel wide">
+<h2>TL;DR</h2>
+<div class="tldr-grid">
+<div class="tldr-item"><p class="tldr-k" aria-hidden="true">01</p>
+<p lang="en"><strong>The negative result.</strong> Scrambled weights, optimizer traps, bilevel training, floating-point tricks, 4-bit grids and multi-stream wiring all fail for the same reason. They make the released weights hard to update, and the attacker does not have to update them. Freeze the model, read an internal activation, fit a new head.</p>
+<p lang="zh"><strong>表面障碍拦不住拿到权重的人。</strong>重参数化、优化器陷阱、4-bit 网格、多流残差，都只是让权重难以更新。攻击者不必更新它们：冻结主干，接一个新 head 就够了。</p></div>
+<div class="tldr-item"><p class="tldr-k" aria-hidden="true">02</p>
+<p lang="en"><strong>Pretraining forces legibility.</strong> If a linear head on the last hidden layer predicts diverse pretraining targets \(Az\) with error \(\varepsilon\), that layer linearly encodes every latent direction to within \(\varepsilon/\sigma_{\min}(A)^2\), however it was computed.</p>
+<p lang="zh"><strong>预训练把特征送到了最后一层。</strong>只要线性预训练头以误差 \(\varepsilon\) 拟合了足够多样的目标，每个潜在方向都能从最后一个隐藏层线性读出，误差不超过 \(\varepsilon/\sigma_{\min}(A)^2\)。</p></div>
+<div class="tldr-item"><p class="tldr-k" aria-hidden="true">03</p>
+<p lang="en"><strong>Targeted erasure backfires.</strong> A late edit publishes the erased direction in the null space of the edited matrix. An attacker who reads that layer’s input, and needed \(d\) labels to find the direction, now needs 1.</p>
+<p lang="zh"><strong>在下游擦除一个方向，等于把它告诉攻击者。</strong>公开矩阵的零空间暴露了被擦方向。擦除层的输入可访问时，在无噪声线性模型里，所需标签从 \(d\) 个降到 1 个。</p></div>
+<div class="tldr-item"><p class="tldr-k" aria-hidden="true">04</p>
+<p lang="en"><strong>Where the boundary sits.</strong> Best-possible protection for arbitrary models is equivalent to indistinguishability obfuscation (iO), adapting Goldwasser and Rothblum (2007). The detour is to keep weights private and run masked inference: with private weights on a BitNet-style 7B model, our analytic count puts the linear projections at about 4.6× plain arithmetic (excluding nonlinear layers, the larger KV cache, and measured GPU latency).</p>
+<p lang="zh"><strong>剩下的路是密码学，或者不公开权重。</strong>沿用 Goldwasser 与 Rothblum (2007) 的框架，对任意模型都最优的保护等价于 iO。不公开权重的 masked 推理（混合 BitNet，隐藏权重）在解析计数下，线性投影需要明文投影 MAC 的 4.66 倍（decode）和 4.61 倍（prefill），不含非线性层、放大的 KV-cache 与实测 GPU 延迟。</p></div>
+</div></div>
+</section>
+
+<section id="games" class="sec col" tabindex="-1">
+<p class="eyebrow"><span lang="en">Setup</span><span lang="zh">问题设定</span></p>
+<h2><span class="h-num">1.</span> <span lang="en">The question and three separate games</span><span lang="zh">三个不同的博弈</span></h2>
+<div lang="en">
+<p>Suppose copying a hosted model through its API costs &#36;5M, while finetuning it from its weights costs &#36;50. The numbers are illustrative. Nothing stops the &#36;5M attack, because any function-preserving release can be queried like an API. So we ask: can an open release push the &#36;50 attack toward &#36;5M?</p>
+<p>We keep three often-conflated settings apart.</p>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-games-en"><table>
+<caption id="cap-games-en"><span class="cap-k">Table 1</span>The three games</caption>
+<thead><tr><th scope="col">Game</th><th scope="col">Attacker gets</th><th scope="col">Defender knows</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="game-k">I.</span> Open weights, unknown task</th><td>All weights</td><td>Not the downstream task</td></tr>
+<tr><th scope="row"><span class="game-k">II.</span> Targeted erasure or unlearning</th><td>All weights</td><td>The feature to remove</td></tr>
+<tr><th scope="row"><span class="game-k">III.</span> Controlled execution (shares, TEEs)</th><td>Outputs and probed wires</td><td>Either</td></tr>
+</tbody></table></div>
+</div>
+<div lang="zh">
+<p>假设通过 API 蒸馏一个托管模型要花 &#36;5M，拿到权重直接微调只要 &#36;50（数字是示意的）。&#36;5M 的攻击挡不住，保持功能的发布总能被当成 API 来查询。所以反微调（AFT）能争取的，只是白盒比黑盒多出来的那部分便宜：把 &#36;50 往 &#36;5M 推。</p>
+<p>这个问题常被混着三种设定来谈，结论不能互相搬用。</p>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-games-zh"><table class="t-wide">
+<caption id="cap-games-zh"><span class="cap-k">表 1</span>三个博弈</caption>
+<thead><tr><th scope="col">博弈</th><th scope="col">攻击者拿到什么</th><th scope="col">防守方知道什么</th><th scope="col">结局</th></tr></thead>
+<tbody>
+<tr><th scope="row">Game I：<span class="muted">开放权重</span></th><td>全部权重</td><td>不知道下游任务</td><td>表面障碍失效；只有没用到或被密码学藏住的特征能留下</td></tr>
+<tr><th scope="row">Game II：<span class="muted">定向擦除</span></th><td>全部权重</td><td>要去掉的特征</td><td>能擦掉，但靠后的擦除会暴露方向</td></tr>
+<tr><th scope="row">Game III：<span class="muted">受控执行（TEE、秘密共享）</span></th><td>输出与有限的探测、故障</td><td>均可</td><td>探测预算内隐私精确成立，代价是算力</td></tr>
+</tbody></table></div>
+<p>Game III 不是开放权重发布：份额全部公开后，masking 证明就不再成立。</p>
+</div>
+<figure class="fig wide" id="fig1"><div class="fig-media">
+<svg viewBox="0 0 840 340" role="img" aria-labelledby="f1-title" aria-describedby="f1-cap" font-family="Inter, system-ui, sans-serif">
+<title id="f1-title">The three-game AFT phase diagram</title>
+<defs><marker id="f1-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#66655F"/></marker></defs>
+<rect width="840" height="340" fill="#F5F2EB"/>
+<text x="16" y="25" font-size="14" font-weight="600" fill="#141413">The three-game AFT phase diagram</text>
+<text x="824" y="25" font-size="12" fill="#66655F" text-anchor="end">Where the task feature lives decides the outcome</text>
+<g fill="#FAF9F5" stroke="#E5E2D8"><rect x="12" y="38" width="530" height="256" rx="6"/><rect x="550" y="38" width="134" height="256" rx="6"/><rect x="692" y="38" width="136" height="256" rx="6"/></g>
+<g font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5" font-weight="500" letter-spacing="1" fill="#B35532"><text x="24" y="56">GAME I</text><text x="562" y="56">GAME II</text><text x="702" y="56">GAME III</text></g>
+<g font-size="11" fill="#141413"><text x="24" y="72">unknown task · open weights</text><text x="562" y="72">known target</text><text x="562" y="86">open weights</text><text x="702" y="72">controlled execution</text><text x="702" y="86">weights private</text></g>
+<g font-size="11" fill="#66655F"><text x="126" y="102" text-anchor="end">surface defense</text><text x="140" y="102">open-weight attack</text></g>
+<g font-size="12" fill="#141413" text-anchor="end"><text x="126" y="128">Geometry</text><text x="126" y="172">Optimizer traps</text><text x="126" y="216">4-bit grids</text><text x="126" y="260">Multi-stream DAGs</text></g>
+<path d="M132,124 H262 M132,168 H262 M132,212 H262 M132,256 H262 M262,124 V256" fill="none" stroke="#ABA69A" stroke-width="1.25"/>
+<g fill="#ABA69A"><circle cx="132" cy="124" r="2"/><circle cx="132" cy="168" r="2"/><circle cx="132" cy="212" r="2"/><circle cx="132" cy="256" r="2"/></g>
+<g font-size="12" font-weight="500" fill="#3D6E9E"><text x="140" y="118">Can</text><text x="140" y="162">Freeze-and-Graft</text><text x="140" y="206">QLoRA</text><text x="140" y="250">Cut-Width Collapse</text></g>
+<path d="M262,190 H279" fill="none" stroke="#66655F" stroke-width="1.25" marker-end="url(#f1-ah)"/>
+<rect x="280" y="164" width="90" height="52" rx="8" fill="#F2EFE7" stroke="#141413"/>
+<g font-size="12" font-weight="600" fill="#141413" text-anchor="middle"><text x="325" y="186">Where is the</text><text x="325" y="201">task feature?</text></g>
+<g fill="none" stroke="#66655F" stroke-width="1.25"><path d="M370,180 C382,180 380,121 391,121" marker-end="url(#f1-ah)"/><path d="M370,190 H391" marker-end="url(#f1-ah)"/><path d="M370,200 C382,200 380,254 391,254" marker-end="url(#f1-ah)"/></g>
+<rect x="392" y="84" width="140" height="74" rx="6" fill="#FAF9F5" stroke="#CFCBC0"/>
+<text x="400" y="99" font-size="11" fill="#66655F">readable → <tspan fill="#3D6E9E" font-weight="600">finetunable</tspan></text>
+<g font-size="12" font-weight="600" fill="#141413"><text x="400" y="116">Pretraining-Forced</text><text x="400" y="131">Legibility</text></g>
+<text x="400" y="149" font-size="11" fill="#141413">MSE ≤ ε / σ<tspan dy="3">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>)²</text>
+<rect x="392" y="166" width="140" height="48" rx="6" fill="#FAF9F5" stroke="#CFCBC0"/>
+<text x="400" y="181" font-size="11" fill="#66655F">unused by <tspan font-style="italic">f</tspan></text>
+<text x="400" y="197" font-size="12" font-weight="600" fill="#141413">FOC removes it</text>
+<text x="400" y="210" font-size="11" fill="#141413">inference cost 1×</text>
+<rect x="392" y="222" width="140" height="64" rx="6" fill="#FAF9F5" stroke="#141413" stroke-width="1.5"/>
+<text x="400" y="238" font-size="11" fill="#66655F">used by <tspan font-style="italic">f</tspan> &amp; hidden</text>
+<text x="400" y="255" font-size="12" font-weight="600" fill="#141413">Cryptography wall</text>
+<text x="400" y="271" font-size="11" fill="#141413">OWF · weak VUF · iO</text>
+<path d="M532,254 Q537,254 537,259 V302 Q537,306 541,306 H756 Q760,306 760,302 V287" fill="none" stroke="#66655F" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#f1-ah)"/>
+<rect x="566" y="299" width="102" height="14" fill="#F5F2EB"/>
+<text x="617" y="310" font-size="11" font-style="italic" fill="#66655F" text-anchor="middle">leave open weights</text>
+<rect x="558" y="96" width="118" height="36" rx="6" fill="#FAF9F5" stroke="#CFCBC0"/>
+<text x="617" y="111" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Erase <tspan font-style="italic">w</tspan> at layer <tspan font-style="italic">A</tspan></text>
+<text x="617" y="126" font-size="11" fill="#141413" text-anchor="middle"><tspan font-style="italic">A</tspan>Σ<tspan font-style="italic">w</tspan> = 0</text>
+<path d="M617,132 V147" fill="none" stroke="#66655F" stroke-width="1.25" marker-end="url(#f1-ah)"/>
+<rect x="558" y="148" width="118" height="56" rx="6" fill="#FAF9F5" stroke="#C6613F" stroke-width="1.25"/>
+<g font-size="12" font-weight="600" fill="#141413" text-anchor="middle"><text x="617" y="165">Public-Nullspace</text><text x="617" y="180">Boomerang</text></g>
+<text x="617" y="197" font-size="11" fill="#141413" text-anchor="middle">R²<tspan dy="3">post</tspan><tspan dy="-3"> + R²</tspan><tspan dy="3">comp</tspan><tspan dy="-3"> = 1</tspan></text>
+<text x="617" y="220" font-size="11" font-weight="600" fill="#B35532" text-anchor="middle">labels <tspan font-style="italic">d</tspan> → 1</text>
+<path d="M617,228 V243" fill="none" stroke="#66655F" stroke-width="1.25" marker-end="url(#f1-ah)"/>
+<text x="625" y="239" font-size="11" fill="#66655F">only exit</text>
+<rect x="558" y="244" width="118" height="42" rx="6" fill="#FAF9F5" stroke="#141413" stroke-width="1.25"/>
+<text x="617" y="261" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Erase at origin</text>
+<text x="617" y="277" font-size="11" fill="#66655F" text-anchor="middle">layer, no copy left</text>
+<text x="702" y="110" font-size="12" font-weight="600" fill="#141413">Masked execution</text>
+<g font-size="11" fill="#141413"><text x="702" y="126">≤ <tspan font-style="italic">t</tspan> probes, ≤ <tspan font-style="italic">ρ</tspan> faults:</text><text x="702" y="140">TV = 0 vs. ideal</text></g>
+<line x1="702" y1="152" x2="818" y2="152" stroke="#E5E2D8"/>
+<text x="702" y="168" font-size="11" fill="#66655F">W-Priv, mixed BitNet</text>
+<g font-size="13" font-weight="600" fill="#141413"><text x="702" y="185">4.66× decode</text><text x="702" y="202">4.61× prefill</text></g>
+<g font-size="11" fill="#66655F"><text x="702" y="217">of plaintext</text><text x="702" y="231">projection MACs</text></g>
+<line x1="702" y1="244" x2="818" y2="244" stroke="#E5E2D8"/>
+<g font-size="11" fill="#B35532"><text x="702" y="260">not open-weight:</text><text x="702" y="274">all shares decode</text></g>
+<g font-size="11" fill="#66655F"><text x="16" y="324">Collapses assume open weights; integer-only or bounded-update APIs can still delay adaptation.</text><text x="16" y="336">Legibility bound holds under the theorem’s accuracy and rank conditions. Game III costs are MAC accounting, not measured latency.</text></g>
+</svg></div>
+<figcaption id="f1-cap"><span class="fig-label"><span lang="en">Figure 1</span><span lang="zh">图 1</span></span><span lang="en">Every Game I defense reduces to one question: where is the task feature? Game II backfires unless erasure happens at the origin. Game III gives up open weights.</span><span lang="zh">绕开 Game I 的障碍后，只剩一个问题：任务特征在哪里。</span></figcaption>
+</figure>
+<p lang="en">Game III is not an open-weight release: once all shares are public, a masking proof says nothing. Elsewhere the attacker is white-box and may upcast, normalize, freeze, or graft anywhere.</p>
+</section>
+
+<section id="surface" class="sec col" tabindex="-1">
+<p class="eyebrow"><span lang="en">Game I · Surface defenses</span><span lang="zh">Game I · 表面障碍</span></p>
+<h2><span class="h-num">2.</span> <span lang="en">Why every surface trap collapses (Game I)</span><span lang="zh">表面障碍为什么挡不住（Game I）</span></h2>
+
+<section id="geometry" class="sub" tabindex="-1">
+<h3><span class="sub-k">(a)</span><span lang="en">Geometry</span><span lang="zh">几何</span></h3>
+<div lang="en">
+<p>Multiply one matrix by \(R\) and the next by \(R^{-1}\): the function is unchanged, but gradient descent can face arbitrarily bad conditioning. Our zero-data canonicalizers, <code>Can</code>, undo this for nine architecture families, from Llama and MoE to ViTs and mHC. Tested so far on small synthetic networks: hiding a 2-layer, width-32 Llama-style model behind symmetry scales spanning \(10^5\) and canonicalizing it restored 40 Adam steps to within \(3.3\times10^{-12}\) of the original loss trajectory (fp64 on an H100).</p>
+<p>For regular Llama and dense Qwen3 decoders, if two models’ last-position logits agree on an open set of continuous length-3 inputs, they share depth and weights up to known symmetries, at any depth; three is the shortest such length. Proof idea: as inputs go to infinity, bounded residual writes expose individual heads and channels, the first correction shows which channels came before each head, and <code>Can</code> removes the remaining gauge. ViT and Mixture-of-Depths results are only local, and global recovery fails for unrestricted mHC.</p>
+<p>mHC also leaks. With replicated inputs and a mean readout, exact Sinkhorn makes both boundary residual routers irrelevant; finite column-then-row Sinkhorn guarantees this only at entry. Finite Sinkhorn is also generically invertible, so visible gates expose up to \(n^2+n\) router projections per sublayer, 20 at \(n=4\).</p>
+</div>
+<div lang="zh">
+<p>把一层乘上 \(R\)、下一层乘上 \(R^{-1}\)，函数不变，权重却可以任意病态。攻击者不用数据就能撤销这种变换。我们为 9 个架构族（Llama、Qwen3、SSM、MoE、MLA、MoD、DeltaNet、ViT、含 mHC 的 Hyper-Connections）写了规范化算法 <code>Can</code>，目前已在小型合成网络上验证：把一个 2 层、宽度 32 的类 Llama 网络藏在跨度 \(10^5\) 的对称缩放背后再折回，40 步 Adam 的损失曲线与原模型最大偏差仅 \(3.3\times10^{-12}\)（H100，fp64）。</p>
+<p>对 Llama 和稠密 Qwen3 有任意深度的全局结论：两个正则解码器若在长度为 3 的连续输入开集上 logits 处处相同，则深度相同、权重只差已知对称，3 是最短长度。<strong>直觉</strong>：把输入推向无穷远，有界的残差写入会把单个 head 和通道分开暴露，一阶修正项再揭示每个 head 前面有哪些通道，层序由此确定，<code>Can</code> 再消去其余的规范自由度。ViT 和 MoD 只有局部结果，mHC 的无限制全局恢复不成立。</p>
+<p>mHC 另有两个性质。在复制输入、平均读出的设定下，精确 Sinkhorn 会让首尾两个残差 router 都失效；有限步的先列后行 Sinkhorn 只保证入口处失效。有限步 Sinkhorn 一般还能精确求逆，明文门控因此每个子层至多暴露 \(n^2+n\) 个投影，\(n=4\) 时为 20 个。</p>
+</div>
+</section>
+
+<section id="optimizers" class="sub" tabindex="-1">
+<h3><span class="sub-k">(b)</span><span lang="en">Optimizers and bilevel traps</span><span lang="zh">优化器与双层训练</span></h3>
+<div lang="en">
+<p>SignGD, Muon and Adam without its stabilizer ignore gradient scale, so a tiny useful gradient stops only plain gradient descent.</p>
+<p>Bilevel defenses such as TAR, self-destructing models and latent adversarial training shape the loss landscape around the released weights. The attacker leaves it alone: freeze the backbone, read the activation \(\phi_C(x)\) at an internal cut \(C\), whiten it with unlabeled data, and train a new linear head. At the population level, one unit step reaches the best linear predictor on that cut, with benign behavior untouched. We call this freeze-and-graft. A head that predicts a feature is not yet a model that generates a behavior; for generation, the attacker adapts layers above the cut while the trap stays frozen.</p>
+</div>
+<p lang="zh">TAR、SDM、LAT 塑造的是发布权重附近的损失地形。Freeze-and-Graft 干脆不碰它：冻结主干，在内部割 \(C\) 上读出 \(\phi_C(x)\)，用无标签数据白化，再训一个线性 head。在总体层面上，单位步长一步就到达该割上的最优线性预测器，原权重不动，良性行为完好。线性 head 能预测特征还不等于直接恢复生成行为；要做生成，攻击者可以在割之上继续适配后续层，而把下面的陷阱冻住。</p>
+</section>
+
+<section id="quantization" class="sub" tabindex="-1">
+<h3><span class="sub-k">(c)</span><span lang="en">Floating point and 4-bit weights</span><span lang="zh">数值与 4-bit 量化</span></h3>
+<div lang="en">
+<p>Floating-point traps that break only backprop, losing 2.777 bits per unit of depth, fail against zeroth-order finetuning on exact adapter domains.</p>
+<p>Quantization admits a real trap. Take \(W_q=(1,0)\) on the signed 4-bit grid, benign input \(K(1,16)\) and target \(K\). Every other grid point \((i,j)\) has benign loss \(K^2(i+16j-1)^2\ge K^2\), so under an integer-only API every edit costs at least \(K^2\), for any \(K\). With open weights, freeze \(W_q\) and add a real-valued adapter along \((1,-1/16)\), invisible to the benign input: one step reaches \(L_b=L_\tau=0\). This is QLoRA.</p>
+<p>Can rounding destroy the feature itself? Let \(r\) be the share of a standardized target’s variance that the benign outputs explain linearly through the minimum-norm readout \(c\), and \(d=\|c\|_2\sqrt{\varepsilon}\) for benign squared distortion \(\varepsilon\). Then</p>
+<div class="math-display">\[R_{\mathrm{lin}}^2\ge\Big[\sqrt{(r-d^2)_+}-\sqrt{(1-r)/r}\,d\Big]_+^2,\]</div>
+<p>and a deterministic 4-bit round-to-nearest example attains it. For \(r&lt;1\), a small rotation of the predictive subspace can cancel the existing residual to first order in \(\sqrt{\varepsilon}\); a perfectly explained target (\(r=1\)) loses only the squared rotation error, \(\min(1,\|c\|^2\varepsilon)\). Faithful outputs force their features to survive. Features the benign outputs never use can vanish at zero distortion.</p>
+<p>For i.i.d. Gaussian activations in 64-coordinate absmax blocks, the worst linear direction keeps 99.16% of its \(R^2\) under NF4, 99.00% under Uniform-16, and 98.86% under RTN-4. These are certified integrals for that model, not checkpoint measurements, and strong average SQNR can still round a weak feature to zero.</p>
+</div>
+<div lang="zh">
+<p>在有符号 4-bit 网格上取 \(W_q=(1,0)\)，良性输入为 \(K(1,16)\)，目标为 \(K\)。换到任何其他格点 \((i,j)\)，良性损失都是 \(K^2(i+16j-1)^2\ge K^2\)。如果 API 只许改整数权重，每次修改都要付出 \(L_b\ge K^2\)，\(K\) 可以任意大。开放权重下，攻击者冻结 \(W_q\)，沿良性输入看不到的方向 \((1,-1/16)\) 加一个 rank-1 高精度 adapter，一步就到 \(L_b=L_\tau=0\)。这就是 QLoRA。</p>
+<p>舍入会不会毁掉特征本身？设良性输出能线性解释的目标方差比例为 \(r\)，对应的最小范数读出为 \(c\)，良性失真不超过 \(\varepsilon\)，记 \(\delta=\lVert c\rVert_2\sqrt\varepsilon\)，则任何这样的发布都满足</p>
+<div class="math-display">\[R^2_{\mathrm{lin}}\ \ge\ \Big[\sqrt{(r-\delta^2)_+}-\sqrt{(1-r)/r}\ \delta\Big]_+^2,\]</div>
+<p>一个确定性的 4-bit RTN 例子能取到这个界。<strong>直觉</strong>：\(r&lt;1\) 时目标本来留有残差，预测子空间转一个 \(\sqrt\varepsilon\) 量级的小角度，就能在一阶上与残差相消，损失约为 \(2\sqrt{1-r}\lVert c\rVert\sqrt\varepsilon\)；\(r=1\) 时只付旋转误差的平方，损失至多 \(\min(1,\lVert c\rVert^2\varepsilon)\)。只有良性输出不用的特征，才能零失真地消失。</p>
+<p>在 64 维一组、按组内最大绝对值定标的独立高斯模型里，最差线性方向保留的 \(R^2\) 为 NF4 99.16%、Uniform-16 99.00%、RTN-4 98.86%。这是该模型下认证过的总体积分，没有在真实 checkpoint 上实测。平均 SQNR 很高，也不排除某个弱方向被整条舍成 0。</p>
+</div>
+<figure class="fig wide" id="fig2"><div class="fig-media">
+<svg viewBox="0 0 840 320" role="img" aria-labelledby="f2-title" aria-describedby="f2-cap" font-family="Inter, system-ui, sans-serif">
+<title id="f2-title">Lossy 4-bit quantization: grid-API trap vs. open-weight QLoRA, and the sharp frontier</title>
+<defs><marker id="f2-ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#3D6E9E"/></marker><pattern id="f2-grid" x="38" y="92" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.5" fill="#C6613F" fill-opacity="0.45"/></pattern></defs>
+<rect width="840" height="320" fill="#F5F2EB"/>
+<text x="16" y="25" font-size="14" font-weight="600" fill="#141413">Lossy 4-bit quantization: grid-API trap, QLoRA bypass, sharp frontier</text>
+<g fill="#FAF9F5" stroke="#E5E2D8"><rect x="12" y="38" width="404" height="260" rx="6"/><rect x="424" y="38" width="404" height="260" rx="6"/></g>
+<text x="24" y="58" font-size="12" font-weight="600" fill="#141413"><tspan fill="#B35532">A</tspan><tspan dx="8">Integer-grid API vs. open-weight rank-1 adapter</tspan></text>
+<text x="24" y="74" font-size="11" fill="#66655F">benign input <tspan font-style="italic">x</tspan><tspan dy="3">b</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">K</tspan>(1, 16) · grid <tspan font-style="italic">W</tspan> = (<tspan font-style="italic">i</tspan>, <tspan font-style="italic">j</tspan>) ∈ {−8, …, 7}²</text>
+<rect x="38" y="92" width="192" height="192" fill="url(#f2-grid)"/>
+<line x1="38" y1="174.875" x2="230" y2="186.875" stroke="#141413" stroke-width="1.25"/>
+<circle cx="152" cy="182" r="4.5" fill="#FAF9F5"/><circle cx="152" cy="182" r="3" fill="#141413"/>
+<path d="M167.5,177 L258,108 M167.5,187 L258,188" fill="none" stroke="#CFCBC0" stroke-width="0.75"/>
+<rect x="149.25" y="177" width="18.25" height="10" fill="none" stroke="#66655F" stroke-width="0.75"/>
+<g font-size="11" fill="#66655F" text-anchor="middle"><text x="44" y="292">−8</text><text x="140" y="292">0</text><text x="224" y="292">7</text></g>
+<text x="240" y="292" font-size="11" font-style="italic" fill="#66655F">i</text>
+<g font-size="11" fill="#66655F" text-anchor="end"><text x="32" y="102">7</text><text x="32" y="186">0</text><text x="32" y="282">−8</text><text x="32" y="88" font-style="italic">j</text></g>
+<text x="258" y="100" font-size="11" fill="#66655F">near <tspan font-style="italic">W</tspan><tspan dy="3">q</tspan><tspan dy="-3">, magnified 8×</tspan></text>
+<rect x="258" y="108" width="146" height="80" fill="#FAF9F5" stroke="#ABA69A" stroke-width="0.75"/>
+<line x1="258" y1="146.625" x2="404" y2="155.75" stroke="#141413" stroke-width="1.25"/>
+<text x="262" y="138" font-size="11" fill="#141413"><tspan font-style="italic">i</tspan> + 16<tspan font-style="italic">j</tspan> = 1</text>
+<circle cx="376" cy="148" r="3" fill="#C6613F"/>
+<text x="376" y="124" font-size="11" fill="#66655F" text-anchor="middle">(2, 0)</text>
+<text x="376" y="138" font-size="11" fill="#B35532" text-anchor="middle"><tspan font-style="italic">L</tspan><tspan dy="3">b</tspan><tspan dy="-3"> ≥ </tspan><tspan font-style="italic">K</tspan>²</text>
+<path d="M280,148 L304,149.5" fill="none" stroke="#3D6E9E" stroke-width="1.75" marker-end="url(#f2-ah-blue)"/>
+<circle cx="280" cy="148" r="3.5" fill="#141413"/>
+<text x="280" y="168" font-size="11" font-weight="600" fill="#141413" text-anchor="middle"><tspan font-style="italic">W</tspan><tspan dy="3">q</tspan></text>
+<text x="300" y="168" font-size="11" fill="#3D6E9E"><tspan font-style="italic">B</tspan> = 1/4</text>
+<text x="258" y="206" font-size="11" font-weight="600" fill="#3D6E9E">rank-1 adapter, one step</text>
+<g font-size="11" fill="#141413"><text x="258" y="221"><tspan font-style="italic">W</tspan><tspan dy="3">q</tspan><tspan dy="-3"> + ¼ (1, −1/16)</tspan></text><text x="258" y="235">= (5/4, −1/64)</text></g>
+<text x="258" y="251" font-size="12" font-weight="600" fill="#3D6E9E"><tspan font-style="italic">L</tspan><tspan dy="3" font-size="11">b</tspan><tspan dy="-3"> = </tspan><tspan font-style="italic">L</tspan><tspan dy="3" font-size="11">τ</tspan><tspan dy="-3"> = 0</tspan></text>
+<g font-size="11" fill="#B35532"><text x="258" y="272">every integer-grid edit:</text><text x="258" y="286"><tspan font-style="italic">L</tspan><tspan dy="3">b</tspan><tspan dy="-3"> ≥ </tspan><tspan font-style="italic">K</tspan>² for any <tspan font-style="italic">K</tspan> &gt; 0</text></g>
+<text x="436" y="58" font-size="12" font-weight="600" fill="#141413"><tspan fill="#B35532">B</tspan><tspan dx="8">Sharp benign-fidelity frontier (</tspan><tspan font-style="italic">r</tspan> &gt; 0)</text>
+<text x="436" y="76" font-size="12" fill="#141413">R²<tspan dy="3" font-size="11">lin</tspan><tspan dy="-3"> ≥ [√(</tspan><tspan font-style="italic">r</tspan> − <tspan font-style="italic">d</tspan>²)<tspan dy="3" font-size="11">+</tspan><tspan dy="-3"> − </tspan><tspan font-style="italic">d</tspan> √((1 − <tspan font-style="italic">r</tspan>)/<tspan font-style="italic">r</tspan>)]<tspan dy="3" font-size="11">+</tspan><tspan dy="-3">²,  </tspan><tspan font-style="italic">d</tspan> = ‖<tspan font-style="italic">c</tspan>‖√ε</text>
+<line x1="474" y1="92" x2="474" y2="222" stroke="#ABA69A"/>
+<path d="M470,92 H474 M470,118 H474 M470,157 H474 M470,222 H474 M557,222 V226 M640,222 V226 M723,222 V226 M806,222 V226" fill="none" stroke="#ABA69A"/>
+<line x1="474" y1="222" x2="806" y2="222" stroke="#141413"/>
+<g font-size="11" fill="#66655F" text-anchor="end"><text x="466" y="96">1</text><text x="466" y="122">0.8</text><text x="466" y="161">0.5</text><text x="466" y="226">0</text></g>
+<text transform="translate(442,157) rotate(-90)" font-size="11" fill="#66655F" text-anchor="middle">retained R²<tspan dy="3">lin</tspan><tspan dy="-3">, lower bound</tspan></text>
+<g font-size="11" fill="#66655F" text-anchor="middle"><text x="474" y="236">0</text><text x="557" y="236">0.25</text><text x="640" y="236">0.5</text><text x="686.5" y="236" fill="#141413">0.64</text><text x="723" y="236">0.75</text><text x="806" y="236">1</text></g>
+<text x="640" y="251" font-size="11" fill="#66655F" text-anchor="middle">benign distortion <tspan font-style="italic">d</tspan>² = ‖<tspan font-style="italic">c</tspan>‖²ε</text>
+<path d="M474,92 L806,222" fill="none" stroke="#3D6E9E" stroke-width="2"/>
+<path d="M474,118 L474.03,119.17 L474.13,120.36 L474.33,121.77 L474.83,124.05 L475.66,126.68 L477.32,130.53 L480.64,136.19 L483.96,140.68 L487.28,144.57 L493.92,151.24 L500.56,157 L507.2,162.14 L515.5,167.95 L523.8,173.22 L532.1,178.06 L540.4,182.53 L548.7,186.7 L557,190.58 L565.3,194.21 L573.6,197.6 L581.9,200.77 L590.2,203.72 L598.5,206.46 L606.8,209 L615.1,211.34 L623.4,213.47 L631.7,215.39 L640,217.1 L648.3,218.58 L656.6,219.83 L664.9,220.82 L673.2,221.53 L679.84,221.88 L686.48,222" fill="none" stroke="#C6613F" stroke-width="2" stroke-dasharray="6 3" stroke-linejoin="round"/>
+<line x1="686.48" y1="222" x2="686.48" y2="226" stroke="#C6613F" stroke-width="1.25"/>
+<circle cx="686.48" cy="222" r="2.5" fill="#C6613F"/>
+<line x1="600" y1="100" x2="624" y2="100" stroke="#3D6E9E" stroke-width="2"/>
+<text x="630" y="104" font-size="11" fill="#141413"><tspan font-style="italic">r</tspan> = 1 · drop = <tspan font-style="italic">d</tspan>² · Θ(ε)</text>
+<line x1="600" y1="116" x2="624" y2="116" stroke="#C6613F" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="630" y="120" font-size="11" fill="#141413"><tspan font-style="italic">r</tspan> = 0.8 · drop ≈ 0.89 <tspan font-style="italic">d</tspan> · Θ(√ε)</text>
+<line x1="436" y1="260" x2="816" y2="260" stroke="#E5E2D8"/>
+<text x="436" y="274" font-size="11" fill="#66655F">Gaussian 64-coord absmax PTQ · worst-direction R² (derived)</text>
+<text x="436" y="290" font-size="12" fill="#141413"><tspan font-weight="600">NF4</tspan> 99.16%<tspan dx="16" font-weight="600">Uniform-16</tspan> 99.00%<tspan dx="16" font-weight="600">RTN-4</tspan> 98.86%</text>
+<text x="16" y="313" font-size="11" fill="#66655F">Lattice to scale (inset 8×). The frontier is sharp: a deterministic 4-bit RTN example attains it. PTQ: model integrals, not checkpoints.</text>
+</svg></div>
+<figcaption id="f2-cap"><span class="fig-label"><span lang="en">Figure 2</span><span lang="zh">图 2</span></span><span lang="en">(A) Under an integer-only API every grid edit away from \(W_q=(1,0)\) costs \(L_b\ge K^2\); with open weights a rank-1 real-valued adapter along \((1,-1/16)\) reaches \(L_b=L_\tau=0\) in one step. (B) The sharp lower bound on retained linear \(R^2\): a \(\Theta(\varepsilon)\) drop for \(r=1\), a \(\Theta(\sqrt{\varepsilon})\) drop for \(r&lt;1\). PTQ figures are Gaussian block-model integrals, not checkpoint measurements.</span><span lang="zh">（A）只许改整数权重时，离开 \(W_q=(1,0)\) 的每次网格修改都要付出 \(L_b\ge K^2\)；开放权重下，沿 \((1,-1/16)\) 的 rank-1 高精度 adapter 一步到达 \(L_b=L_\tau=0\)。（B）保留线性 \(R^2\) 的紧下界：\(r=1\) 时下降 \(\Theta(\varepsilon)\)，\(r&lt;1\) 时下降 \(\Theta(\sqrt\varepsilon)\)。PTQ 数字是高斯分块模型下的积分，不是 checkpoint 实测。</span></figcaption>
+</figure>
+</section>
+
+<section id="multistream" class="sub" tabindex="-1">
+<h3><span class="sub-k">(d)</span><span lang="en">Multi-stream residual graphs</span><span lang="zh">多流残差</span></h3>
+<div lang="en">
+<p>Hyper-Connections replace the residual stream with \(n\) coupled streams, giving \(n^L\) paths through \(L\) layers. Static wiring (SHC) can amplify a one-layer edit by \(2^{L-1}\), but rescaling the learning rate restores a one-step attack. An API that caps update size \(B\) can force at least \(1/(2BL\rho^{L-1})\) steps on some mHC models, with \(\rho&lt;1\).</p>
+<p>White-box access removes even that. Exponentially many paths must all cross the same separator between layers, where the downstream network sees at most \(w\le snd\) numbers (\(s\) the longest skip span, \(d\) the width). A frozen linear graft only learns the directions that survive there: its excess risk is \(r\sigma^2/(N-r-1)\) from \(N\) Gaussian samples, for cut rank \(r\le w\), with no \(n^L\). This DAG Cut-Width Collapse covers linear readouts only.</p>
+</div>
+<div lang="zh">
+<p>Hyper-Connections 有 \(n\) 条流，\(L\) 层共 \(n^L\) 条路径。SHC 可以把单层改动放大 \(2^{L-1}\) 倍，但学习率相应调小，一步照样解决。在每步更新受限的 API 下，某些静态 mHC 能让步数随深度指数增长。白盒下则不然：任何割上都有 \(f=g_C\circ\phi_C\)，割宽 \(w\le snd\)（\(s\) 为最大跳连跨度，\(d\) 为流宽；相邻层的 mHC 即 \(nd\)）。<strong>直觉</strong>：指数多条路径都得穿过同一个割，冻结后的线性 graft 只需学会留在割上的方向，\(n^L\) 不出现在界里。这就是割宽塌缩（Cut-Width Collapse），它只覆盖线性读出。</p>
+<p class="coda">模型从不使用的特征倒是能去掉：只凭功能重编译（<code>FOC</code>），推理成本不变。</p>
+</div>
+</section>
+</section>
+
+<section id="legibility" class="sec col" tabindex="-1">
+<p class="eyebrow"><span lang="en">Game I · Theory</span><span lang="zh">Game I · 理论</span></p>
+<h2><span class="h-num">3.</span> <span lang="en">Why pretraining keeps models finetunable</span><span lang="zh">为什么几乎所有有用的模型都能微调</span></h2>
+<p lang="en">Traps fail when some cut is legible. Why would a real model have one? Because its pretraining head needed it.</p>
+<p lang="zh">真实模型为什么会有可读的割？因为预训练头需要一个。</p>
+<div class="spotlight" role="group" aria-labelledby="thm-title"><div class="spot-inner">
+<div class="spot-text">
+<p class="spot-eyebrow"><span lang="en">Theorem · Crown result</span><span lang="zh">定理 · 核心结论</span></p>
+<h3 id="thm-title"><span lang="en">Pretraining-Forced Legibility</span><span lang="zh">预训练迫使可读</span></h3>
+<p class="spot-lead" lang="en">Let \(z\) be centered, whitened latents behind the pretraining targets and \(H\) the last hidden layer. If a linear head has \(\mathbb{E}\|W_{\mathrm{pre}}H-Az\|^2\le\varepsilon\) with \(A\) full column rank, then for all unit \(u\) simultaneously</p>
+<p class="spot-lead" lang="zh">设 \(z\in\mathbb R^k\) 是零均值、单位协方差的潜变量，\(H\) 是最后一个隐藏层。若 \(\mathbb E\lVert W_{\mathrm{pre}}H-Az\rVert^2\le\varepsilon\) 且 \(A\) 列满秩，则对所有单位方向 \(u\) 同时有</p>
+</div>
+<div class="spot-math">\[\min_v\mathbb{E}\big[(v^{\top}H-u^{\top}z)^2\big]\le\min\{1,\varepsilon/\sigma_{\min}(A)^2\}.\]</div>
+<div class="spot-text spot-proof">
+<p lang="en"><strong>The proof is one line:</strong> the head already reconstructs \(Az\), so applying \(A^\dagger\) reconstructs every latent direction at once, with error amplification set by the weakest singular value \(\sigma_{\min}(A)\), a measure of target diversity. Nothing is assumed about how \(H\) was computed. The layers below can be deep, 4-bit, discretely routed, or secret-shared. Obfuscating them does not help if the head must read the answer in the clear.</p>
+<p lang="zh"><strong>直觉</strong>：预训练头已经算出了 \(Az\)，左乘 \(A^\dagger\) 就是对所有方向通用的解码器，误差放大由最弱的奇异值控制。上游无论多深、是否 4-bit、用离散路由还是秘密共享，界都不变，因为证明只用到最后的线性输出是准的。例如 \(\varepsilon=0.01\)、\(\sigma_{\min}(A)=0.5\) 时，误差不超过 0.04，而目标方差是 1。</p>
+</div>
+<figure class="fig" id="fig3"><div class="fig-media">
+<svg viewBox="0 0 840 280" role="img" aria-labelledby="f3-title" aria-describedby="f3-cap" font-family="Inter, system-ui, sans-serif">
+<title id="f3-title">Why pretraining forces penultimate legibility</title>
+<defs><marker id="f3-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#66655F"/></marker><marker id="f3-ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#3D6E9E"/></marker></defs>
+<rect width="840" height="280" fill="#F5F2EB"/>
+<text x="16" y="25" font-size="14" font-weight="600" fill="#141413">Why pretraining forces penultimate legibility</text>
+<text x="824" y="25" font-size="12" fill="#66655F" text-anchor="end">centered isotropic <tspan font-style="italic">z</tspan>, <tspan font-style="italic">A</tspan> full column rank</text>
+<rect x="24" y="48" width="64" height="64" rx="6" fill="#FAF9F5" stroke="#CFCBC0"/>
+<text x="56" y="74" font-size="12" fill="#66655F" text-anchor="middle">Input</text>
+<text x="56" y="95" font-size="14" font-style="italic" fill="#141413" text-anchor="middle">x</text>
+<rect x="106" y="48" width="220" height="64" rx="6" fill="#F2EFE7" stroke="#ABA69A" stroke-dasharray="4 3"/>
+<text x="216" y="72" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Arbitrary upstream stack</text>
+<g font-size="11" fill="#66655F" text-anchor="middle"><text x="216" y="89">deep · 4-bit · nonlinear routing</text><text x="216" y="103">or even internally secret-shared</text></g>
+<rect x="344" y="48" width="108" height="64" rx="6" fill="#FAF9F5" stroke="#141413" stroke-width="1.5"/>
+<text x="398" y="74" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Penultimate cut</text>
+<text x="398" y="96" font-size="14" font-style="italic" fill="#141413" text-anchor="middle">H</text>
+<rect x="470" y="48" width="176" height="64" rx="6" fill="#FAF9F5" stroke="#CFCBC0"/>
+<text x="558" y="72" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Linear pretraining head</text>
+<text x="558" y="89" font-size="12" fill="#141413" text-anchor="middle"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="11">pre</tspan><tspan dy="-3"> </tspan><tspan font-style="italic">H</tspan> ≈ <tspan font-style="italic">Az</tspan></text>
+<text x="558" y="105" font-size="11" fill="#66655F" text-anchor="middle">E‖<tspan font-style="italic">W</tspan><tspan dy="3">pre</tspan><tspan dy="-3"> </tspan><tspan font-style="italic">H</tspan> − <tspan font-style="italic">Az</tspan>‖² ≤ ε</text>
+<rect x="664" y="48" width="152" height="64" rx="6" fill="#FAF9F5" stroke="#E5E2D8"/>
+<text x="740" y="72" font-size="11" fill="#66655F" text-anchor="middle">pretraining targets</text>
+<text x="740" y="91" font-size="14" font-style="italic" fill="#141413" text-anchor="middle">Az</text>
+<text x="740" y="105" font-size="11" fill="#66655F" text-anchor="middle">E<tspan font-style="italic">z</tspan> = 0, E<tspan font-style="italic">zz</tspan>ᵀ = <tspan font-style="italic">I</tspan></text>
+<g fill="none" stroke="#66655F" stroke-width="1.25"><path d="M88,80 H105" marker-end="url(#f3-ah)"/><path d="M326,80 H343" marker-end="url(#f3-ah)"/><path d="M452,80 H469" marker-end="url(#f3-ah)"/><path d="M646,80 H663" marker-end="url(#f3-ah)"/></g>
+<path d="M106,118 V123 H326 V118 M216,123 V127" fill="none" stroke="#ABA69A" stroke-width="1"/>
+<text x="216" y="140" font-size="11" font-style="italic" fill="#66655F" text-anchor="middle">never enters the bound</text>
+<path d="M558,112 V147" fill="none" stroke="#3D6E9E" stroke-width="1.5" marker-end="url(#f3-ah-blue)"/>
+<text x="566" y="134" font-size="11" fill="#66655F">reuse the head</text>
+<rect x="470" y="148" width="176" height="56" rx="6" fill="#FAF9F5" stroke="#3D6E9E" stroke-width="1.25"/>
+<text x="558" y="170" font-size="12" font-weight="600" fill="#3D6E9E" text-anchor="middle">Multiply by <tspan font-style="italic">A</tspan>†</text>
+<text x="558" y="188" font-size="12" fill="#141413" text-anchor="middle"><tspan font-style="italic">A</tspan>†<tspan font-style="italic">W</tspan><tspan dy="3" font-size="11">pre</tspan><tspan dy="-3"> </tspan><tspan font-style="italic">H</tspan> ≈ <tspan font-style="italic">A</tspan>†<tspan font-style="italic">Az</tspan> = <tspan font-style="italic">z</tspan></text>
+<path d="M646,176 H663" fill="none" stroke="#3D6E9E" stroke-width="1.5" marker-end="url(#f3-ah-blue)"/>
+<rect x="664" y="148" width="152" height="56" rx="6" fill="#FAF9F5" stroke="#C6613F" stroke-width="1.5"/>
+<text x="740" y="166" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">every latent <tspan font-style="italic">u</tspan>ᵀ<tspan font-style="italic">z</tspan></text>
+<text x="740" y="181" font-size="11" fill="#66655F" text-anchor="middle">all unit <tspan font-style="italic">u</tspan> at once</text>
+<text x="740" y="197" font-size="11" fill="#141413" text-anchor="middle">MSE ≤ min{1, ε/σ<tspan dy="3">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>)²}</text>
+<rect x="470" y="220" width="346" height="44" rx="6" fill="#FAF9F5" stroke="#ABA69A" stroke-dasharray="4 3"/>
+<g font-size="11" fill="#141413"><text x="482" y="237">or, with <tspan font-style="italic">A</tspan> unknown: unlabeled rank-<tspan font-style="italic">k</tspan> logit PCA</text><text x="482" y="253">gives MSE ≤ 4ε/σ<tspan dy="3">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>)² (population)</text></g>
+<text x="24" y="176" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5" font-weight="500" letter-spacing="1" fill="#B35532">WORKED EXAMPLE</text>
+<g font-size="12" fill="#141413"><text x="24" y="195">ε = 0.01, σ<tspan dy="3" font-size="11">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>) = 0.5</text><text x="24" y="213">⇒ every <tspan font-style="italic">u</tspan>ᵀ<tspan font-style="italic">z</tspan> decoded with MSE ≤ 0.04</text></g>
+<g font-size="11" fill="#66655F"><text x="24" y="229">target variance 1; σ<tspan dy="3">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>) measures target diversity</text><text x="24" y="252">Proof: multiply the head by <tspan font-style="italic">A</tspan>†; only its linear accuracy is used.</text><text x="24" y="267">Real-checkpoint ε and σ<tspan dy="3">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>) are not yet estimated.</text></g>
+</svg></div>
+<figcaption id="f3-cap"><span class="fig-label"><span lang="en">Figure 3</span><span lang="zh">图 3</span></span><span lang="en">The proof reuses the pretraining head: multiplying by \(A^\dagger\) decodes every latent direction at once, so the upstream computation never enters the bound. With \(A\) unknown, unlabeled rank-\(k\) logit PCA gives \(4\varepsilon/\sigma_{\min}(A)^2\) (population). Real-checkpoint \(\varepsilon\) and \(\sigma_{\min}(A)\) are not yet estimated.</span><span lang="zh">证明只复用预训练头：乘上 \(A^\dagger\) 就同时解码所有潜在方向，上游计算从不进入界。\(A\) 未知时，无标签的 rank-\(k\) logit PCA 给出 \(4\varepsilon/\sigma_{\min}(A)^2\)（总体层面）。真实 checkpoint 上的 \(\varepsilon\) 与 \(\sigma_{\min}(A)\) 尚未估计。</span></figcaption>
+</figure>
+</div></div>
+<p lang="en">Deliberate blindness is fragile. Exact blindness has measure zero under analytic-envelope and witness assumptions, which compact inputs can support but unrestricted Gaussian RMSNorm can violate through a zero-radius Taylor series; this concerns parameters drawn from a density, not adversarially designed weights. Small Gaussian weight noise \(\sigma\) restores squared signal \(\Omega(\sigma^{2k})\) to an order-\(k\) cancellation trap with high probability (making order-1 traps practically fragile while higher orders shade into cryptography). Boolean circuits with margin \(\gamma\) survive sup-norm perturbations below \(\gamma/\sqrt{d}\), so cryptographic hiding can too.</p>
+<p lang="zh">能不能故意让每个割都读不出来？靠精确抵消的代数陷阱很脆弱：权重加尺度为 \(\sigma\) 的高斯噪声，\(m\) 阶抵消就会以高概率漏出 \(\sigma^{2m}\) 量级的平方信号。带 margin 的布尔电路则不同，扰动满足 \(\lVert\xi\rVert_\infty&lt;\gamma/\sqrt d\) 时每条线的取值都不变，这就进入了密码学的范围。</p>
+<p class="note" lang="en"><span class="note-k">Scope</span>Stated carefully: diverse linear-readout pretraining forces transfer across the modeled latent task family whenever the exposed layer meets the theorem’s accuracy and rank conditions. It says nothing about tasks outside that span.</p>
+<p class="note" lang="zh"><span class="note-k">适用范围</span>所谓“几乎所有”，前提是暴露的表示满足定理的精度与秩条件，任务落在预训练覆盖的潜变量跨度之内。</p>
+</section>
+
+<section id="erasure" class="sec col" tabindex="-1">
+<p class="eyebrow"><span lang="en">Game II · Known target</span><span lang="zh">Game II · 目标已知</span></p>
+<h2><span class="h-num">4.</span> <span lang="en">Targeted erasure backfires (Game II)</span><span lang="zh">定向擦除的回旋镖（Game II）</span></h2>
+<div lang="en">
+<p>Now the defender knows the target \(\tau=w^{\top}x\); for frozen activations, <code>IB-FOC</code> gives the exact erasure frontier. But the attacker has the matrix too. Edit a full-rank layer to \(A\) with \(A\Sigma w=0\), so its output says nothing about \(\tau\). An SVD finds the null space; whiten the input \(x\) and project it onto \(\ker(A\Sigma^{1/2})\). For Gaussian inputs,</p>
+<div class="math-display">\[R^2_{\mathrm{post}}+R^2_{\mathrm{comp}}=1:\]</div>
+<p>what the output loses about \(\tau\), the null-space component gains. Whitening splits the target into independent visible and erased components, so publishing the edit shows anyone with upstream access exactly where the missing variance lives. Provided the edited layer was injective to begin with, an attacker who needed \(d\) noiseless labels for an unknown target now faces one unknown coefficient on a public direction: <strong>1 noiseless label</strong>.</p>
+</div>
+<div lang="zh">
+<p>防守方知道目标 \(\tau=w^\top x\)。在线性高斯情形下，选公开矩阵 \(A\) 使 \(A\Sigma w=0\)，下游 \(Ax\) 就不含 \(\tau\) 的信息；<code>IB-FOC</code> 给出了冻结激活下擦除的精确前沿。但 \(A\) 是公开的：一次 SVD 得到 \(\ker(A\Sigma^{1/2})\)，把白化后的上游激活 \(x\) 投上去，就有</p>
+<div class="math-display">\[R^2_{\mathrm{post}}+R^2_{\mathrm{comp}}=1.\]</div>
+<p><strong>直觉</strong>：白化把目标拆成相互独立的可见分量和被擦分量，公开投影就等于告诉有上游访问权的攻击者去哪里找缺失的方差。只要被编辑层原本是单射的，攻击者原本要 \(d\) 个无噪声标签才能定位未知方向，现在只剩一个公开方向上的系数，<strong>1 个无噪声标签</strong>就够；零空间为 \(k\) 维时需要 \(k\) 个。</p>
+</div>
+<figure class="fig wide" id="fig4"><div class="fig-media">
+<svg viewBox="0 0 840 310" role="img" aria-labelledby="f4-title" aria-describedby="f4-cap" font-family="Inter, system-ui, sans-serif">
+<title id="f4-title">The public-nullspace boomerang (Game II)</title>
+<defs><marker id="f4-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#66655F"/></marker><marker id="f4-ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 Z" fill="#3D6E9E"/></marker></defs>
+<rect width="840" height="310" fill="#F5F2EB"/>
+<text x="16" y="25" font-size="14" font-weight="600" fill="#141413">The public-nullspace boomerang (Game II)</text>
+<text x="824" y="25" font-size="12" fill="#66655F" text-anchor="end">linear-Gaussian model, known Σ ≻ 0, noiseless labels</text>
+<rect x="24" y="48" width="160" height="52" rx="6" fill="#FAF9F5" stroke="#141413" stroke-width="1.25"/>
+<text x="104" y="70" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Upstream cut <tspan font-style="italic">x</tspan></text>
+<text x="104" y="87" font-size="11" fill="#66655F" text-anchor="middle">still accessible</text>
+<rect x="222" y="48" width="180" height="52" rx="6" fill="#FAF9F5" stroke="#141413" stroke-width="1.25"/>
+<text x="312" y="70" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Edited public matrix <tspan font-style="italic">A</tspan></text>
+<text x="312" y="88" font-size="12" fill="#141413" text-anchor="middle"><tspan font-style="italic">A</tspan>Σ<tspan font-style="italic">w</tspan> = 0</text>
+<rect x="440" y="48" width="160" height="52" rx="6" fill="#F2EFE7" stroke="#ABA69A"/>
+<text x="520" y="70" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Downstream <tspan font-style="italic">Ax</tspan></text>
+<text x="520" y="88" font-size="12" fill="#141413" text-anchor="middle">R²<tspan dy="3" font-size="11">post</tspan><tspan dy="-3"> = 0</tspan></text>
+<g fill="none" stroke="#66655F" stroke-width="1.25"><path d="M184,74 H221" marker-end="url(#f4-ah)"/><path d="M402,74 H439" marker-end="url(#f4-ah)"/></g>
+<text x="624" y="64" font-size="11" fill="#66655F">exact identity</text>
+<text x="624" y="83" font-size="14" font-weight="600" fill="#141413">R²<tspan dy="3" font-size="11">post</tspan><tspan dy="-3"> + R²</tspan><tspan dy="3" font-size="11">comp</tspan><tspan dy="-3"> = 1</tspan></text>
+<text x="624" y="100" font-size="12" fill="#141413">R²<tspan dy="3" font-size="11">post</tspan><tspan dy="-3"> = 0 ⇔ </tspan><tspan font-style="italic">A</tspan>Σ<tspan font-style="italic">w</tspan> = 0</text>
+<path d="M312,100 V133" fill="none" stroke="#3D6E9E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#f4-ah-blue)"/>
+<text x="320" y="121" font-size="11" fill="#3D6E9E">SVD of public <tspan font-style="italic">A</tspan></text>
+<path d="M104,100 V133" fill="none" stroke="#66655F" stroke-width="1.25" marker-end="url(#f4-ah)"/>
+<text x="112" y="121" font-size="12" fill="#66655F">whiten: Σ<tspan dy="-5" font-size="11">−1/2</tspan><tspan dy="5" font-style="italic">x</tspan></text>
+<rect x="222" y="134" width="180" height="56" rx="6" fill="#FAF9F5" stroke="#3D6E9E" stroke-width="1.25"/>
+<text x="312" y="157" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Public kernel</text>
+<text x="312" y="176" font-size="12" fill="#141413" text-anchor="middle"><tspan font-style="italic">N</tspan> = ker(<tspan font-style="italic">A</tspan>Σ<tspan dy="-5" font-size="11">1/2</tspan><tspan dy="5">)</tspan></text>
+<path d="M222,162 H185" fill="none" stroke="#3D6E9E" stroke-width="1.5" marker-end="url(#f4-ah-blue)"/>
+<rect x="24" y="134" width="160" height="56" rx="6" fill="#FAF9F5" stroke="#C6613F" stroke-width="1.5"/>
+<text x="104" y="152" font-size="12" font-weight="600" fill="#141413" text-anchor="middle">Project onto <tspan font-style="italic">N</tspan></text>
+<text x="104" y="168" font-size="12" font-weight="600" fill="#B35532" text-anchor="middle">R²<tspan dy="3" font-size="11">comp</tspan><tspan dy="-3"> = 1</tspan></text>
+<text x="104" y="183" font-size="11" fill="#B35532" text-anchor="middle">labels <tspan font-style="italic">d</tspan> → 1</text>
+<text x="440" y="150" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5" font-weight="500" letter-spacing="1" fill="#B35532">LABEL COMPLEXITY, NOISELESS</text>
+<g font-size="12" fill="#141413"><text x="440" y="168">unknown target in a public <tspan font-style="italic">k</tspan>-dim kernel: <tspan font-style="italic">k</tspan> labels</text><text x="440" y="186">one erased direction (<tspan font-style="italic">k</tspan> = 1): labels drop from <tspan font-style="italic">d</tspan> to 1</text></g>
+<rect x="24" y="208" width="792" height="92" rx="6" fill="#FAF9F5" stroke="#E5E2D8"/>
+<text x="40" y="227" font-size="12" font-weight="600" fill="#141413">Pad the kernel with <tspan font-style="italic">K</tspan> − 1 decoys?</text>
+<text x="800" y="227" font-size="11" fill="#66655F" text-anchor="end"><tspan font-style="italic">G</tspan>: public benign Gram · <tspan font-style="italic">J</tspan>: kernel projector · <tspan font-style="italic">q</tspan>: target direction</text>
+<path d="M284,238 V292 M544,238 V292" fill="none" stroke="#E5E2D8"/>
+<text x="40" y="248" font-size="12" font-weight="600" fill="#141413">Optimal Ky Fan decoys: <tspan fill="#B35532">unmasked</tspan></text>
+<text x="40" y="264" font-size="11" fill="#141413">(<tspan font-style="italic">I</tspan> − <tspan font-style="italic">J</tspan>)<tspan font-style="italic">GJ</tspan> = [(<tspan font-style="italic">I</tspan> − <tspan font-style="italic">J</tspan>)<tspan font-style="italic">Gq</tspan>] <tspan font-style="italic">q</tspan>ᵀ, rank ≤ 1</text>
+<g font-size="11" fill="#66655F"><text x="40" y="278">spans <tspan font-style="italic">q</tspan> when nonzero (not for <tspan font-style="italic">G</tspan> = <tspan font-style="italic">I</tspan>)</text><text x="40" y="292">0 labels find <tspan font-style="italic">q</tspan>; 1 label to predict</text></g>
+<text x="300" y="248" font-size="12" font-weight="600" fill="#141413">Haar decoys: <tspan font-style="italic">K</tspan> labels, at a cost</text>
+<text x="300" y="264" font-size="11" fill="#141413">true ambiguity: <tspan font-style="italic">K</tspan> labels again</text>
+<g font-size="11" fill="#66655F"><text x="300" y="278">expected benign-energy cost ≥ <tspan font-style="italic">K</tspan>/<tspan font-style="italic">d</tspan></text><text x="300" y="292">isotropic benign geometry, Haar target</text></g>
+<text x="560" y="248" font-size="12" font-weight="600" fill="#141413">Origin-layer erasure: <tspan fill="#5B7A54">holds</tspan></text>
+<text x="560" y="264" font-size="11" fill="#141413">erase before the first accessible</text>
+<g font-size="11" fill="#66655F"><text x="560" y="278">representation that carries τ,</text><text x="560" y="292">leaving no copy to rebuild it</text></g>
+</svg></div>
+<figcaption id="f4-cap"><span class="fig-label"><span lang="en">Figure 4</span><span lang="zh">图 4</span></span><span lang="en">Erasing \(w\) at \(A\) empties the downstream activation, but the public matrix marks the erased direction upstream. (Linear-Gaussian model, noiseless labels.)</span><span lang="zh">在 \(A\) 处擦除 \(w\)，下游归零，同一个矩阵却在上游标出了被擦方向。（线性高斯模型，无噪声标签。）</span></figcaption>
+</figure>
+<div lang="en">
+<p>Decoys erase \(K-1\) extra directions to enlarge the null space. The cheapest (Ky Fan) decoys are bottom singular directions, and their optimality gives them away. With \(G\) the original Gram matrix (public if the base model was released) and \(J\) projecting onto the enlarged null space, \((I-J)GJ\) has rank at most 1. Whenever this public cross-block is nonzero, its row space is the erased direction: <strong>0 labels</strong>, then 1 label calibrates sign and scale. This fails for isotropic \(G=I\). Haar-random decoys do restore \(K\) labels, at expected benign cost at least \(K/d\) under isotropic geometry.</p>
+<p>The attack needs an upstream activation that still holds the feature, so erasure must happen at the origin, without leaving a copy that can rebuild it. mHC makes late edits pricier: its mixing matrices are nonnegative and doubly stochastic, so erasing a balanced split of \(n\) streams costs at least \(\frac14+\frac{1}{2n}\) of the benign energy, versus \(1/n\) unconstrained. That is 37.5% at \(n=4\), tending to 25% as \(n\to\infty\).</p>
+</div>
+<div lang="zh">
+<p>加诱饵呢？多擦 \(K-1\) 个方向，把目标藏进 \(K\) 维零空间。代价最小的诱饵（Ky Fan 最优解）反而会因为最优而露馅。记 \(G\) 为原层的良性 Gram 矩阵（随基础模型公开），\(J\) 为零空间上的投影，则</p>
+<div class="math-display">\[(I-J)GJ=\big[(I-J)Gq\big]q^\top.\]</div>
+<p>只要这个公开交叉块非零，它的秩就是 1，行空间正是被擦方向 \(q\)：<strong>0 个标签</strong>就能找出方向，再用 <strong>1 个标签</strong>标定符号与尺度，即可预测。各向同性的 \(G=I\) 时交叉块为零，这一招不成立。随机（Haar）诱饵能把难度保持在 \(K\) 个标签，但在各向同性良性几何与 Haar 目标下，最小期望代价是 \(K/d\) 的良性能量。</p>
+<p>mHC 的混合矩阵非负且双随机，会让部分擦除更贵。在各向同性几何、\(n\) 为偶数时，擦掉“一半流减另一半流”这个均衡方向，最小相对平方失真是 \(\frac14+\frac1{2n}\)：\(n=4\) 时为 37.5%，\(n\to\infty\) 时趋于 25%；没有非负约束时只要 \(1/n\)。</p>
+<p class="coda">要避开这种反效果，擦除必须发生在源头，也就是特征首次形成的地方，并且不留可重建的副本。</p>
+</div>
+</section>
+
+<section id="crypto" class="sec col" tabindex="-1">
+<p class="eyebrow"><span lang="en">Game III · Private weights</span><span lang="zh">Game III · 权重不公开</span></p>
+<h2><span class="h-num">5.</span> <span lang="en">The cryptography wall and the detour around it (Game III)</span><span lang="zh">密码学的墙，和绕开它的 Game III</span></h2>
+<div lang="en">
+<p>Cryptographic hiding survives Section 3 if the head does not need the feature. The required assumptions form a multi-tier hierarchy. For defender-designed models, hiding a feature its function determines requires one-way functions, and injective ones suffice; verifiable hiding is equivalent to a unique weak verifiable unpredictable function (VUF). Neither needs iO. Adapting Goldwasser and Rothblum (2007), best-possible protection for arbitrary models is equivalent to iO, and reducing every model to black-box access is impossible (Barak et al., 2001).</p>
+<p>Without practical iO, an arbitrary checkpoint must keep its weights private. Game III splits every value into random shares, and the attacker sees only some wires. Masked execution is perfectly simulatable (\(\mathrm{TV}=0\)) when all wires touched over a sharing’s lifetime satisfy \(|\bigcup_j S_j|\le t\), with bounded faults. Anyone holding every share simply decodes.</p>
+<p>For a Llama-7B-shaped model with mixed BitNet arithmetic, read the <code>W-Priv</code> column: hiding the weights costs 4.66× plain decode and 4.61× plain prefill in projection MACs. <code>W-Pub</code> masks only activations and gives the weights no confidentiality.</p>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-cost-en"><table>
+<caption id="cap-cost-en"><span class="cap-k">Table 2</span>Masked-execution overhead vs. plain inference</caption>
+<thead><tr><th scope="col">Overhead vs. plain inference</th><th scope="col" class="col-emph">Private weights (<code>W-Priv</code>)</th><th scope="col">Public weights (<code>W-Pub</code>)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Decode, MACs</th><td class="col-emph num">4.66×</td><td class="num">4.59×</td></tr>
+<tr><th scope="row">Prefill, MACs</th><td class="col-emph num">4.61×</td><td class="num">2.34×</td></tr>
+<tr><th scope="row">Speculative decode, MACs, \(T=0\)</th><td class="col-emph">no gain</td><td class="num">3.67×</td></tr>
+<tr><th scope="row">Decode at \(T=4096\), memory-bound</th><td class="col-emph num">3.10×</td><td class="num">3.07×</td></tr>
+</tbody></table></div>
+<p class="table-note">Entries are analytic counts for linear projections and coding, excluding softmax, SwiGLU, normalization, and requantization. <code>W-Pub</code> speculative decoding assumes 92% acceptance (breaking even near 80%) and rises to 4.90× at \(T=4096\). The 3.07× and 3.10× memory figures compare against an fp16 baseline (not plain BitNet, whose weights are 8× smaller) and are analytic H100 estimates, not measured GPU latency.</p>
+<p>mHC was a surprise. It merges its \(n\) streams before each attention and FFN block, so <code>mHC-S47-I</code> keeps main matrix multiplies and KV cache at 1× relative to masked single-stream execution, although masking itself grows the KV cache from 0.5 to 4 MiB per token. Mixing adds 0.097% of plain projection MACs (static) or 1.17%–2.44% of the coded baseline (dynamic): different denominators.</p>
+<h3>Six defense families at a glance</h3>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-fam-en"><table class="t-wide">
+<caption id="cap-fam-en"><span class="cap-k">Table 3</span>What breaks each defense family</caption>
+<thead><tr><th scope="col">Defense family</th><th scope="col">Why it looks promising</th><th scope="col">What breaks it</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row">Geometry <span class="muted">(9 families)</span></th><td>Arbitrarily ill-conditioned weights</td><td>Zero-data <code>Can</code> (2-layer MiniLlama, \(10^5\) scale \(\to 3.3\times10^{-12}\) loss gap)</td><td><span class="status st-fail">Collapses</span></td></tr>
+<tr><th scope="row">Optimizer and bilevel traps</th><td>Finetuning takes a bad path</td><td>Freeze-and-graft skips the backbone</td><td><span class="status st-fail">Collapses if a cut carries the task</span></td></tr>
+<tr><th scope="row">IEEE-754 and 4-bit grids</th><td>Integer edits cost \(\geq K^2\)</td><td>One-step QLoRA; Gaussian-model NF4 keeps 99.16%</td><td><span class="status st-cond">Holds only under integer-only APIs</span></td></tr>
+<tr><th scope="row">Multi-stream DAGs</th><td>\(n^L\) paths, \(2^{L-1}\) gain</td><td>Cut width \(w\le snd\), not \(n^L\)</td><td><span class="status st-cond">Delay only under bounded-update APIs</span></td></tr>
+<tr><th scope="row">Targeted erasure</th><td>Optimal removal of a known feature</td><td>Labels \(d\to1\); Haar decoys cost \(K/d\)</td><td><span class="status st-cond">Holds only at the origin</span></td></tr>
+<tr><th scope="row">Masked execution, iO</th><td>Hides features the model uses</td><td><code>W-Priv</code> costs 4.66× decode MACs; best-possible protection ≡ iO</td><td><span class="status st-cond">Not open weights; iO conditional</span></td></tr>
+</tbody></table></div>
+</div>
+<div lang="zh">
+<p>模型自己要用、又想藏住的特征，只能靠计算困难性：</p>
+<ul class="ladder">
+<li><strong>OWF</strong>：防守方自己设计模型、要藏一个由功能决定的特征时，单向函数是必要的，单射 OWF 就足够。</li>
+<li><strong>弱 VUF</strong>：若攻击者还能验证该特征，隐藏就等价于具有唯一性的弱可验证不可预测函数。这两条都不需要 iO。</li>
+<li><strong>witness encryption</strong>：能处理一类门控秘密的编译器蕴含它。</li>
+<li><strong>iO</strong>：沿用 Goldwasser 与 Rothblum (2007)，对任意模型都做到同规模下最好的编译器，等价于 iO。</li>
+<li><strong>Barak 不可能性</strong>：由 Barak 等人 (2001) 的结果，不可能让所有模型的白盒都退化成黑盒。</li>
+</ul>
+<p>不想等实用的 iO，就得收回权重。Game III 把每个值拆成随机份额，放进 TEE 或互不串通的服务器。只要一组份额在生命周期内被探测的线满足 \(\lvert\bigcup_j S_j\rvert\le t\)、故障有界，真实视图与模拟视图就完全相同（\(\mathrm{TV}=0\)）。</p>
+<p>在 Llama-7B 形状、混合 BitNet 运算下，相对明文推理的开销为：</p>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-cost-zh"><table>
+<caption id="cap-cost-zh"><span class="cap-k">表 2</span>相对明文推理的开销</caption>
+<thead><tr><th scope="col">开销</th><th scope="col" class="col-emph"><code>W-Priv</code>（隐藏权重）</th><th scope="col"><code>W-Pub</code>（仅遮蔽激活）</th></tr></thead>
+<tbody>
+<tr><th scope="row">Decode，投影 MAC</th><td class="col-emph num"><strong>4.66×</strong></td><td class="num">4.59×</td></tr>
+<tr><th scope="row">Prefill，投影 MAC</th><td class="col-emph num"><strong>4.61×</strong></td><td class="num">2.34×</td></tr>
+<tr><th scope="row">投机解码 MAC，空上下文</th><td class="col-emph">无收益</td><td class="num">3.67×</td></tr>
+<tr><th scope="row">Decode 访存，\(T=4096\)</th><td class="col-emph num">3.10×</td><td class="num">3.07×</td></tr>
+</tbody></table></div>
+<p class="table-note">前三行是线性投影与编码的解析 MAC 计数，不含 softmax、SwiGLU、归一化与重定量化；投机解码假设 92% 接受率（约 80% 以下不再划算），\(T=4096\) 时为 4.90×。最后一行的 3.07× 与 3.10× 是相对 <strong>fp16 基线</strong>（而非 plain BitNet，后者权重小约 8 倍）在 H100 上 batch 1 访存受限 decode 的屋顶线解析估计，不是实测 GPU 延迟。<code>W-Pub</code> 只遮蔽激活，不给权重任何保密性，挡不住微调；要看的是 <code>W-Priv</code> 一列。</p>
+<p>mHC 在这里添的开销很小。它在 attention 和 FFN 之前把 \(n\) 条流合成一条，所以 <code>mHC-S47-I</code> 的主 GEMM 和 KV-cache 相对<strong>单流 masked 推理</strong>仍是 \(1\times\)。注意：masking 本身已把 KV-cache 从每 token 0.5 MiB 放大到 4 MiB。\(n=4\)、\(d=4096\) 时，静态混合增加<strong>明文投影 MAC</strong> 的 0.097%，动态路由增加<strong>对应编码基线</strong>的 1.17%–2.44%，两个分母不同。</p>
+</div>
+</section>
+
+<section id="implications" class="sec col" tabindex="-1">
+<p class="eyebrow"><span lang="en">Takeaways</span><span lang="zh">结论</span></p>
+<h2><span class="h-num">6.</span> <span lang="en">Implications and limits</span><span lang="zh">影响与局限</span></h2>
+<div lang="en">
+<p><strong>For policy.</strong> Assume an open release contains every feature its pretraining made linear, even under a refusal head. An unacceptable capability must be absent or removed at its origin.</p>
+<p><strong>For evaluation.</strong> A defense that stops LoRA with Adam has been tested against one attacker. Also test canonicalization, upcasting, zeroth-order training, QLoRA, grafting at every cut, and the activations before any erased layer.</p>
+<p><strong>For commercial moats.</strong> A hosted API preserves the white-box gap; awkward weights do not. Features the function never uses can be removed at no inference cost by recompiling from the function alone (<code>FOC</code>).</p>
+<div class="limits">
+<p class="note-k">Limits &amp; verification</p>
+<p><strong>Where it breaks.</strong> Most bounds are linear and many population-level. We have not shown that real LLMs meet the transfer theorem’s conditions with useful constants, and the softmax version needs a probability floor that is tiny over large vocabularies. Illegibility at our cuts is not security against every polynomial-time attacker. Deployed NF4, GPTQ and AWQ checkpoints remain uncertified.</p>
+<p><strong>Verification.</strong> The paper has 105 theorem-type results and 102 deterministic check scripts, indexed in <code>VERIFICATION_MANIFEST.json</code>. They check finite instances, not attacks on real LLMs. AI agents produced many of the main proofs and the adversarial audit; neither substitutes for outside peer review.</p>
+</div>
+</div>
+<div lang="zh">
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-fam-zh"><table class="t-wide">
+<caption id="cap-fam-zh"><span class="cap-k">表 3</span>六类防御一览</caption>
+<thead><tr><th scope="col">防御</th><th scope="col">为什么失效（或精确代价）</th><th scope="col">结论</th></tr></thead>
+<tbody>
+<tr><th scope="row">几何与规范形式<span class="muted">（9 个架构族）</span></th><td>零数据 <code>Can</code>（2 层 32 宽合成 MiniLlama，\(10^5\) 缩放 \(\to 3.3\times10^{-12}\) 损失差）</td><td><span class="status st-fail">失效；全局可辨识只证到 Llama、稠密 Qwen3</span></td></tr>
+<tr><th scope="row">优化器与双层陷阱<span class="muted">（TAR、SDM、LAT）</span></th><td>Freeze-and-Graft 不动主干，白化后一步到最优线性读出</td><td><span class="status st-fail">割上特征带任务即失效</span></td></tr>
+<tr><th scope="row">浮点与 4-bit 量化</th><td>rank-1 QLoRA 一步 \(L_b=L_\tau=0\)；高斯模型下 NF4 保留 99.16%</td><td><span class="status st-cond">开放权重下失效；纯整数 API 下成立</span></td></tr>
+<tr><th scope="row">多流 DAG<span class="muted">（SHC、DHC、mHC）</span></th><td>割宽塌缩：只看 \(w\le snd\)，与 \(n^L\) 无关</td><td><span class="status st-cond">开放权重下失效；有界更新 API 下仍有延迟</span></td></tr>
+<tr><th scope="row">定向擦除<span class="muted">（<code>IB-FOC</code>，Game II）</span></th><td>\(R^2_{\mathrm{post}}+R^2_{\mathrm{comp}}=1\)，标签 \(d\to1\)；Haar 诱饵恢复 \(K\) 个标签，代价 \(K/d\)</td><td><span class="status st-cond">上游可访问则适得其反；源头擦除成立</span></td></tr>
+<tr><th scope="row">Masked 执行<span class="muted">（Game III）与 iO</span></th><td><code>W-Priv</code> decode 4.66×、prefill 4.61×；通用最优 AFT 等价于 iO</td><td><span class="status st-cond">不是开放权重防御；iO 路线有条件</span></td></tr>
+</tbody></table></div>
+<p><strong>对安全与评估。</strong>应当假设开放权重包含了预训练使之线性可读的每个特征，即使上面加了拒答 head。不可接受的能力只能不存在，或在源头移除。评估防御至少要试规范化、Freeze-and-Graft、QLoRA 和零阶训练；评估擦除要检查擦除层之前的激活。</p>
+<div class="limits">
+<p class="note-k">局限与开放问题</p>
+<p><strong>局限。</strong>定理大多针对线性读出，依赖高斯假设或总体极限。我们还没在真实 LLM 上估计 \(\varepsilon\) 和 \(\sigma_{\min}(A)\)，也没有已部署 NF4、GPTQ、AWQ checkpoint 的证书。在声明的割和 probe 上读不出，不等于对任意多项式时间攻击者安全。102 个确定性脚本只检查有限实例；许多证明和审计由 AI agent 完成，不能替代同行评审。</p>
+<p><strong>开放问题。</strong>真实 checkpoint 上的可读性证书、动态 mHC 的可辨识性，以及不靠 iO 能否把 Game III 的保证带回开放权重。</p>
+</div>
+</div>
+</section>
+</article>
+</main>
+
+<footer class="site-footer">
+<section id="cite" class="cite col" tabindex="-1">
+<h2><span lang="en">Citation</span><span lang="zh">引用</span></h2>
+<p lang="en">If this post is useful in your work, please cite it as:</p>
+<p lang="zh">如果这篇文章对你的工作有帮助，可以这样引用：</p>
+<p class="cite-plain"><span lang="en">Xingyu Dang. <cite>Open Weights Stay Finetunable</cite>. Blog post, December 2026.</span><span lang="zh">党星宇。《开放权重之后，还能防微调吗》（<cite>Open Weights Stay Finetunable</cite>），博客文章，2026 年 12 月。</span></p>
+<div class="bibtex">
+<div class="bibtex-bar"><span class="bibtex-k">BibTeX</span><button type="button" class="copy-btn" data-copy-target="bibtex"><span class="when-idle"><span lang="en">Copy</span><span lang="zh">复制</span></span><span class="when-done"><span lang="en">Copied ✓</span><span lang="zh">已复制 ✓</span></span></button></div>
+<pre tabindex="0"><code id="bibtex">@misc{dang2026openweights,
+  author       = {Dang, Xingyu},
+  title        = {Open Weights Stay Finetunable},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Blog post},
+  url          = {<span id="bib-url">https://dangxingyu.github.io/open-weights-stay-finetunable/</span>}
+}</code></pre>
+</div>
+<p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+</section>
+<div class="footer-bar col">
+<a class="back-link" href="https://dangxingyu.github.io/"><span aria-hidden="true">←</span><span lang="en">Back to dangxingyu.github.io</span><span lang="zh">返回主页</span></a>
+<span>© 2026 <span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span>
+</div>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var root=document.documentElement,A=function(l){return Array.prototype.slice.call(l);};
+var TITLES={en:'Open Weights Stay Finetunable · Xingyu Dang',zh:'开放权重之后，还能防微调吗 · 党星宇'};
+var MSG={en:{ok:'BibTeX copied to clipboard.',fail:'Copy failed. Select the BibTeX and copy it manually.'},zh:{ok:'已将 BibTeX 复制到剪贴板。',fail:'复制失败，请手动选中 BibTeX 复制。'}};
+var cur=function(){return root.getAttribute('data-lang')==='zh'?'zh':'en';};
+var rail=document.querySelector('.toc-rail .toc-list'),compact=document.querySelector('.toc-compact .toc-list');
+if(rail&&compact)compact.innerHTML=rail.innerHTML;
+
+var spy=(function(){
+  var sections=A(document.querySelectorAll('main section[id], footer section[id]'));
+  var links=A(document.querySelectorAll('.toc-list a[href^="#"]'));
+  var label=document.querySelector('.toc-current');
+  var queued=false,wasBottom=false,activeId;
+  function atBottom(){return window.pageYOffset>0&&window.innerHeight+window.pageYOffset>=document.documentElement.scrollHeight-4;}
+  function setActive(id){
+    var sec=id&&document.getElementById(id),par=sec&&sec.parentElement?sec.parentElement.closest('section[id]'):null,pid=par?par.id:null;
+    links.forEach(function(a){
+      var t=a.getAttribute('href').slice(1),on=t===id;
+      a.classList.toggle('target-current',on);
+      a.classList.toggle('is-parent',t===pid);
+      if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+    });
+    if(rail){
+      var a=id?rail.querySelector('a[href="#'+id+'"]'):null;
+      rail.style.setProperty('--p0',(a?a.offsetTop:0)+'px');
+      rail.style.setProperty('--p1',(a?a.offsetTop+a.offsetHeight:0)+'px');
+    }
+    if(label&&id!==activeId){var s=id&&compact?compact.querySelector('a[href="#'+id+'"]'):null;label.innerHTML=s?s.innerHTML:'';}
+    activeId=id;
+  }
+  function compute(){
+    queued=false;
+    var line=window.innerHeight*0.3,id=null;
+    for(var i=0;i<sections.length;i++){if(sections[i].getBoundingClientRect().top<=line)id=sections[i].id;else break;}
+    wasBottom=atBottom();
+    if(wasBottom&&sections.length)id=sections[sections.length-1].id;
+    setActive(id);
+  }
+  function schedule(){if(!queued){queued=true;window.requestAnimationFrame(compute);}}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(schedule,{rootMargin:'-30% 0px -69% 0px'});
+    sections.forEach(function(s){io.observe(s);});
+    window.addEventListener('scroll',function(){if(atBottom()!==wasBottom)schedule();},{passive:true});
+  }else{window.addEventListener('scroll',schedule,{passive:true});}
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('hashchange',schedule);
+  window.addEventListener('load',schedule);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+  return {schedule:schedule};
+})();
+
+var buttons=A(document.querySelectorAll('[data-set-lang]'));
+var labelled=A(document.querySelectorAll('[data-label-zh]'));
+labelled.forEach(function(el){el.setAttribute('data-label-en',el.getAttribute('aria-label'));});
+function applyLang(next,persist){
+  next=next==='zh'?'zh':'en';
+  root.setAttribute('data-lang',next);
+  root.setAttribute('lang',next==='zh'?'zh-CN':'en');
+  document.title=TITLES[next];
+  buttons.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set-lang')===next));});
+  labelled.forEach(function(el){el.setAttribute('aria-label',el.getAttribute('data-label-'+next));});
+  if(persist){try{localStorage.setItem('lang',next);}catch(e){}}
+  try{var u=new URL(window.location.href);if(next==='zh')u.searchParams.set('lang','zh');else u.searchParams.delete('lang');if(u.href!==window.location.href)history.replaceState(history.state,'',u.href);}catch(e){}
+  spy.schedule();
+}
+buttons.forEach(function(b){b.addEventListener('click',function(){applyLang(b.getAttribute('data-set-lang'),true);});});
+window.addEventListener('storage',function(e){if(e.key==='lang'&&(e.newValue==='zh'||e.newValue==='en'))applyLang(e.newValue,false);});
+var fromUrl=null;try{fromUrl=new URLSearchParams(window.location.search).get('lang');}catch(e){}
+applyLang(cur(),fromUrl==='zh'||fromUrl==='en');
+
+var det=document.querySelector('.toc-compact details');
+if(det){
+  det.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="#"]'))det.open=false;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&det.open){det.open=false;det.querySelector('summary').focus();}});
+  document.addEventListener('click',function(e){if(det.open&&!det.contains(e.target))det.open=false;});
+}
+
+var bibUrl=document.getElementById('bib-url');
+if(bibUrl&&/(^|\.)dangxingyu\.github\.io$/.test(location.hostname))bibUrl.textContent=location.origin+location.pathname;
+
+var btn=document.querySelector('[data-copy-target]'),status=document.getElementById('copy-status'),timer;
+if(btn&&status){
+  btn.addEventListener('click',function(){
+    var src=document.getElementById(btn.getAttribute('data-copy-target')),text=src?src.textContent.trim()+'\n':'';
+    function report(ok){
+      status.classList.toggle('is-error',!ok);
+      status.textContent='';
+      window.setTimeout(function(){status.textContent=MSG[cur()][ok?'ok':'fail'];},40);
+      btn.classList.toggle('is-copied',ok);
+      window.clearTimeout(timer);
+      timer=window.setTimeout(function(){btn.classList.remove('is-copied');},2400);
+    }
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();
+        var ok=document.execCommand('copy');
+        document.body.removeChild(ta);btn.focus();report(ok);
+      }catch(e){report(false);}
+    }
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){report(true);},fallback);}else{fallback();}
+  });
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof window.renderMathInElement==='function'){
+    try{
+      window.renderMathInElement(document.body,{
+        delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],
+        ignoredTags:['script','noscript','style','textarea','pre','code','option','svg'],
+        throwOnError:false,strict:'ignore'
+      });
+    }catch(e){}
+  }
+  spy.schedule();
+});
+})();
+</script>
+</body>
+</html>
