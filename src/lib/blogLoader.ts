@@ -3,6 +3,17 @@ import { BlogPost } from '../types';
 // Blog metadata: local HTML posts or independently hosted articles.
 const blogPostsData: BlogPost[] = [
   {
+    id: 'open-weights-stay-finetunable',
+    title: 'Open Weights Stay Finetunable',
+    slug: 'open-weights-stay-finetunable',
+    excerpt: 'A unified theory of Anti-Finetuning Transformations across three security games: why surface defenses collapse, why pretraining forces penultimate legibility, why downstream erasure backfires via the nullspace, and where the cryptographic ceiling begins.',
+    content: '',
+    publishedAt: '2026-12-17',
+    tags: ['Anti-Finetuning', 'Theory', 'Cryptography', 'Open Weights'],
+    readingTime: 4,
+    cover: '/covers/blog-open-weights-stay-finetunable.webp',
+  },
+  {
     id: 'in-context-weights',
     title: 'In-Context Weights',
     slug: 'in-context-weights',
