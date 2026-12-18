@@ -10,7 +10,7 @@ const blogPostsData: BlogPost[] = [
     content: '',
     publishedAt: '2026-12-17',
     tags: ['Anti-Finetuning', 'Theory', 'Cryptography', 'Open Weights'],
-    readingTime: 11,
+    readingTime: 10,
     cover: '/covers/blog-open-weights-stay-finetunable.webp',
   },
   {
