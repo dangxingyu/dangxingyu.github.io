@@ -1403,10 +1403,10 @@ footer.foot { margin: 42px 0 50px; padding-top: 18px; border-top: 1px solid var(
       <text x="728.0" y="260.2" font-size="11.5" font-weight="700" fill="#98a1ae">51.1% random 1D</text>
       
         <line x1="472.0" y1="116.5" x2="720.0" y2="116.5" stroke="#1f5db8" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6"/>
-        <text x="720.0" y="110.5" font-size="10.2" font-weight="600" fill="#1f5db8" text-anchor="end">orig 576-D @ N=128 (81.8%)</text>
+        <text x="720.0" y="130.5" font-size="10.4" font-weight="600" fill="#1f5db8" text-anchor="end">orig 576-D @ N=128 (81.8%)</text>
         <circle cx="554.7" cy="113.3" r="6.5" fill="none" stroke="#c8661a" stroke-width="1.6"/>
-        <text x="554.7" y="99.3" font-size="11" font-weight="700" fill="#c8661a" text-anchor="middle">82.6 ± 1.1% at N=8 (16× fewer)</text>
-        <text x="476.0" y="141.7" font-size="10.5" font-weight="600" fill="#c8661a">72.2%</text>
+        <text x="562.7" y="99.3" font-size="11" font-weight="700" fill="#c8661a" text-anchor="middle">82.6 ± 1.1% at N=8 (16× fewer)</text>
+        <text x="476.0" y="183.7" font-size="10.5" font-weight="600" fill="#c8661a">72.2%</text>
         
     </svg></div>
   <figcaption id="fig-san-cap"><span lang="en"><strong>Figure 7.</strong> <code>SmolLM2-135M-Instruct</code> (p = 576, 2,080 Python vulnerability snippets in five disjoint splits: 800/800 unlabeled defender/attacker, 160 defender-labeled, 160 attacker pool, 160 test; mean ± 95% CI over 40 draws). Both last-token covariances have full empirical rank (576/576) with 1.7% analytical Ledoit–Wolf shrinkage and are never shared. (a) 4-bit quantization worsens perplexity by 39% without hurting probe accuracy. (b) Rank-1 erasure on <code>lm_head</code> drops downstream accuracy to 62.0%, while zero-label <code>SVD(W_edit Σ̂_atk^½)</code> locates a 1-D direction (∝ Σ̂_atk⁻¹Σ̂_def w_def) that reaches comparable accuracy to the 128-label 576-D baseline (82.6 ± 1.1% vs. 81.8 ± 0.6%, overlapping CIs) with 16× fewer attacker labels—effectively transferring the defender's 160 labels through the edit. Tests linear probing only, not generative finetuning.</span><span lang="zh"><strong>图 7。</strong><code>SmolLM2-135M-Instruct</code>（p = 576，2,080 段 Python 漏洞代码严格拆分为五组不重叠子集：800/800 攻防无标签、160 防御标注、160 攻击池、160 测试；40 次抽样均值 ± 95% 置信区间）。双方末位 token 协方差均达满经验秩（576/576）、采用 1.7% 解析 Ledoit–Wolf 收缩且互不共享。(a) 4-bit 量化使困惑度上升 39%，但探针准确率未下降。(b) 在 <code>lm_head</code> 上做秩-1 擦除使下游降至 62.0%，而零标签 <code>SVD(W_edit Σ̂_atk^½)</code> 定位出一条一维方向（∝ Σ̂_atk⁻¹Σ̂_def w_def），再用 N = 8 个标签即可达到与 128 标签原始 576 维探针相当的准确率（82.6 ± 1.1% 对比 81.8 ± 0.6%，置信区间重叠），攻击者标签少 16 倍——实质上把防御方的 160 个标签经由编辑矩阵反传给了攻击者。本实验仅测线性探针，非生成式微调。</span></figcaption>
