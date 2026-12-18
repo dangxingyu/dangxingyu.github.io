@@ -6,11 +6,11 @@ const blogPostsData: BlogPost[] = [
     id: 'open-weights-stay-finetunable',
     title: 'Open Weights Stay Finetunable',
     slug: 'open-weights-stay-finetunable',
-    excerpt: 'We set out to build "run-only weights"—models anyone can run locally, but nobody can cheaply finetune. Five defenses broke, late erasure backfired into a 1-label pointer, and pretraining keeps linear features readable.',
+    excerpt: 'We set out to build "run-only weights"—models anyone can run locally, but nobody can cheaply adapt. Four training obstacles vanished when we froze the checkpoint, pretraining kept linear features readable, and late erasure turned into a 1-label pointer.',
     content: '',
     publishedAt: '2026-12-17',
     tags: ['Anti-Finetuning', 'Theory', 'Cryptography', 'Open Weights'],
-    readingTime: 10,
+    readingTime: 15,
     cover: '/covers/blog-open-weights-stay-finetunable.webp',
   },
   {
