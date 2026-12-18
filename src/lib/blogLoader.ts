@@ -4,9 +4,9 @@ import { BlogPost } from '../types';
 const blogPostsData: BlogPost[] = [
   {
     id: 'open-weights-stay-finetunable',
-    title: 'When Open Weights Stay Finetunable',
+    title: 'Open Weights Stay Finetunable',
     slug: 'open-weights-stay-finetunable',
-    excerpt: 'We set out to build "run-only weights"—models anyone can run locally, but nobody can cheaply finetune. Every defense we tried broke by the same move, leading to a sharp theory of cut legibility, pretraining, targeted erasure, and cryptography.',
+    excerpt: 'We set out to build "run-only weights"—models anyone can run locally, but nobody can cheaply finetune. Five defenses broke, late erasure backfired into a 1-label pointer, and pretraining keeps linear features readable.',
     content: '',
     publishedAt: '2026-12-17',
     tags: ['Anti-Finetuning', 'Theory', 'Cryptography', 'Open Weights'],

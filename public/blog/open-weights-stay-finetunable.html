@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>When Open Weights Stay Finetunable</title>
-<script>(function(){var d=document.documentElement,l='en';try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('lang');if(q==='zh'||q==='en')l=q;else if(s==='zh'||s==='en')l=s;else if(/^zh\b/i.test(navigator.language||''))l='zh';}catch(e){}d.setAttribute('data-lang',l);d.setAttribute('lang',l==='zh'?'zh-CN':'en');if(l==='zh')document.title='开放权重何时依然可微调';})();</script>
+<title>Open Weights Stay Finetunable</title>
+<script>(function(){var d=document.documentElement,l='en';try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('lang');if(q==='zh'||q==='en')l=q;else if(s==='zh'||s==='en')l=s;else if(/^zh\b/i.test(navigator.language||''))l='zh';}catch(e){}d.setAttribute('data-lang',l);d.setAttribute('lang',l==='zh'?'zh-CN':'en');if(l==='zh')document.title='开放权重之后，还能防微调吗';})();</script>
 <meta name="description" content="We set out to build run-only open weights—models anyone can run locally, but nobody can cheaply finetune. Five defenses broke, late erasure backfired into a 1-label pointer, and pretraining itself keeps linear features readable.">
 <link rel="canonical" href="https://dangxingyu.github.io/blog/open-weights-stay-finetunable.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Xingyu Dang">
-<meta property="og:title" content="When Open Weights Stay Finetunable">
+<meta property="og:title" content="Open Weights Stay Finetunable">
 <meta property="og:description" content="The story of trying to build run-only open weights: five defenses that broke, why pretraining keeps internal features legible, why late erasure backfires into a pointer, and where cryptography begins.">
 <meta property="og:url" content="https://dangxingyu.github.io/blog/open-weights-stay-finetunable.html">
 <meta property="og:image" content="https://dangxingyu.github.io/covers/og-open-weights-stay-finetunable.jpg">
@@ -236,7 +236,7 @@ pre.bib .bu { color: var(--link); }
         </div>
       </div>
     </div>
-    <h1><span lang="en">When Open Weights Stay Finetunable</span><span lang="zh">开放权重何时依然可微调</span></h1>
+    <h1><span lang="en">Open Weights Stay Finetunable</span><span lang="zh">开放权重之后，还能防微调吗</span></h1>
     <p class="dek"><span lang="en">We set out to build "run-only weights"—models anyone can run locally, yet nobody can cheaply teach. Five defenses broke, late targeted erasure backfired into a pointer, and pretraining itself kept internal features readable.</span><span lang="zh">我们原本想造出“只读不可教”的开放权重：人人能本地推理，却没人能廉价微调。结果五类防线相继失效，靠后的定向擦除反倒成了指向秘密的路标，而预训练本身就让内部特征保持线性可读。</span></p>
     <p class="byline"><b><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></b> · <span lang="en">Dec 17, 2026</span><span lang="zh">2026 年 12 月 17 日</span> · <a href="/blog/aft-feature-hiding.pdf"><span lang="en">Full monograph PDF</span><span lang="zh">完整论文 PDF</span></a></p>
   </header>
@@ -696,7 +696,7 @@ pre.bib .bu { color: var(--link); }
       <button id="copy-bib" type="button" aria-label="Copy BibTeX"><svg class="cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lab"><span lang="en">Copy</span><span lang="zh">复制</span></span></button>
     </div>
 <pre class="bib" id="bib"><span class="bt">@misc</span>{dang2026openweights,
-  <span class="bf">title        =</span> {When Open Weights Stay Finetunable},
+  <span class="bf">title        =</span> {Open Weights Stay Finetunable},
   <span class="bf">author       =</span> {Dang, Xingyu},
   <span class="bf">year         =</span> {2026},
   <span class="bf">month        =</span> dec,
@@ -717,7 +717,7 @@ pre.bib .bu { color: var(--link); }
 (function(){
 'use strict';
 var root = document.documentElement;
-var TITLES = { en: 'When Open Weights Stay Finetunable', zh: '开放权重何时依然可微调' };
+var TITLES = { en: 'Open Weights Stay Finetunable', zh: '开放权重之后，还能防微调吗' };
 var btns = Array.prototype.slice.call(document.querySelectorAll('[data-set-lang]'));
 var toc = document.querySelector('.toc');
 var banner = document.querySelector('.post-banner');
