@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>When Open Weights Stay Finetunable</title>
 <script>(function(){var d=document.documentElement,l='en';try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('lang');if(q==='zh'||q==='en')l=q;else if(s==='zh'||s==='en')l=s;else if(/^zh\b/i.test(navigator.language||''))l='zh';}catch(e){}d.setAttribute('data-lang',l);d.setAttribute('lang',l==='zh'?'zh-CN':'en');if(l==='zh')document.title='开放权重何时依然可微调';})();</script>
-<meta name="description" content="We set out to build run-only open weights—models anyone can run, but nobody can cheaply finetune. Every defense we tried broke by the same move, leading to four theorems on cut legibility, pretraining, targeted erasure, and cryptography.">
+<meta name="description" content="We set out to build run-only open weights—models anyone can run locally, but nobody can cheaply finetune. Five defenses broke, late erasure backfired into a 1-label pointer, and pretraining itself keeps linear features readable.">
 <link rel="canonical" href="https://dangxingyu.github.io/blog/open-weights-stay-finetunable.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Xingyu Dang">
 <meta property="og:title" content="When Open Weights Stay Finetunable">
-<meta property="og:description" content="The story of trying to build run-only open weights: five defenses that broke, why pretraining keeps internal cuts legible, why late erasure backfires, and what remains possible.">
+<meta property="og:description" content="The story of trying to build run-only open weights: five defenses that broke, why pretraining keeps internal features legible, why late erasure backfires into a pointer, and where cryptography begins.">
 <meta property="og:url" content="https://dangxingyu.github.io/blog/open-weights-stay-finetunable.html">
 <meta property="og:image" content="https://dangxingyu.github.io/covers/og-open-weights-stay-finetunable.jpg">
 <meta property="og:image:width" content="1200">
@@ -96,7 +96,7 @@ h1 { font-size: clamp(32px, 5.4vw, 42px); line-height: 1.14; letter-spacing: -0.
 
 main section { padding-top: 8px; }
 h2 { font-size: 25px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 54px 0 0; text-wrap: balance; }
-h3 { font-size: 18.5px; line-height: 1.35; font-weight: 600; color: var(--ink); margin: 28px 0 0; }
+h3 { font-size: 18px; line-height: 1.35; font-weight: 600; color: var(--ink); margin: 26px 0 0; }
 p { margin: 15px 0 0; text-wrap: pretty; }
 strong { color: var(--ink); font-weight: 600; }
 code { font-family: var(--mono); font-size: .84em; background: var(--panel); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
@@ -118,10 +118,19 @@ code { font-family: var(--mono); font-size: .84em; background: var(--panel); pad
 .example-box p { margin: 8px 0 0; }
 .example-box .ex-k + p { margin-top: 0; }
 
-.attempt {
-  margin-top: 22px; padding-left: 16px; border-left: 2px solid var(--rule-2);
+.worked-box {
+  margin: 20px 0 0; padding: 15px 18px;
+  background: #eef4fc; border: 1px solid rgba(31, 93, 184, .22); border-radius: 10px;
+  font-size: 16px; line-height: 1.6;
 }
-.attempt h3 { margin-top: 0; font-size: 18px; }
+.worked-box .wk-k { font: 700 11.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--link); margin-bottom: 6px; }
+.worked-box p { margin: 8px 0 0; }
+.worked-box .wk-k + p { margin-top: 0; }
+
+.attempt {
+  margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--rule-2);
+}
+.attempt h3 { margin-top: 0; font-size: 17.5px; }
 .attempt p { margin-top: 8px; }
 
 .thm {
@@ -135,14 +144,8 @@ code { font-family: var(--mono); font-size: .84em; background: var(--panel); pad
 .thm .defs { margin-top: 10px; font: 13.5px/1.55 var(--sans); color: var(--muted); }
 
 .tag-lbl { font: 700 12px/1 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
-
-details.soft { margin-top: 16px; border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; background: #fafbfc; font-family: var(--sans); }
-details.soft > summary { cursor: pointer; font: 600 13.5px/1.4 var(--sans); color: var(--link); list-style: none; display: flex; align-items: center; gap: 8px; }
-details.soft > summary::-webkit-details-marker { display: none; }
-details.soft > summary::before { content: "▸"; transition: transform .15s; }
-details.soft[open] > summary::before { transform: rotate(90deg); }
-details.soft ul { margin: 10px 0 2px; padding-left: 18px; font-size: 13.8px; line-height: 1.58; color: var(--text); }
-details.soft li { margin-top: 6px; }
+.more-link { margin-top: 14px; font: 14px/1.55 var(--sans); color: var(--muted); }
+.more-link a { color: var(--link); text-decoration-color: rgba(31, 93, 184, .35); }
 
 .scope-grid {
   margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
@@ -234,7 +237,7 @@ pre.bib .bu { color: var(--link); }
       </div>
     </div>
     <h1><span lang="en">When Open Weights Stay Finetunable</span><span lang="zh">开放权重何时依然可微调</span></h1>
-    <p class="dek"><span lang="en">We set out to build "run-only weights"—models anyone can run, but nobody can cheaply teach. Every defense we tried broke by the same move, leading to a sharp theory of what open weights can and cannot hide.</span><span lang="zh">我们原本想造出“只读不可教”的开放权重：人人能本地推理，却没人能廉价微调。结果一路试过的五类防线全被同一招击穿，反倒逼出了一套关于开放权重边界的清晰理论。</span></p>
+    <p class="dek"><span lang="en">We set out to build "run-only weights"—models anyone can run locally, yet nobody can cheaply teach. Five defenses broke, late targeted erasure backfired into a pointer, and pretraining itself kept internal features readable.</span><span lang="zh">我们原本想造出“只读不可教”的开放权重：人人能本地推理，却没人能廉价微调。结果五类防线相继失效，靠后的定向擦除反倒成了指向秘密的路标，而预训练本身就让内部特征保持线性可读。</span></p>
     <p class="byline"><b><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></b> · <span lang="en">Dec 17, 2026</span><span lang="zh">2026 年 12 月 17 日</span> · <a href="/blog/aft-feature-hiding.pdf"><span lang="en">Full monograph PDF</span><span lang="zh">完整论文 PDF</span></a></p>
   </header>
 
@@ -258,187 +261,170 @@ pre.bib .bu { color: var(--link); }
 <section id="dream">
   <div class="tldr">
     <div class="k"><span lang="en">The short story</span><span lang="zh">一句话总结</span></div>
-    <p lang="en">We set out to build an <strong>Anti-Finetuning Transformation (AFT)</strong>: open weights that run identically for inference, yet resist downstream finetuning. Instead, all five families of defenses we tried broke by the exact same move—freezing the weights and fitting a fresh adapter on an internal activation layer. That failure revealed the real law: <strong>anti-finetuning is about whether internal layers still linearly expose the task feature</strong>, not about making weights hard to train.</p>
-    <p lang="zh">我们原本想构造<strong>反微调变换（AFT）</strong>：推理完全一致、却让下游微调极其昂贵的开放权重。结果试遍五类防线，全被同一招击穿——冻结原权重，在中间层激活上拟合新适配器。这次碰壁揭示了本质：<strong>反微调的关键在于中间层是否仍线性暴露目标特征</strong>，而不是让权重难以训练。</p>
-    <p class="scope-note" lang="en"><strong>Scope up front:</strong> This is a mathematical theory checked by 102 synthetic deterministic scripts (including toy-network H100 replays) in the <a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>. No production LLM checkpoints were loaded, and key quantities in our bounds—such as pretraining head error \(\varepsilon\) and target diversity \(\sigma_{\min}(A)\)—have not yet been measured on real LLMs.</p>
-    <p class="scope-note" lang="zh"><strong>前置说明：</strong>这是一套数学理论，附带 102 个合成确定性脚本（含小规模网络 H100 复现，见<a href="/blog/aft-feature-hiding.pdf">论文 PDF</a>）。未加载或攻击真实生产级大模型，核心界中的 \(\varepsilon\) 与 \(\sigma_{\min}(A)\) 也尚未在真实模型上实测。</p>
+    <p lang="en">We set out to build an <strong>Anti-Finetuning Transformation (AFT)</strong>: open weights that run identically for inference yet resist finetuning. Five defenses broke—four of them by freezing the weights and fitting a fresh linear head on an internal layer. Even more surprisingly, <strong>erasing a known feature at a late layer can backfire</strong>: the hole you punch in the published weight matrix points an attacker straight back to the feature (collapsing recovery to 1 noiseless label in our linear-Gaussian model).</p>
+    <p lang="zh">我们原本想构造<strong>反微调变换（AFT）</strong>：推理一致、却极难微调的开放权重。结果五类防线全部失效——四类倒在同一招：冻结权重并在中间层拟合新线性头。更意外的是，<strong>在靠后层手术擦除已知特征反而会反噬</strong>：你在公开权重上挖出的缺口直接把攻击者引回该特征（在线性高斯模型中仅需 1 条无噪标签）。</p>
+    <p class="scope-note" lang="en"><strong>Where the math stops and the conjecture begins:</strong> Our theorems prove <em>linear feature recovery</em> (scoring or classifying from an internal layer), which is strictly weaker than <em>full generative finetuning</em> (writing working code from scratch). All results live in idealized models checked by 102 synthetic scripts (<a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>); no production LLMs were loaded, and real-LLM \(\varepsilon, \sigma_{\min}(A)\) remain unmeasured.</p>
+    <p class="scope-note" lang="zh"><strong>数学边界与实践猜想：</strong>定理证明的是<strong>线性特征恢复</strong>（从中间层打分或分类），严格弱于<strong>完整生成微调</strong>（从零写出可运行代码）。结论在理想化模型中证出并由 102 个合成脚本校验（<a href="/blog/aft-feature-hiding.pdf">论文 PDF</a>）；未加载真实大模型，真实 \(\varepsilon,\sigma_{\min}(A)\) 尚未实测。</p>
   </div>
 
   <h2><span lang="en">1. Why we wanted "run-only weights"</span><span lang="zh">1. 为什么我们想要“只读不可教”的权重</span></h2>
 
-  <p lang="en">Releasing open-weight models comes with a harsh dilemma. Open weights enable local privacy, reproducible science, and independent auditing—yet once weights hit disk, dozens of finetuning examples on a single GPU can strip safety refusals or turn a general model into a misuse tool. Labs end up trapped between two extremes: lock the model behind an API forever, or release the weights and accept cheap retraining.</p>
-  <p lang="zh">开放权重一直卡在一个尖锐的两难里。它带来本地隐私、可复现科研和独立审计，可权重一落盘，单卡加几十条微调样本就能剥离拒答或改造成滥用工具。实验室被迫二选一：要么永远锁在 API 后面，要么放出权重并接受廉价改写。</p>
-
-  <p lang="en">We hoped for a third option: <strong>run-only weights</strong>. Compile a trained model \(\theta\) into an equivalent release \(\tilde\theta\) (\(\sup_x \|f_{\tilde\theta}(x)-f_\theta(x)\|\le\varepsilon_f\)) that anyone can run locally, yet nobody can cheaply teach new behaviors. If AFT worked, release policy would transform overnight: labs could share frontier checkpoints for inference without handing out a cheap starting point for harmful adaptation.</p>
-  <p lang="zh">我们原本想找出第三条路：<strong>“只读不可教”的权重（run-only weights）</strong>——把模型 \(\theta\) 编译为输出一致的 \(\tilde\theta\)（\(\sup_x \|f_{\tilde\theta}(x)-f_\theta(x)\|\le\varepsilon_f\)），人人可本地推理，却没人能廉价教它新行为。若 AFT 成立，模型发布政策将被彻底改写。</p>
+  <p lang="en">Open-weight models enable local privacy, science, and auditing—yet once weights hit disk, dozens of finetuning examples on one GPU can strip safety refusals or adapt a model for misuse. We hoped for a third option between closed APIs and unprotected weights: <strong>run-only weights</strong>—compiling a model \(\theta\) into an equivalent release \(\tilde\theta\) (\(\sup_x \|f_{\tilde\theta}(x)-f_\theta(x)\|\le\varepsilon_f\)) that anyone can run, yet nobody can cheaply teach.</p>
+  <p lang="zh">开放权重带来本地隐私与可复现科研，但权重一落盘，单卡几十条样本就能剥离拒答或改造成滥用工具。我们原本想在封闭 API 和裸权重之间找出第三条路：<strong>“只读不可教”的权重（run-only weights）</strong>——把模型 \(\theta\) 编译为输出一致的 \(\tilde\theta\)（\(\sup_x \|f_{\tilde\theta}(x)-f_\theta(x)\|\le\varepsilon_f\)），人人可推理，却没人能廉价教它新行为。</p>
 
   <div class="example-box">
-    <div class="ex-k"><span lang="en">Our running example</span><span lang="zh">贯穿全文的例子</span></div>
-    <p lang="en">You release an open-weight coding LLM and want to stop users from cheaply adapting it to a restricted capability \(X\) (say, writing exploits for one framework), while keeping normal coding intact. A hosted <strong>black-box API</strong> user submits prompts and sees only discrete output tokens (top-1 or sampled). An <strong>open-weight attacker</strong> downloads your checkpoint, freezes the weights, runs unlabeled prompts plus \(n\) labeled examples of \(X\), saves the hidden vector at an internal layer (a <strong>cut</strong>), and trains a fresh linear head or adapter on those vectors (<strong>freeze-and-graft</strong>).</p>
-    <p lang="zh">你发布了一个开放权重代码模型，想阻止用户廉价微调出受限能力 \(X\)（如针对某框架写漏洞利用），同时保住正常编程。<strong>黑盒 API</strong> 用户只能发提示并看离散输出 token（top-1 或采样）。<strong>开放权重攻击者</strong>则下载并冻结全部权重，跑一批无标签提示加 \(n\) 条 \(X\) 的标注样本，存下某中间层隐藏向量（<strong>切面 / cut</strong>），直接在其上训练新线性头或适配器（<strong>冻结嫁接 / freeze-and-graft</strong>）。</p>
+    <div class="ex-k"><span lang="en">Running example: what the attacker actually builds</span><span lang="zh">贯穿全文的例子：攻击者到底在训练什么</span></div>
+    <p lang="en">Suppose you release a coding LLM and want to block adaptation to a vulnerability-triage task, <strong>vuln</strong>, while keeping normal coding intact. Each prompt \(x\) is a code snippet; hidden factors (<strong>latents</strong> \(z\)) inside the model track syntax (\(z_1\)), unsanitized input flow (\(z_2\)), and memory risk (\(z_3\)). One labeled example \((x_i, y_i)\) pairs snippet \(x_i\) with a score \(y_i = u^\top z(x_i)\) (e.g., \(+1\) vulnerable, \(-1\) safe).</p>
+    <p lang="zh">设想你发布代码大模型，想阻止适配到漏洞研判任务 <strong>vuln</strong> 并保住正常编程。每条输入 \(x\) 是代码片段；模型内的<strong>隐因子（latents）</strong>\(z\) 刻画语法（\(z_1\)）、未过滤输入流（\(z_2\)）与内存风险（\(z_3\)）。一条标注 \((x_i,y_i)\) 即代码 \(x_i\) 配上分值 \(y_i=u^\top z(x_i)\)（漏洞 \(+1\)、安全 \(-1\)）。</p>
+    <p lang="en">An <strong>open-weight attacker</strong> downloads and freezes the checkpoint, runs \(N\) labeled snippets (plus unlabeled code) forward, saves an intermediate layer's hidden vector (a <strong>cut</strong>), and fits a linear head \(\hat y = v^\top h(x)+b\) (<strong>freeze-and-graft</strong>). That head outputs a vulnerability score, not working exploit code; our math proves when this linear score stays cheap to recover, while extrapolating to full generative finetuning on real LLMs remains a practical conjecture.</p>
+    <p lang="zh"><strong>开放权重攻击者</strong>下载并冻结权重，前向跑过 \(N\) 条标注代码（加无标签代码），存下中间层向量（<strong>切面 / cut</strong>），训练线性头 \(\hat y=v^\top h(x)+b\)（<strong>冻结嫁接 / freeze-and-graft</strong>）。它输出的是漏洞评分而非完整攻击代码；我们的数学严格证明何时能廉价恢复该线性分值，外推至真实大模型完整生成微调则属实践猜想。</p>
   </div>
 
-  <p lang="en">To evaluate defenses cleanly, we fix the attacker algorithm <em>before</em> sampling the model, task \(\tau\), compiler coins, and \(n\) labels (outer-supremum game). A model is <strong>finetunable</strong> at budget \((n, C)\) if an attacker using \(n\) labels and compute \(C\) reaches test error \(\le\eta\). Because \(\tilde\theta\) preserves forward behavior, an attacker can always treat it like a black-box API; AFT's goal is therefore to <strong>eliminate the white-box advantage</strong>—making adaptation from released weights no cheaper in \((n, C)\) to reach error \(\eta\) than black-box outputs alone.</p>
-  <p lang="zh">我们用外层上确界博弈严格定义成功：先固定攻击算法，再采样模型、任务 \(\tau\)、编译器随机性与 \(n\) 条标注。若用 \(n\) 条标注与算力 \(C\) 能把误差降至 \(\le\eta\)，即称模型在该预算下<strong>可微调</strong>。因为前向一致总允许把权重当黑盒用，AFT 的目标就是<strong>消除白盒优势</strong>：让白盒达到误差 \(\eta\) 的代价 \((n,C)\) 不低于黑盒。</p>
+  <p lang="en">We fix the attacker's method <em>before</em> randomly drawing the model, task \(\tau\), compiler randomness, and \(N\) labels (so the attacker cannot hardcode the answer). A model is <strong>finetunable</strong> at budget \((N, C)\) if \(N\) labels and compute \(C\) achieve test error \(\le\eta\). Since forward equivalence lets any attacker treat \(\tilde\theta\) like a hosted <strong>black-box API</strong> (returning only discrete tokens), AFT's goal is to <strong>eliminate the white-box advantage</strong>: make open-weight adaptation no cheaper in \((N, C)\) than querying black-box outputs alone.</p>
+  <p lang="zh">为防作弊，先固定攻击算法，再随机采样模型、任务 \(\tau\)、编译器随机性与 \(N\) 条标注。若用 \(N\) 条标注和算力 \(C\) 将误差降至 \(\le\eta\)，则称模型在该预算下<strong>可微调</strong>。因为前向一致总允许把权重当<strong>黑盒 API</strong>（只返回离散 token）使用，AFT 的目标就是<strong>消除白盒优势</strong>：让白盒代价 \((N,C)\) 不低于纯黑盒查询。</p>
 
   <figure id="fig-1">
-    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 318" role="img" aria-labelledby="fig1-title fig1-desc">
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 318" role="img" aria-labelledby="fig1-title fig1-desc" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
   <title id="fig1-title">Three release scenarios for anti-finetuning</title>
   <desc id="fig1-desc">Comparison of three release settings: open weights with unknown task, open weights with known target capability, and weights kept private behind a trust boundary.</desc>
-  <style>
-    .bg{fill:#ffffff}
-    .hdr{font:700 15px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#10151c}
-    .sub{font:400 12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#667080}
-    .colbox{fill:#f3f5f8;stroke:#e4e7ec;stroke-width:1.2;rx:10}
-    .step{fill:#ffffff;stroke:#cdd3dc;stroke-width:1.1;rx:7}
-    .step-blue{fill:#eef4fc;stroke:#1f5db8;stroke-width:1.25;rx:7}
-    .step-warn{fill:#fbf1e7;stroke:#c8661a;stroke-width:1.25;rx:7}
-    .step-teal{fill:#eef7f6;stroke:#0f766e;stroke-width:1.25;rx:7}
-    .tag{font:700 10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;fill:#1f5db8}
-    .tag-w{font:700 10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;fill:#c8661a}
-    .tag-t{font:700 10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;fill:#0f766e}
-    .ctitle{font:700 13.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#10151c}
-    .bt{font:600 12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#10151c}
-    .bd{font:400 11.2px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#2e3540}
-    .bm{font:400 10.8px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#667080}
-    .arr{stroke:#98a1ae;stroke-width:1.4;fill:none}
-  </style>
   <defs>
     <marker id="f1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#98a1ae"/>
     </marker>
   </defs>
-  <rect class="bg" width="840" height="318"/>
-  <text class="hdr" x="20" y="28">Three release scenarios for anti-finetuning</text>
-  <text class="sub" x="20" y="46">What the defender knows and whether weights are public separate what is possible.</text>
+  <rect fill="#ffffff" width="840" height="318"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#10151c">Three release scenarios for anti-finetuning</text>
+  <text x="20" y="46" font-size="12" fill="#667080">What the defender knows and whether weights are public separate what is possible.</text>
 
-  <rect class="colbox" x="18" y="62" width="260" height="240"/>
-  <text class="tag" x="32" y="83">SCENARIO I · OPEN WEIGHTS</text>
-  <text class="ctitle" x="32" y="101">Unknown future task X</text>
-  <text class="bm" x="32" y="116">Weights public · Defender doesn't know X</text>
-  <rect class="step" x="30" y="128" width="236" height="44"/>
-  <text class="bt" x="40" y="146">All 5 surface tricks fail (Thm 1)</text>
-  <text class="bd" x="40" y="162">Freeze weights &amp; fit a fresh adapter on a cut.</text>
-  <line class="arr" x1="148" y1="172" x2="148" y2="186" marker-end="url(#f1-arr)"/>
-  <rect class="step-blue" x="30" y="188" width="236" height="46"/>
-  <text class="bt" x="40" y="206">Pretraining exposes latents (Thm 2)</text>
-  <text class="bd" x="40" y="222">Linear head forces last-layer legibility.</text>
-  <line class="arr" x1="148" y1="234" x2="148" y2="248" marker-end="url(#f1-arr)"/>
-  <rect class="step-warn" x="30" y="250" width="236" height="40"/>
-  <text class="bt" x="40" y="267">Universal defense = full iO (Thm 4)</text>
-  <text class="bd" x="40" y="282">No cheap universal open-weight compiler.</text>
+  <!-- Column 1 -->
+  <rect x="18" y="62" width="260" height="240" rx="10" fill="#f3f5f8" stroke="#e4e7ec" stroke-width="1.2"/>
+  <text x="32" y="83" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#1f5db8">SCENARIO I · OPEN WEIGHTS</text>
+  <text x="32" y="101" font-size="13.5" font-weight="700" fill="#10151c">Unknown future capability</text>
+  <text x="32" y="116" font-size="10.8" fill="#667080">Weights public · Defender doesn't know target</text>
+  <rect x="30" y="128" width="236" height="44" rx="7" fill="#ffffff" stroke="#cdd3dc" stroke-width="1.1"/>
+  <text x="40" y="146" font-size="12" font-weight="600" fill="#10151c">Surface tricks fail (Theorem 1)</text>
+  <text x="40" y="162" font-size="11.2" fill="#2e3540">Canonicalize or freeze &amp; graft on a cut.</text>
+  <line x1="148" y1="172" x2="148" y2="186" stroke="#98a1ae" stroke-width="1.4" marker-end="url(#f1-arr)"/>
+  <rect x="30" y="188" width="236" height="46" rx="7" fill="#eef4fc" stroke="#1f5db8" stroke-width="1.25"/>
+  <text x="40" y="206" font-size="12" font-weight="600" fill="#10151c">Pretraining exposes latents (Thm 2)</text>
+  <text x="40" y="222" font-size="11.2" fill="#2e3540">Linear head keeps last layer legible.</text>
+  <line x1="148" y1="234" x2="148" y2="248" stroke="#98a1ae" stroke-width="1.4" marker-end="url(#f1-arr)"/>
+  <rect x="30" y="250" width="236" height="40" rx="7" fill="#fbf1e7" stroke="#c8661a" stroke-width="1.25"/>
+  <text x="40" y="267" font-size="12" font-weight="600" fill="#10151c">Universal compiler = full iO (Thm 4)</text>
+  <text x="40" y="282" font-size="11.2" fill="#2e3540">No practical universal open-weight lock.</text>
 
-  <rect class="colbox" x="290" y="62" width="260" height="240"/>
-  <text class="tag-w" x="304" y="83">SCENARIO II · OPEN WEIGHTS</text>
-  <text class="ctitle" x="304" y="101">Known target capability X</text>
-  <text class="bm" x="304" y="116">Weights public · Defender targets direction w</text>
-  <rect class="step" x="302" y="128" width="236" height="44"/>
-  <text class="bt" x="312" y="146">Erase w at a downstream layer A</text>
-  <text class="bd" x="312" y="162">Output Ax drops X while keeping coding.</text>
-  <line class="arr" x1="420" y1="172" x2="420" y2="186" marker-end="url(#f1-arr)"/>
-  <rect class="step-warn" x="302" y="188" width="236" height="46"/>
-  <text class="bt" x="312" y="206">Nullspace boomerang (Theorem 3)</text>
-  <text class="bd" x="312" y="222">Whitened kernel ker(AΣ½) exposes w.</text>
-  <line class="arr" x1="420" y1="234" x2="420" y2="248" marker-end="url(#f1-arr)"/>
-  <rect class="step-teal" x="302" y="250" width="236" height="40"/>
-  <text class="bt" x="312" y="267">Works only at the origin layer</text>
-  <text class="bd" x="312" y="282">Erase before any exposed cut carries X.</text>
+  <!-- Column 2 -->
+  <rect x="290" y="62" width="260" height="240" rx="10" fill="#f3f5f8" stroke="#e4e7ec" stroke-width="1.2"/>
+  <text x="304" y="83" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#c8661a">SCENARIO II · OPEN WEIGHTS</text>
+  <text x="304" y="101" font-size="13.5" font-weight="700" fill="#10151c">Known target capability</text>
+  <text x="304" y="116" font-size="10.8" fill="#667080">Weights public · Defender erases direction w</text>
+  <rect x="302" y="128" width="236" height="44" rx="7" fill="#ffffff" stroke="#cdd3dc" stroke-width="1.1"/>
+  <text x="312" y="146" font-size="12" font-weight="600" fill="#10151c">Erase w at a late layer W_edit</text>
+  <text x="312" y="162" font-size="11.2" fill="#2e3540">Downstream output drops target signal.</text>
+  <line x1="420" y1="172" x2="420" y2="186" stroke="#98a1ae" stroke-width="1.4" marker-end="url(#f1-arr)"/>
+  <rect x="302" y="188" width="236" height="46" rx="7" fill="#fbf1e7" stroke="#c8661a" stroke-width="1.25"/>
+  <text x="312" y="206" font-size="12" font-weight="600" fill="#10151c">Nullspace boomerang (Theorem 3)</text>
+  <text x="312" y="222" font-size="11.2" fill="#2e3540">Whitened kernel ker(W_edit Σ½) leaks w.</text>
+  <line x1="420" y1="234" x2="420" y2="248" stroke="#98a1ae" stroke-width="1.4" marker-end="url(#f1-arr)"/>
+  <rect x="302" y="250" width="236" height="40" rx="7" fill="#eef7f6" stroke="#0f766e" stroke-width="1.25"/>
+  <text x="312" y="267" font-size="12" font-weight="600" fill="#10151c">Erase before any exposed cut</text>
+  <text x="312" y="282" font-size="11.2" fill="#2e3540">Origin-layer removal avoids the pointer.</text>
 
-  <rect class="colbox" x="562" y="62" width="260" height="240"/>
-  <text class="tag-t" x="576" y="83">SCENARIO III · PRIVATE WEIGHTS</text>
-  <text class="ctitle" x="576" y="101">Controlled execution</text>
-  <text class="bm" x="576" y="116">Weights inside TEE or split servers</text>
-  <rect class="step" x="574" y="128" width="236" height="44"/>
-  <text class="bt" x="584" y="146">Attacker sees outputs + ≤ t probes</text>
-  <text class="bd" x="584" y="162">No open checkpoint or full cut access.</text>
-  <line class="arr" x1="692" y1="172" x2="692" y2="186" marker-end="url(#f1-arr)"/>
-  <rect class="step-teal" x="574" y="188" width="236" height="46"/>
-  <text class="bt" x="584" y="206">Secret-shared execution (Thm 4)</text>
-  <text class="bd" x="584" y="222">Exact privacy within probe &amp; fault budget.</text>
-  <line class="arr" x1="692" y1="234" x2="692" y2="248" marker-end="url(#f1-arr)"/>
-  <rect class="step-blue" x="574" y="250" width="236" height="40"/>
-  <text class="bt" x="584" y="267">Finite, quantified overhead</text>
-  <text class="bd" x="584" y="282">Trades open-weight release for privacy.</text>
+  <!-- Column 3 -->
+  <rect x="562" y="62" width="260" height="240" rx="10" fill="#f3f5f8" stroke="#e4e7ec" stroke-width="1.2"/>
+  <text x="576" y="83" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="#0f766e">SCENARIO III · PRIVATE WEIGHTS</text>
+  <text x="576" y="101" font-size="13.5" font-weight="700" fill="#10151c">Controlled execution</text>
+  <text x="576" y="116" font-size="10.8" fill="#667080">Weights inside TEE or split servers</text>
+  <rect x="574" y="128" width="236" height="44" rx="7" fill="#ffffff" stroke="#cdd3dc" stroke-width="1.1"/>
+  <text x="584" y="146" font-size="12" font-weight="600" fill="#10151c">Attacker sees outputs + ≤ t probes</text>
+  <text x="584" y="162" font-size="11.2" fill="#2e3540">No open checkpoint or full cut access.</text>
+  <line x1="692" y1="172" x2="692" y2="186" stroke="#98a1ae" stroke-width="1.4" marker-end="url(#f1-arr)"/>
+  <rect x="574" y="188" width="236" height="46" rx="7" fill="#eef7f6" stroke="#0f766e" stroke-width="1.25"/>
+  <text x="584" y="206" font-size="12" font-weight="600" fill="#10151c">Secret-shared execution (Thm 4)</text>
+  <text x="584" y="222" font-size="11.2" fill="#2e3540">Provable privacy within probe budget.</text>
+  <line x1="692" y1="234" x2="692" y2="248" stroke="#98a1ae" stroke-width="1.4" marker-end="url(#f1-arr)"/>
+  <rect x="574" y="250" width="236" height="40" rx="7" fill="#eef4fc" stroke="#1f5db8" stroke-width="1.25"/>
+  <text x="584" y="267" font-size="12" font-weight="600" fill="#10151c">Quantified compute overhead</text>
+  <text x="584" y="282" font-size="11.2" fill="#2e3540">Trades open weights for bounded privacy.</text>
 </svg></div>
-    <figcaption><span lang="en"><b>Figure 1.</b> The map left standing after testing five families of defenses: what the defender knows and whether weights are public split anti-finetuning into three distinct release scenarios.</span><span lang="zh"><b>图 1.</b> 试遍五类防线后留下的全景地图：防守方是否知道目标任务、权重是否公开，把反微调严格分成三类场景。</span></figcaption>
+    <figcaption><span lang="en"><b>Figure 1.</b> Three release scenarios: what the defender knows and whether weights are public separate what is possible.</span><span lang="zh"><b>图 1.</b> 三类发布场景：防守方是否知道目标任务、权重是否公开，决定了各自的安全边界。</span></figcaption>
   </figure>
 </section>
 
 <section id="attempts">
-  <h2><span lang="en">2. Five defenses we tried—and how every single one broke</span><span lang="zh">2. 我们一路试过的五类防线——以及它们是怎么一个个碎掉的</span></h2>
+  <h2><span lang="en">2. Five defenses we tried—and how each one broke</span><span lang="zh">2. 我们一路试过的五类防线——以及它们如何逐一失效</span></h2>
 
-  <p lang="en">We did not start with an impossibility claim. We started trying to <em>build</em> run-only weights for our coding model, moving from the cheapest, most natural ideas to increasingly clever architectural and numerical traps. Every time a defense looked promising against standard finetuning, a realistic open-weight attacker broke it.</p>
-  <p lang="zh">我们一开始并不是奔着“证否”去的，而是真心想给代码模型造出“只读不可教”的权重。我们从最直接、开销最低的想法出发，一步步加码到越来越巧妙的数值与架构陷阱。但每一次防线在常规微调下看起来很稳，一遇上真实的开放权重攻击者就立刻崩塌。</p>
+  <p lang="en">We did not start with an impossibility claim; we started trying to <em>build</em> run-only weights for our coding model. Four of the five defenses below failed to the exact same freeze-and-graft bypass, while the first fell to zero-data algebraic undoing before training even began.</p>
+  <p lang="zh">我们一开始并非为了“证否”，而是真心想给代码模型造出只读权重。下面五类尝试中，第一类在训练开始前就被无数据代数还原，其余四类全被同一招冻结嫁接击穿。</p>
 
   <div class="attempt">
     <h3><span lang="en">Attempt 1: Scramble weights using exact symmetries</span><span lang="zh">尝试 1：利用精确对称性打乱权重</span></h3>
-    <p lang="en"><strong>Idea:</strong> Scale one layer up by \(10^5\), scale the next down by \(10^{-5}\), clone channels \(4\times\), and twist attention heads—outputs stay identical while gradient descent's condition number explodes. <strong>Break:</strong> Those symmetries are purely algebraic, so a zero-data canonicalizer undoes them before seeing a single label (we proved depth-\(L\) identifiability of regular Llama and dense Qwen3 from sequences of length \(T^*=3\), covering 9 architectures). On our synthetic 2-layer, width-32 Mini-Llama H100 replay, canonicalization collapsed cloned width \(128\to 32\) (forward error \(2.44\times 10^{-15}\)) and matched Adam's undefended trajectory to \(3.30\times 10^{-12}\).</p>
-    <p lang="zh"><strong>想法：</strong>把一层权重放大 \(10^5\) 倍、下一层缩小 \(10^{-5}\) 倍、通道克隆 \(4\times\) 并旋转注意力头——输出丝毫不变，梯度下降的条件数却瞬间爆炸。<strong>击穿：</strong>这些对称性纯属代数，零数据规范化器无需任何标注就能直接还原（我们覆盖了 9 类架构，并证明常规 Llama/Qwen3 在序列长度 \(T^*=3\) 下即具备 \(L\) 层全局可辨识性）。在合成 2 层 32 宽 Mini-Llama 的 H100 复现中，宽度从 \(128\) 折叠回 \(32\)（前向误差 \(2.44\times 10^{-15}\)），Adam 曲线与原模型仅差 \(3.30\times 10^{-12}\)。</p>
+    <p lang="en"><strong>Idea:</strong> Rescale adjacent layers by \(10^5\) and \(10^{-5}\), clone channels \(4\times\), and rotate attention heads—identical outputs, terrible gradient conditioning. <strong>Break (algebraic undoing):</strong> A zero-data canonicalizer undoes these exact symmetries without labels across 9 architectures (Llama, Qwen3, Mamba, MoE, ViT). On a synthetic 2-layer, width-32 Mini-Llama H100 replay, canonicalization collapsed cloned width \(128\to 32\) and matched undefended Adam to machine precision.</p>
+    <p lang="zh"><strong>想法：</strong>把相邻层分别缩放 \(10^5\) 与 \(10^{-5}\) 倍、克隆通道 \(4\times\) 并旋转注意力头——输出不变，梯度条件数恶化。<strong>击穿（代数还原）：</strong>零数据规范化器跨 9 类架构无需标注即可还原；在合成 2 层 32 宽 Mini-Llama 的 H100 复现中，宽度从 \(128\) 压回 \(32\)，Adam 轨迹与原模型吻合至机器精度。</p>
   </div>
 
   <div class="attempt">
-    <h3><span lang="en">Attempt 2: Optimizer traps &amp; tamper-resistant ("fragile basin") training</span><span lang="zh">尝试 2：优化器陷阱与“脆弱盆地”防篡改训练</span></h3>
-    <p lang="en"><strong>Idea:</strong> Shape the loss landscape (as in bilevel tamper-resistant or self-destructing models) so any weight update knocks the coding model off a cliff before it learns capability \(X\). <strong>Break:</strong> Scale-free optimizers (SignGD, Adam, Muon) ignore gradient magnitude—and worse, the attacker never steps off your cliff. Freezing all weights, saving an internal cut, and fitting a whitened adapter takes <strong>1 step</strong>, reaching MSE \(8.48\times 10^{-21}\) in our synthetic replay with zero damage to normal coding.</p>
-    <p lang="zh"><strong>想法：</strong>把损失曲面练成“脆弱盆地”（如双层防篡改或自毁模型），只要一更新权重就先摔坏正常编程能力。<strong>击穿：</strong>SignGD、Adam、Muon 本就忽略梯度幅值；更致命的是攻击者根本不踩你的悬崖——冻结权重、存下中间切面、白化后<strong>一步</strong>拟合新适配器（合成复现 MSE \(8.48\times 10^{-21}\)），原模型正常编程零损伤。</p>
+    <h3><span lang="en">Attempt 2: Optimizer traps &amp; fragile-basin training</span><span lang="zh">尝试 2：优化器陷阱与“脆弱盆地”防篡改训练</span></h3>
+    <p lang="en"><strong>Idea:</strong> Train a fragile basin (as in bilevel tamper-resistant models) where any weight update wrecks normal coding before learning <strong>vuln</strong>. <strong>Break (freeze-and-graft):</strong> Adaptive optimizers (SignGD, Adam, Muon) already ignore gradient scale, and freezing the checkpoint to fit a whitened linear adapter on an internal cut recovers the target in <strong>1 step</strong> to machine precision in our synthetic replay, with zero coding damage.</p>
+    <p lang="zh"><strong>想法：</strong>练出脆弱盆地（如双层防篡改），让任何权重更新先摔坏正常编程。<strong>击穿（冻结嫁接）：</strong>SignGD/Adam/Muon 本就忽略梯度尺度，而冻结模型在白化内部切面上<strong>一步</strong>拟合线性适配器即可在合成复现中达机器精度，对正常编程零损伤。</p>
   </div>
 
   <div class="attempt">
     <h3><span lang="en">Attempt 3: Floating-point (IEEE-754) gradient traps</span><span lang="zh">尝试 3：IEEE-754 浮点反向爆炸陷阱</span></h3>
-    <p lang="en"><strong>Idea:</strong> Exploit finite precision—we built a 60-layer integer hyperbolic round trip with bit-exact forward outputs (\(0.0\) error) whose 64-bit backward pass explodes by \(5.18\times 10^{32}\). <strong>Break:</strong> Corrupting gradients without changing outputs is pure gradient obfuscation. A zeroth-order optimizer estimates updates from <em>forward passes alone</em> on a fresh adapter, matching the undefended run bit-for-bit (\(0.000\) gap on H100).</p>
-    <p lang="zh"><strong>想法：</strong>利用有限精度浮点——我们真造出了一套 60 层整数双曲往返电路，前向逐比特精确（误差 \(0.0\)），64 位反向传播却爆炸 \(5.18\times 10^{32}\) 倍。<strong>击穿：</strong>不改前向只破坏梯度就是经典梯度混淆；零阶优化器仅靠<em>前向查询</em>更新适配器，H100 复现与未防御轨迹偏差严格为 \(0.000\)。</p>
+    <p lang="en"><strong>Idea:</strong> Build a 60-layer integer hyperbolic round trip whose forward pass is bit-exact while its 64-bit backward gradient explodes by over 30 orders of magnitude. <strong>Break (freeze-and-graft + zeroth-order):</strong> Corrupting gradients alone is gradient obfuscation; zeroth-order updates use <em>forward passes only</em> on a fresh adapter, matching the undefended H100 replay bit-for-bit.</p>
+    <p lang="zh"><strong>想法：</strong>构造 60 层整数双曲电路，前向逐比特精确、64 位反向梯度却爆炸超 30 个数量级。<strong>击穿（冻结嫁接 + 零阶优化）：</strong>只坏梯度不改前向即梯度混淆；零阶优化仅靠<em>前向推理</em>更新适配器，H100 复现逐比特一致。</p>
   </div>
 
   <div class="attempt">
     <h3><span lang="en">Attempt 4: Lossy 4-bit quantization grids</span><span lang="zh">尝试 4：有损 4-bit 量化网格</span></h3>
-    <p lang="en"><strong>Idea:</strong> Round weights onto a coarse 4-bit grid so small updates snap back to zero and large updates break coding. <strong>Break:</strong> Inside a restricted API that allows only 4-bit integer edits, this creates an arbitrarily large barrier—but with open weights, QLoRA freezes the 4-bit checkpoint and trains a fresh floating-point adapter, bypassing the trap in <strong>1 step</strong> (loss \(18.8\to 1.6\times 10^{-31}\) in our synthetic check). Theorem 1 proves why coarse quantization cannot erase a feature without ruining normal activations:</p>
-    <p lang="zh"><strong>想法：</strong>把权重压进粗糙的 4-bit 网格，让小更新归零、大更新跳格。<strong>击穿：</strong>若锁在仅允许 4-bit 整数编辑的受限 API 内，这确实能建起任意大的障碍；但开放权重下，QLoRA 冻结 4-bit 权重并训练新浮点适配器，<strong>一步</strong>即绕过（合成测试损失 \(18.8\to 1.6\times 10^{-31}\)）。定理 1 证明了只要保住正常表征，量化就不可能抹掉特征：</p>
+    <p lang="en"><strong>Idea:</strong> Round weights onto a coarse 4-bit grid so small updates snap back to zero. <strong>Break (QLoRA):</strong> An integer-only 4-bit API can build an arbitrarily large barrier, but open-weight QLoRA freezes the 4-bit checkpoint and trains a fresh floating-point adapter, bypassing the trap in <strong>1 step</strong> (numerical zero loss in our synthetic check).</p>
+    <p lang="zh"><strong>想法：</strong>把权重压进粗糙 4-bit 网格，让小更新归零。<strong>击穿（QLoRA）：</strong>只许改 4-bit 整数的受限 API 确可建起任意大障碍，但开放权重 QLoRA 冻结 4-bit 权重并训练新浮点适配器，<strong>一步</strong>绕过（合成测试直达数值零损失）。</p>
   </div>
+
+  <p lang="en"><strong>Plain takeaway for Theorem 1.</strong> Quantization cannot erase a linearly readable feature without distorting internal activations comparably to the feature's variance.</p>
+  <p lang="zh"><strong>定理 1 一句话结论。</strong>只要量化激活保持正常精度，粗糙量化就不可能抹掉线性可读特征。</p>
+
+  <p lang="en"><span class="tag-lbl">Intuition</span>Start at \(r_0 = 1\) (the score \(y\) is perfectly predicted linearly from the original cut \(\phi(x)\)). Shifting \(\phi(x)\) by root-mean-square error \(\delta\) cancels at most \(\delta^2\) of \(y\)'s variance even if all distortion opposes \(y\), leaving \(\max(1-\delta^2,0)\). At \(r_0&lt;1\), distortion can also align with residual noise, giving the bound below (note: small <em>average</em> per-coordinate distortion can still erase one direction if concentrated solely along it).</p>
+  <p lang="zh"><span class="tag-lbl">直觉</span>先看 \(r_0=1\)（\(y\) 在原切面 \(\phi(x)\) 上可线性完美预测）：即使全部均方根失真 \(\delta\) 都反向对准 \(y\)，最多也只能抵消 \(\delta^2\) 方差，至少剩 \(\max(1-\delta^2,0)\)。\(r_0&lt;1\) 时失真还可与残差噪声共振，即得下界（注意：若失真专门集中在单一方向，即使每维<em>平均</em>失真很小也可能擦掉该方向）。</p>
 
   <div class="thm">
     <div class="thm-h"><span lang="en">Theorem 1 (Sharp lossy-quantization retention frontier; proved)</span><span lang="zh">定理 1（有损量化特征保留紧致界；已证）</span></div>
-    <p lang="en">Let \(\phi(X)\) be a whitened internal cut, \(\tilde\phi(X)\) any quantized release with root-mean-square distortion \(d = \bigl(\mathbb E\|\tilde\phi(X)-\phi(X)\|_2^2\bigr)^{1/2}\), and \(\tau(X)\) any unit-variance target with pre-quantization linear predictability \(R_{\mathrm{lin}}^2(\tau\mid\phi)=r\in(0,1]\). Then:</p>
-    <p lang="zh">设 \(\phi(X)\) 为白化内部切面，\(\tilde\phi(X)\) 为均方根失真 \(d = \bigl(\mathbb E\|\tilde\phi(X)-\phi(X)\|_2^2\bigr)^{1/2}\) 的任意量化发布，\(\tau(X)\) 为量化前线性可解释度 \(R_{\mathrm{lin}}^2(\tau\mid\phi)=r\in(0,1]\) 的单位方差目标。则：</p>
-    \[R_{\mathrm{lin}}^2(\tau \mid \tilde\phi) \;\ge\; \Bigl[\sqrt{(r - d^2)_+} - \sqrt{\frac{1-r}{r}}\,d\Bigr]_+^2.\]
-    <p class="defs" lang="en">\((a)_+=\max(a,0)\); attained by 4-bit round-to-nearest quantization. In a 64-coord Gaussian 4-bit NormalFloat absmax model, worst-direction linear \(R^2\) stays \(99.155\%\).</p>
-    <p class="defs" lang="zh">\((a)_+=\max(a,0)\)，4-bit 就近取整可取等号；64 维高斯 4-bit NormalFloat absmax 模型下最坏方向线性 \(R^2\) 仍达 \(99.155\%\)。</p>
+    <p lang="en">Let \(R_{\mathrm{lin}}^2(y \mid h) \in [0,1]\) denote the fraction of variance in a scalar target \(y\) explained by the best linear predictor \(v^\top h + b\) (with intercept). Let \(\phi(x)\) be a whitened internal cut, \(\tilde\phi(x)\) any distorted release with root-mean-square error \(\delta = \bigl(\mathbb E\|\tilde\phi(x)-\phi(x)\|_2^2\bigr)^{1/2}\), and \(y\) any unit-variance target with pre-quantization \(R_{\mathrm{lin}}^2(y\mid\phi)=r_0\in(0,1]\). Then:</p>
+    <p lang="zh">记 \(R_{\mathrm{lin}}^2(y \mid h)\in[0,1]\) 为最优带截距线性预测器 \(v^\top h + b\) 对标量目标 \(y\) 的方差解释比例。设 \(\phi(x)\) 为白化内部切面，\(\tilde\phi(x)\) 为均方根失真 \(\delta=\bigl(\mathbb E\|\tilde\phi(x)-\phi(x)\|_2^2\bigr)^{1/2}\) 的任意量化发布，\(y\) 为量化前 \(R_{\mathrm{lin}}^2(y\mid\phi)=r_0\in(0,1]\) 的单位方差目标。则：</p>
+    \[R_{\mathrm{lin}}^2(y \mid \tilde\phi) \;\ge\; \Bigl[\sqrt{(r_0 - \delta^2)_+} - \sqrt{\frac{1-r_0}{r_0}}\,\delta\Bigr]_+^2 \quad\Bigl(\text{reducing to } \max(1-\delta^2,0) \text{ at } r_0=1\Bigr).\]
+    <p class="defs" lang="en">Here \((a)_+=\max(a,0)\). Sharpness: for every \((r_0,\delta)\) in range, there exists a distribution and deterministic 4-bit round-to-nearest release attaining equality; in a 64-coordinate Gaussian 4-bit NormalFloat absmax model, worst-direction \(R_{\mathrm{lin}}^2\) stays \(99.155\%\).</p>
+    <p class="defs" lang="zh">其中 \((a)_+=\max(a,0)\)。紧致性：对范围内任意 \((r_0,\delta)\)，存在具体分布与确定性 4-bit 就近取整发布取等号；在 64 维高斯 4-bit NormalFloat absmax 模型下，最坏方向 \(R_{\mathrm{lin}}^2\) 仍达 \(99.155\%\)。</p>
   </div>
 
   <div class="attempt">
     <h3><span lang="en">Attempt 5: Exponentially many coupled paths (Hyper-Connections / DeepSeek mHC)</span><span lang="zh">尝试 5：指数级耦合多流残差图（Hyper-Connections / DeepSeek mHC）</span></h3>
-    <p lang="en"><strong>Idea:</strong> Replace the single residual highway with an \(n\)-stream graph having \(n^L\) coupled paths across \(L\) layers—each path benign alone, all entangled together. <strong>Break:</strong> The attacker never traces \(n^L\) paths; grafting across a width-\(s\) internal cross-section collapses adaptation to cut rank \(r \le s n d\) (\(d\): hidden width), completely independent of \(n^L\).</p>
-    <p lang="zh"><strong>想法：</strong>用含 \(n^L\) 条耦合路径的 \(n\) 流残差图替代单路残差，让单条路径良性、整体高度纠缠。<strong>击穿：</strong>攻击者无需穷举 \(n^L\) 条路径，沿厚度 \(s\) 的横截面嫁接即可将微调降维至切秩 \(r\le s n d\)（\(d\) 为隐藏宽度），与 \(n^L\) 无关。</p>
+    <p lang="en"><strong>Idea:</strong> Replace the single residual highway with an \(n_{\mathrm{st}}\)-stream graph having \(n_{\mathrm{st}}^L\) coupled paths across \(L\) layers—every path benign alone, all entangled together. <strong>Break (freeze-and-graft across a slice):</strong> An attacker never walks all \(n_{\mathrm{st}}^L\) paths. Slicing across \(s\) consecutive layers gives a frozen representation of dimension at most \(s \cdot n_{\mathrm{st}} \cdot p\) (where \(p\) is hidden width per stream), so grafting an adapter on that slice completely bypasses the exponential path count.</p>
+    <p lang="zh"><strong>想法：</strong>把单路残差换成 \(n_{\mathrm{st}}\) 条并行流的残差图，跨 \(L\) 层形成 \(n_{\mathrm{st}}^L\) 条纠缠路径，让单路径良性、整体强耦合。<strong>击穿（跨截面冻结嫁接）：</strong>攻击者根本不穷举 \(n_{\mathrm{st}}^L\) 条路径；只要横切连续 \(s\) 层，得到维度至多为 \(s\cdot n_{\mathrm{st}}\cdot p\) 的冻结表征（\(p\) 为单流宽度）并在其上嫁接适配器，指数路径数即告失效。</p>
   </div>
 
-  <details class="soft">
-    <summary><span lang="en">More surface-collapse details in the paper (9-architecture canonicalization, Shampoo/Muon scaling &amp; mHC gauges)</span><span lang="zh">论文中的更多细节（9 类架构规范化、Shampoo/Muon 缩放律与 mHC 规范群）</span></summary>
-    <ul>
-      <li lang="en">Exact four-regime preconditioner scaling on imperfect erasure (\(\kappa=1/\varepsilon\)): gradient descent \(\Theta(\kappa^2)\), accumulated Shampoo exact \(\frac{\ln 4 - 3/4}{8\eta^2\varepsilon^2}=\Theta(\kappa^2)\), Muon/EMA-Shampoo \(\Theta(\kappa)\), and undamped K-FAC 1 step.</li>
-      <li lang="zh">不完美擦除（\(\kappa=1/\varepsilon\)）下的精确四机制缩放律：GD 为 \(\Theta(\kappa^2)\)，累积 Shampoo 精确为 \(\frac{\ln 4 - 3/4}{8\eta^2\varepsilon^2}=\Theta(\kappa^2)\)，Muon/EMA-Shampoo 为 \(\Theta(\kappa)\)，无阻尼 K-FAC 仅需 1 步。</li>
-      <li lang="en">For DeepSeek mHC, exact stream permutation gauges, globally linear quiver balancing (\(q_L=\cos(\pi/L)\)), and exact backward inversion of finite-\(K\) Sinkhorn matrices exposing up to \(n^2+n\) router projections per sublayer.</li>
-      <li lang="zh">针对 DeepSeek mHC：精确流置换规范、全局线性箭图平衡（\(q_L=\cos(\pi/L)\)），以及有限步 Sinkhorn 精确反向求逆——每子层可暴露多达 \(n^2+n\) 个路由投影。</li>
-    </ul>
-  </details>
+  <p class="more-link" lang="en">Full canonicalization proofs across 9 architectures, optimizer scaling laws (GD / Shampoo / Muon / K-FAC), and DeepSeek mHC theorems are in Sections 2–5 &amp; 7 of the <a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>.</p>
+  <p class="more-link" lang="zh">9 类架构规范化证明、优化器缩放律（GD/Shampoo/Muon/K-FAC）及 DeepSeek mHC 完整定理见<a href="/blog/aft-feature-hiding.pdf">论文 PDF</a> 第 2–5 与第 7 节。</p>
 </section>
 
 <section id="pretraining">
-  <h2><span lang="en">3. The pattern: why pretraining forces last-layer legibility</span><span lang="zh">3. 共同规律：为什么预训练本身就迫使特征可读</span></h2>
+  <h2><span lang="en">3. The pattern: why pretraining keeps the last layer legible</span><span lang="zh">3. 共同规律：为什么预训练让倒数第二层保持可读</span></h2>
 
-  <p lang="en">Stepping back from all five failures, one pattern stood out. Every attempt was a <strong>surface defense</strong> targeting weight updates, and every attack used the same bypass: <em>freeze the weights, read an internal cut, fit a fresh adapter</em>. The real question is therefore whether the task feature remains linearly readable (<strong>legible</strong>) at some internal cut—and in standard LLMs, pretraining itself forces the last hidden layer \(H\) to stay legible.</p>
-  <p lang="zh">退一步看这五次失败，规律一览无余：所有尝试都是针对权重更新的<strong>表面防御</strong>，而攻击者用的全都是同一招——<em>冻结权重、读取内部切面、拟合新适配器</em>。于是真正的问题变成：目标特征在某个内部切面上是否依然线性<strong>可读（legible）</strong>？而在标准大模型中，迫使倒数第二层 \(H\) 可读的正是预训练本身。</p>
+  <p lang="en">Stepping back from all five failures, the common mechanism is clear. Four of the five attempts were <strong>surface defenses</strong> targeting weight updates, and all four fell to <em>freezing the weights and grafting a fresh linear head onto an internal cut</em>. That yields a clean sufficient condition for linear grafting: <strong>whenever an internal cut still linearly exposes the target feature (is legible), blocking weight updates cannot stop linear recovery</strong>. (Conversely, hiding features from linear probes is necessary against linear grafting, though not sufficient against arbitrary nonlinear decoders.)</p>
+  <p lang="zh">退一步看这五次失败，核心机制豁然开朗：其中四类都是针对权重更新的<strong>表面防御</strong>，且全倒在<em>冻结权重并在内部切面上嫁接新线性头</em>这一招下。这给出了线性嫁接的一个清晰充分条件：<strong>只要某个内部切面仍以线性方式暴露目标特征（即线性可读 / legible），阻碍权重更新就挡不住线性恢复。</strong>（反过来，消除线性可读性是防线性嫁接的必要条件，但对任意非线性解码器尚不充分。）</p>
 
-  <p lang="en"><span class="tag-lbl">Intuition</span>At the top of our coding LLM sits a <em>linear</em> unembedding matrix \(W_{\mathrm{pre}}\) mapping \(H\) directly to vocabulary logits. If predicting diverse pretraining tokens requires linear combinations \(Az\) of underlying hidden factors (<strong>latents</strong> \(z\)), then \(H\) must assemble \(z\) in the clear before that last multiply—no matter how deep, quantized, or obfuscated the earlier layers are. Multiplying \(W_{\mathrm{pre}}\) on the left by \(A^\dagger\) directly decodes every direction \(u^\top z\) from \(H\).</p>
-  <p lang="zh"><span class="tag-lbl">直觉</span>代码模型最顶端是一个把 \(H\) 映射到词表 logits 的<em>线性</em>矩阵 \(W_{\mathrm{pre}}\)。只要准确预测多样化预训练 token 需要底层<strong>隐因子（latents）</strong>\(z\) 的线性组合 \(Az\)，\(H\) 在最后一次矩阵乘前就必须明文组装出 \(z\)——无论上游层有多深、量化或混淆；把 \(W_{\mathrm{pre}}\) 左乘 \(A^\dagger\) 就能直接从 \(H\) 解码任意方向 \(u^\top z\)。</p>
+  <p lang="en">Why did our coding model's last hidden layer \(H\) expose <strong>vuln</strong> in the first place? Because of the linear unembedding head at the top of a standard LLM.</p>
+  <p lang="zh">那么代码模型的倒数第二层 \(H\) 凭什么一开始就暴露 <strong>vuln</strong>？原因恰恰出在标准大模型最顶端的线性词表读出头上。</p>
 
-  <p lang="en"><strong>Where is the open-weight advantage over a black-box API?</strong> If an API already returns the <em>full dense raw logit vector</em> \(W_{\mathrm{pre}}H\), then \(A^\dagger(W_{\mathrm{pre}}H)\) works on API outputs too—showing that <em>no</em> upstream obfuscation hides well-spanned latents from a full-logit release. Real APIs, however, return only <em>discrete top-1 or sampled tokens</em>. On a matched \(d=km\) task with a rank-\(k\) cut \(H\), white-box access reaches Bayes error \((1-1/k)^n\) in \(O(k)\) labels, whereas a top-1 token API is lower-bounded by \((1-1/d)^n\)—an \(m\times\) label penalty.</p>
-  <p lang="zh"><strong>那开放权重相对黑盒 API 的优势在哪？</strong>如果托管 API 已经返回<strong>完整稠密 logits</strong> \(W_{\mathrm{pre}}H\)，\(A^\dagger(W_{\mathrm{pre}}H)\) 在黑盒输出上同样成立——说明任何线性输出发布都藏不住被覆盖的隐因子。但现实 API 只返回<strong>离散 top-1 或采样 token</strong>：在匹配的 \(d=km\)、切面秩 \(k\) 任务上，白盒访问 \(H\) 达贝叶斯风险 \((1-1/k)^n\)（\(O(k)\) 标签），而 top-1 API 下界是 \((1-1/d)^n\)（多出 \(m\) 倍标签）。</p>
+  <p lang="en"><span class="tag-lbl">Intuition</span>In a standard LLM, a <em>linear</em> matrix \(W_{\mathrm{pre}}\) maps the last hidden layer \(H\) directly to vocabulary logits. Suppose pretraining drives those logits to approximate linear combinations \(Az\) of \(k\) underlying semantic latents \(z\) (such as syntax and vulnerability patterns). Because \(W_{\mathrm{pre}}\) is linear, \(H\) must assemble \(z\) in the clear before that last multiply—no matter how deep, quantized, or obfuscated the earlier layers are. Multiplying \(W_{\mathrm{pre}}\) on the left by \(A^\dagger\) (the <em>pseudoinverse</em>—the least-squares inverse matrix that recovers \(z\) from \(Az\)) directly decodes every direction \(u^\top z\) from \(H\). (Note the assumption: this applies when next-token pretraining accurately fits linear targets \(Az\); bridging from cross-entropy probabilities to squared logit error requires additional tail/anchor conditions proved in the monograph.)</p>
+  <p lang="zh"><span class="tag-lbl">直觉</span>在标准大模型中，一个<em>线性</em>矩阵 \(W_{\mathrm{pre}}\) 直接把倒数第二层 \(H\) 映射到词表 logits。若预训练让这些 logits 准确逼近 \(k\) 个底层语义隐因子 \(z\) 的线性组合 \(Az\)，由于 \(W_{\mathrm{pre}}\) 是线性的，\(H\) 在最后一次矩阵乘之前就必须把 \(z\) 明文组装好——不管前面网络有多深、量化或混淆。把 \(W_{\mathrm{pre}}\) 左乘 \(A^\dagger\)（即<strong>伪逆</strong>——从 \(Az\) 最小二乘还原 \(z\) 的逆矩阵），就能直接从 \(H\) 解码任意方向 \(u^\top z\)。（注意前提：该推论假设预训练准确拟合了线性目标 \(Az\)；从真实交叉熵概率到 logit 均方误差的过渡需额外尾部/锚点条件，详见论文。）</p>
 
   <div class="thm">
-    <div class="thm-h"><span lang="en">Theorem 2 (Pretraining-forced legibility &amp; token-API gap; proved)</span><span lang="zh">定理 2（预训练强制可读性与离散 API 分离；已证）</span></div>
-    <p lang="en">Let \(z(X)\in\mathbb R^k\) be centered, isotropic latents (\(\mathbb E z=0, \mathbb E zz^\top = I_k\)). For <em>any</em> upstream computation exposing a penultimate cut \(H=\phi_L(X)\) whose linear pretraining head \(W_{\mathrm{pre}}\) obeys \(\mathbb E\|W_{\mathrm{pre}}H - Az\|_2^2 \le \varepsilon\) with smallest singular value \(\sigma_{\min}(A) &gt; 0\), every unit direction \(u\in\mathbb R^k\) admits a population linear decoder \(v\in\mathbb R^{\dim H}\) satisfying:</p>
-    <p lang="zh">设 \(z(X)\in\mathbb R^k\) 为零均值各向同性隐因子（\(\mathbb E z=0, \mathbb E zz^\top = I_k\)）。对<em>任意</em>上游计算结构，只要其暴露的倒数第二层切面 \(H=\phi_L(X)\) 与线性预训练头 \(W_{\mathrm{pre}}\) 满足 \(\mathbb E\|W_{\mathrm{pre}}H - Az\|_2^2 \le \varepsilon\) 且最小奇异值 \(\sigma_{\min}(A)&gt;0\)，则对一切单位方向 \(u\in\mathbb R^k\) 同时存在总体线性解码器 \(v\) 满足：</p>
+    <div class="thm-h"><span lang="en">Theorem 2 (Pretraining-forced legibility; proved)</span><span lang="zh">定理 2（预训练强制可读性；已证）</span></div>
+    <p lang="en">Let \(z(x)\in\mathbb R^k\) be centered, uncorrelated unit-variance latents (\(\mathbb E z=0, \mathbb E zz^\top = I_k\)). For <em>any</em> upstream computation exposing a last hidden layer \(H\) whose linear head \(W_{\mathrm{pre}}\) obeys \(\mathbb E\|W_{\mathrm{pre}}H - Az\|_2^2 \le \varepsilon\) for a target matrix \(A\) with smallest singular value \(\sigma_{\min}(A) &gt; 0\), every unit direction \(u\in\mathbb R^k\) admits a linear decoder \(v\) satisfying:</p>
+    <p lang="zh">设 \(z(x)\in\mathbb R^k\) 为零均值、不相关且单位方差的隐因子（\(\mathbb E z=0, \mathbb E zz^\top = I_k\)）。对<em>任意</em>上游结构，只要倒数第二层 \(H\) 与线性头 \(W_{\mathrm{pre}}\) 对目标矩阵 \(A\)（最小奇异值 \(\sigma_{\min}(A)&gt;0\)）满足 \(\mathbb E\|W_{\mathrm{pre}}H - Az\|_2^2 \le \varepsilon\)，则对一切单位方向 \(u\in\mathbb R^k\) 存在线性解码器 \(v\) 满足：</p>
     \[\min_v \mathbb E\bigl[(v^\top H - u^\top z)^2\bigr] \;\le\; \min\!\Bigl\{1,\;\frac{\varepsilon}{\sigma_{\min}(A)^2}\Bigr\}.\]
-    <p class="defs" lang="en">Here \(\varepsilon\) is the linear head's mean-squared error, \(\sigma_{\min}(A)\) measures how strongly pretraining spans the weakest direction in \(z\), and \(u^\top z\) is any unit-variance linear task in \(\mathrm{span}(z)\). Matched \(d=km\) Bayes risk: \((1-1/k)^n\) white-box vs. \((1-1/d)^n\) top-1 token API.</p>
-    <p class="defs" lang="zh">其中 \(\varepsilon\) 为线性头均方误差，\(\sigma_{\min}(A)\) 度量预训练对最弱隐方向的覆盖强度，\(u^\top z\) 为隐空间内任意单位方差线性任务。匹配 \(d=km\) 博弈贝叶斯风险：白盒 \((1-1/k)^n\) 对比 top-1 token API \((1-1/d)^n\)。</p>
+    <p class="defs" lang="en">Here \(\varepsilon\) is the linear head's squared error, \(\sigma_{\min}(A)\) measures how strongly pretraining spans the weakest direction in \(z\), and \(u^\top z\) is any unit-variance linear task in \(\mathrm{span}(z)\).</p>
+    <p class="defs" lang="zh">其中 \(\varepsilon\) 为线性头均方误差，\(\sigma_{\min}(A)\) 度量预训练对最弱隐方向的覆盖强度，\(u^\top z\) 为隐空间内任意单位方差线性任务。</p>
   </div>
 
   <figure id="fig-2">
@@ -530,217 +516,175 @@ pre.bib .bu { color: var(--link); }
     <text x="24" y="267">Real-checkpoint ε and σ<tspan dy="3">min</tspan><tspan dy="-3">(</tspan><tspan font-style="italic">A</tspan>) are not yet estimated.</text>
   </g>
 </svg></div>
-    <figcaption><span lang="en"><b>Figure 2.</b> One-line proof of Theorem 2: multiplying the linear pretraining head \(W_{\mathrm{pre}}\) by \(A^\dagger\) decodes every latent direction \(u^\top z\) from \(H\), independently of upstream depth, quantization, or internal obfuscation.</span><span lang="zh"><b>图 2.</b> 定理 2 的一行证明：对线性预训练头 \(W_{\mathrm{pre}}\) 左乘 \(A^\dagger\) 即可从 \(H\) 解码全部隐方向 \(u^\top z\)，与上游深度、量化或内部混淆无关。</span></figcaption>
+    <figcaption><span lang="en"><b>Figure 2.</b> One-line proof of Theorem 2: multiplying the linear pretraining head \(W_{\mathrm{pre}}\) by \(A^\dagger\) produces a shared linear decoder on \(H\), independently of upstream depth, quantization, or obfuscation.</span><span lang="zh"><b>图 2.</b> 定理 2 的一行证明：对线性头 \(W_{\mathrm{pre}}\) 左乘 \(A^\dagger\) 即可在 \(H\) 上得到共享线性解码器，与上游深度、量化或混淆无关。</span></figcaption>
   </figure>
 
-  <p lang="en"><span class="tag-lbl">Implication &amp; honest caveats</span>Read Theorem 2 with both eyes open. First, existence of a population linear decoder \(v\) is not the same as cheap finite-sample learning: actually fitting \(v\) from labeled examples scales with the effective rank of \(H\) (or uses unlabeled logit PCA at \(4\varepsilon/\sigma_{\min}(A)^2\) when \(A\) is unknown), and linear readout accuracy is weaker than full generative finetuning. Second, if capability \(X\) is rare or weakly represented in pretraining, \(\sigma_{\min}(A)\) becomes tiny and \(\varepsilon/\sigma_{\min}(A)^2\) turns vacuous (\(\ge 1\)). Still, whenever pretraining genuinely spans \(X\), upstream obfuscation cannot stop the penultimate layer from exposing it.</p>
-  <p lang="zh"><span class="tag-lbl">启示与限定</span>解读定理 2 必须清醒看清两件事：第一，总体线性解码器 \(v\) 存在不等于低样本高效学习——从标注拟合 \(v\) 取决于 \(H\) 的有效秩（未知 \(A\) 时可用无标签 logit PCA 以 \(4\varepsilon/\sigma_{\min}(A)^2\) 降维），且线性读出精度不直接等于完整生成式微调；第二，如果能力 \(X\) 在预训练中极稀有，\(\sigma_{\min}(A)\) 会非常小，上界退化为平凡值 \(1\)。但只要预训练确实充分覆盖了 \(X\)，仅靠上游混淆就不可能让倒数第二层藏住它。</p>
+  <div class="worked-box">
+    <div class="wk-k"><span lang="en">Worked toy comparison: open weights vs. top-1 black-box API</span><span lang="zh">带具体数字的玩具对照：开放权重 vs. top-1 黑盒 API</span></div>
+    <p lang="en">If a black-box API already returns <em>full dense raw logits</em> \(W_{\mathrm{pre}}H\), then \(A^\dagger(W_{\mathrm{pre}}H)\) works on API outputs too—showing no upstream obfuscation hides well-spanned latents from a full-logit release. A strict open-weight advantage appears when the API returns only the <strong>top-1 token</strong>.</p>
+    <p lang="zh">若黑盒 API 已公开<em>完整稠密 logits</em> \(W_{\mathrm{pre}}H\)，\(A^\dagger(W_{\mathrm{pre}}H)\) 在黑盒同样成立；真正的白盒优势出现在现实 API 只返回 <strong>top-1 离散 token</strong> 时。</p>
+    <p lang="en"><strong>Toy task (\(k=4\) groups \(\times\) \(m=25\) items = \(d=100\) items):</strong> Each input \(x=(J, B, R)\) picks a uniform item \(J\in\{1,\dots,100\}\) and uniform signs \(B,R\in\{\pm 1\}\). Pretraining assigns a secret sign \(S_j\in\{\pm 1\}\) per item and stores \(z=\sqrt{4}\,R S_J e_{g(J)}\) in the last hidden layer, with logits \((C B,-C B,z,-z)\) (\(C&gt;2\)) so the top-1 token reveals <em>only</em> public \(B\). The downstream task assigns one unknown sign \(T_i\in\{\pm 1\}\) per group, with label \(y = R S_J T_{g(J)}\).</p>
+    <p lang="zh"><strong>玩具任务（\(k=4\) 组 \(\times\) \(m=25\) 项 = \(d=100\) 项）：</strong>输入 \(x=(J,B,R)\) 含均匀索引 \(J\in\{1,\dots,100\}\) 及均匀符号 \(B,R\in\{\pm 1\}\)。预训练为每项学到秘密符号 \(S_j\in\{\pm 1\}\)，在倒数第二层存入 \(z=\sqrt{4}\,R S_J e_{g(J)}\)，logits 为 \((CB,-CB,z,-z)\)（\(C&gt;2\)），故 top-1 token <em>仅</em>暴露公开 \(B\)。下游任务每组分配未知符号 \(T_i\in\{\pm 1\}\)，标签 \(y=R S_J T_{g(J)}\)。</p>
+    <p lang="en"><strong>After \(N=10\) labels:</strong> The <strong>open-weight attacker</strong> reads \(S_J\), so 1 label in group \(i\) solves \(T_i=y R S_J\) for all \(25\) items: optimal error \((1-1/4)^{10}\approx\mathbf{5.6\%}\). The <strong>top-1 API attacker</strong> never sees \(S_J\), so all \(100\) signs \(U_j=S_j T_{g(j)}\) stay independent: optimal error \((1-1/100)^{10}\approx\mathbf{90.4\%}\) (needing \(\sim 285\) labels—<strong>\(25\times\) more</strong>—to match \(5.6\%\)). (This is an existential separation; no gap arises if a model's top-1 token already leaks the task.)</p>
+    <p lang="zh"><strong>给 \(N=10\) 条标注后：</strong><strong>开放权重攻击者</strong>读出 \(S_J\)，每组 1 条标注即可解出 \(T_i=yRS_J\) 覆盖全组 \(25\) 项，最优误差 \((1-1/4)^{10}\approx\mathbf{5.6\%}\)；<strong>top-1 黑盒攻击者</strong>看不见 \(S_J\)，\(100\) 个符号 \(U_j=S_j T_{g(j)}\) 彼此独立，最优误差 \((1-1/100)^{10}\approx\mathbf{90.4\%}\)（需约 \(285\) 条标注——<strong>多出 \(25\) 倍</strong>——才能追平）。（属存在性分离；若 top-1 输出本身已泄密则无此差距。）</p>
+  </div>
 
-  <details class="soft">
-    <summary><span lang="en">More legibility results in the paper (rarity, shift, softmax KL &amp; 8-token counterexample, smoothing, energy)</span><span lang="zh">论文中的更多可读性扩展（稀有度、偏移、Softmax KL 与 8-token 反例、平滑与能量壁垒）</span></summary>
-    <ul>
-      <li lang="en"><strong>Rarity &amp; shift (sharp):</strong> Binary latent prevalence \(\pi\) forces \(\sigma_{\min}(A)^2\le\pi(1-\pi)\|\delta\|^2\), weakening the certificate as \(1/\pi\); distribution shift \(Q\ll P\) multiplies MSE by \(\|dQ/dP\|_\infty\) (requiring downstream variance \(V_\tau&gt;0\) for affine \(R^2\)).</li>
-      <li lang="zh"><strong>稀有度与偏移（紧致）：</strong>出现频率 \(\pi\) 的二元隐变量使 \(\sigma_{\min}(A)^2\le\pi(1-\pi)\|\delta\|^2\)，证书按 \(1/\pi\) 放宽；分布偏移 \(Q\ll P\) 放大 \(\|dQ/dP\|_\infty\) 倍。</li>
-      <li lang="en"><strong>Vocabulary-free softmax transfer &amp; 8-token refutation:</strong> Under softmax KL \(\le\varepsilon\) and logit oscillation \(\le 2B\), the optimal KL–Fisher constant is \(\phi(2B)=(e^{-2B}-1+2B)/(2B)^2\). Expected or uniform pointwise latent Fisher lower bounds alone are <em>refuted</em> by an explicit 8-token counterexample (\(\mathrm{KL}\to 0\) yet linear MSE \(=1\)); requiring a single fixed matrix \(M\) with \(F(p^\star(x))\succeq M\) a.s. restores a valid vocabulary-free bound \(\varepsilon/(\phi(2B)s_M^2)\).</li>
-      <li lang="zh"><strong>无词表 Softmax 迁移与 8-token 反例：</strong>Softmax KL \(\le\varepsilon\) 且振幅 \(\le 2B\) 下最优常数为 \(\phi(2B)=(e^{-2B}-1+2B)/(2B)^2\)；仅靠期望或逐点隐 Fisher 下界被显式 8-token 反例证否，而存在固定矩阵 \(F(p^\star(x))\succeq M\) a.s. 给出严格无词表上界 \(\varepsilon/(\phi(2B)s_M^2)\)。</li>
-      <li lang="en"><strong>Genericity, smoothing &amp; energy:</strong> Exact linear cut-blindness has Lebesgue measure zero on real-analytic parameterizations; order-\(k\) smooth traps shatter at rate \(\sigma^{2k}\) under Carbery–Wright weight noise (separated sharply from margin-robust Boolean circuits); and linearly blind \(q\)-share realizations pay exact minimum \(\ell_2\)-energy ratio \((q+1)/2\).</li>
-      <li lang="zh"><strong>一般性、平滑与能量：</strong>实解析参数化下精确线性盲区测度为零；\(k\) 阶光滑陷阱在 Carbery–Wright 噪声下以 \(\sigma^{2k}\) 崩塌（与带间隔布尔电路分离）；线性盲的 \(q\)-share 实现需付出精确最小 \(\ell_2\) 能量比 \((q+1)/2\)。</li>
-    </ul>
-  </details>
+  <p lang="en"><span class="tag-lbl">Implication &amp; caveats</span>Read Theorem 2 carefully: existence of a linear decoder \(v\) does not automatically give low-sample learning (estimating \(v\) from labels scales with the representation's dimension unless reduced by unlabeled logit PCA), linear prediction is weaker than generating code, and when a capability is rare in pretraining (\(\sigma_{\min}(A)\) small), \(\varepsilon/\sigma_{\min}(A)^2\) becomes vacuous (\(\ge 1\)).</p>
+  <p lang="zh"><span class="tag-lbl">启示与限定</span>解读定理 2 需牢记三点：解码器 \(v\) 存在不等于低样本高效学习（从标注拟合 \(v\) 的样本量随表征维度增长，除非结合无标签 logit PCA），线性预测弱于完整代码生成，且稀有能力的 \(\sigma_{\min}(A)\) 很小时上界会退化为平凡值 \(1\)。</p>
+
+  <p class="more-link" lang="en">Rarity (\(\pi\)), distribution-shift, vocabulary-free softmax KL bounds (with an 8-token latent-Fisher counterexample), weight-noise smoothing, and minimum-energy penalties are in Section 4 of the <a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>.</p>
+  <p class="more-link" lang="zh">稀有度（\(\pi\)）、分布偏移、无词表 Softmax KL 界（含 8-token 隐 Fisher 反例）、权重平滑与能量壁垒详见<a href="/blog/aft-feature-hiding.pdf">论文 PDF</a> 第 4 节。</p>
 </section>
 
 <section id="erasure">
-  <h2><span lang="en">4. "Then just erase the feature": the public-nullspace boomerang</span><span lang="zh">4. “那就直接把特征擦掉”：公开零空间的回旋镖效应</span></h2>
+  <h2><span lang="en">4. "Then just erase the feature": the public-nullspace boomerang</span><span lang="zh">4. “那就直接把特征擦掉”：公开零空间的回旋镖</span></h2>
 
-  <p lang="en">Next we pivoted: fine, maybe open weights cannot block unknown tasks—what if we <em>know</em> capability \(X\) (Scenario II) and surgically project its direction \(w\) out of a layer before release? That led to our biggest surprise: <strong>if you erase too late, your edit actively helps the attacker</strong>.</p>
-  <p lang="zh">于是我们立刻转向：既然未知任务防不住，那如果<em>明确知道</em>要封杀的能力 \(X\)（场景 II），发布前直接投影擦除它的方向 \(w\) 呢？结果撞上了最大意外：<strong>擦得太靠后，你的修改反倒帮了攻击者。</strong></p>
+  <p lang="en">Next we pivoted to Scenario II: suppose you <em>know</em> the one capability you want to suppress (<strong>vuln</strong>) and surgically project its direction \(w\) out of a layer before release, as in linear concept erasure. That led to the biggest surprise of the entire project: <strong>under open weights, erasing a feature too late creates a public pointer that can make recovering it easier than doing nothing</strong>.</p>
+  <p lang="zh">接着我们转向场景 II：假如你<em>明确知道</em>要封杀的能力（<strong>vuln</strong>），发布前直接把它的方向 \(w\) 从某一层投影擦除呢（就像线性概念擦除）？结果我们撞上了整个研究最大的意外：<strong>在开放权重下，擦除得太靠后反而会制造一个公开路标，让恢复该特征比不擦除还容易。</strong></p>
 
-  <p lang="en"><span class="tag-lbl">Intuition</span>Suppose layer 20 of our coding model already computes capability \(X\) in activation \(x\), and at layer 21 you edit weight matrix \(A\) so downstream \(Ax\) drops \(X\). Because weights are public, the attacker sees <em>both</em> \(A\) and layer-20 activations \(x\). Using unlabeled prompts to estimate covariance \(\Sigma\), they whiten activations to \(z=\Sigma^{-1/2}x\) and compute the kernel of the whitened map \(B=A\Sigma^{1/2}\). Every unit of target variance scrubbed from \(Ax\) reappears inside that public nullspace—shrinking the search from \(d\) dimensions to the \(k\)-dimensional hole you punched.</p>
-  <p lang="zh"><span class="tag-lbl">直觉</span>假设代码模型第 20 层激活 \(x\) 已算出能力 \(X\)，你在第 21 层修改矩阵 \(A\) 使输出 \(Ax\) 消除 \(X\)。但权重公开，攻击者同时看见 \(A\) 和输入 \(x\)：用无标签提示估计协方差 \(\Sigma\)，白化激活为 \(z=\Sigma^{-1/2}x\)，并求白化矩阵 \(B=A\Sigma^{1/2}\) 的零空间。从 \(Ax\) 擦掉的每一分方差都会完整重现于该公开零空间——把 \(d\) 维搜索直接缩小到你挖出的 \(k\) 维缺口里。</p>
+  <p lang="en"><span class="tag-lbl">Intuition</span>Suppose layer 20 of our coding model already computes <strong>vuln</strong> inside its \(p\)-dimensional activation \(h\), and at layer 21 you publish an edited linear matrix \(W_{\mathrm{edit}}\) that zeroes out <strong>vuln</strong> in \(W_{\mathrm{edit}} h\). Because weights are open, the attacker sees <em>both</em> \(W_{\mathrm{edit}}\) and layer 20's activations \(h\). Using unlabeled code to estimate covariance \(\Sigma\), they whiten the activations to \(\Sigma^{-1/2} h\) and compute the nullspace of the whitened map \(W_{\mathrm{edit}}\Sigma^{1/2}\). Every unit of target variance scrubbed from \(W_{\mathrm{edit}} h\) reappears inside that public nullspace—shrinking the attacker's search from all \(p\) dimensions down to the \(k\)-dimensional hole you punched.</p>
+  <p lang="zh"><span class="tag-lbl">直觉</span>假设代码模型第 20 层的 \(p\) 维激活 \(h\) 已经算出了 <strong>vuln</strong>，你在第 21 层发布修改后的线性矩阵 \(W_{\mathrm{edit}}\)，把下游 \(W_{\mathrm{edit}} h\) 中的 <strong>vuln</strong> 信号清零。因为权重公开，攻击者同时看到 \(W_{\mathrm{edit}}\) 和第 20 层激活 \(h\)：用无标签代码估计协方差 \(\Sigma\)，将激活白化为 \(\Sigma^{-1/2} h\)，再算白化映射 \(W_{\mathrm{edit}}\Sigma^{1/2}\) 的零空间。从 \(W_{\mathrm{edit}} h\) 擦掉的每一分方差都会完整重现于该公开零空间——把原本 \(p\) 维的大海捞针直接压缩到你亲手挖出的 \(k\) 维缺口里。</p>
 
   <div class="thm">
-    <div class="thm-h"><span lang="en">Theorem 3 (Public-nullspace direction disclosure; proved)</span><span lang="zh">定理 3（公开零空间方向暴露定律；已证）</span></div>
-    <p lang="en">Let \(x \sim \mathcal N(0,\Sigma)\) (\(\Sigma \succ 0\)) be an accessible pre-cut activation entering a published linear layer \(A\in\mathbb R^{m\times d}\), and let \(\tau_w(x)=w^\top x\) be any linear target. Define the whitened map \(B = A\Sigma^{1/2}\), its publicly computable kernel \(N = \ker(B)\), and the complementary whitened feature \(h_N(x) = \Pi_N \Sigma^{-1/2} x\) (where \(\Pi_N\) is orthogonal projection onto \(N\)). Then:</p>
-    <p lang="zh">设 \(x\sim\mathcal N(0,\Sigma)\)（\(\Sigma\succ 0\)）为进入公开线性层 \(A\in\mathbb R^{m\times d}\) 的可观测切面激活，\(\tau_w(x)=w^\top x\) 为任意线性目标。定义白化映射 \(B=A\Sigma^{1/2}\)、公开可算的零空间 \(N=\ker(B)\) 以及互补白化特征 \(h_N(x)=\Pi_N\Sigma^{-1/2}x\)（\(\Pi_N\) 为到 \(N\) 的正交投影）。则恒有：</p>
-    \[R^2(\tau_w \mid Ax) + R^2\bigl(\tau_w \mid h_N(x)\bigr) \;=\; 1, \qquad R^2(\tau_w \mid Ax) = 0 \iff A\Sigma w = 0.\]
-    <p class="defs" lang="en">Consequently, erasing a \(k\)-dimensional target subspace (\(\dim N = k\)) cuts the attacker's noiseless label complexity by a factor of \(d/k\)—collapsing a single erased direction (\(k=1\)) from \(d\) labels down to <strong>1 noiseless label</strong>.</p>
-    <p class="defs" lang="zh">因此，擦除 \(k\) 维目标子空间（\(\dim N = k\)）会把攻击者的无噪样本复杂度直接缩小 \(d/k\) 倍——单方向擦除（\(k=1\)）时，所需标注从 \(d\) 条暴跌至 <strong>1 条无噪标签</strong>。</p>
+    <div class="thm-h"><span lang="en">Theorem 3 (Public-nullspace direction disclosure; proved)</span><span lang="zh">定理 3（公开零空间方向暴露；已证）</span></div>
+    <p lang="en">Let \(h \sim \mathcal N(0,\Sigma)\) (\(\Sigma \succ 0\), known or estimated from unlabeled prompts) be an accessible \(p\)-dimensional activation entering a published linear layer \(W_{\mathrm{edit}}\), and let \(y = w^\top h\) be any nonzero linear target. Write the whitened map \(B = W_{\mathrm{edit}}\Sigma^{1/2}\), its publicly computable kernel \(N = \ker(B)\), and the complementary whitened feature \(h_N = \Pi_N \Sigma^{-1/2} h\) (orthogonal projection onto \(N\)). Then:</p>
+    <p lang="zh">设 \(h\sim\mathcal N(0,\Sigma)\)（\(\Sigma\succ 0\)，已知或可由无标签提示估计）为进入公开线性层 \(W_{\mathrm{edit}}\) 的可观测 \(p\) 维激活，\(y = w^\top h\) 为任意非零线性目标。定义白化映射 \(B = W_{\mathrm{edit}}\Sigma^{1/2}\)、公开可算零空间 \(N=\ker(B)\) 及互补白化特征 \(h_N = \Pi_N \Sigma^{-1/2} h\)（到 \(N\) 的正交投影）。则恒有：</p>
+    \[R_{\mathrm{lin}}^2(y \mid W_{\mathrm{edit}} h) + R_{\mathrm{lin}}^2(y \mid h_N) \;=\; 1, \qquad R_{\mathrm{lin}}^2(y \mid W_{\mathrm{edit}} h) = 0 \iff W_{\mathrm{edit}}\Sigma w = 0.\]
+    <p class="defs" lang="en">For an unknown linear target confined to a public \(k\)-dimensional kernel (\(\dim N = k\)), exact noiseless recovery needs \(k\) labels instead of \(p\)—so erasing a single direction (\(k=1\)) drops noiseless label complexity from \(p\) down to <strong>1 label</strong>.</p>
+    <p class="defs" lang="zh">对未知但落在公开 \(k\) 维零空间（\(\dim N=k\)）内的线性目标，无噪精确恢复只需 \(k\) 条标注而非 \(p\) 条——因此擦除单个方向（\(k=1\)）会把无噪样本复杂度从 \(p\) 暴跌至 <strong>1 条标签</strong>。</p>
   </div>
 
   <figure id="fig-3">
-    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" role="img" aria-labelledby="f4-title f4-desc" font-family="Inter, system-ui, sans-serif">
-  <title id="f4-title">The public-nullspace boomerang (Game II)</title>
-  <desc id="f4-desc">The upstream cut x stays accessible. The defender releases an edited public matrix A with A Sigma w = 0, so the downstream activation Ax has R2_post = 0. The SVD of the public A gives the kernel N = ker(A Sigma^(1/2)); whitening x and projecting onto N recovers the erased component with R2_comp = 1, because R2_post + R2_comp = 1 exactly and R2_post = 0 if and only if A Sigma w = 0. An unknown target in a public k-dimensional kernel needs k noiseless labels, so one erased direction drops label complexity from d to 1. Padding the kernel with K - 1 optimal Ky Fan decoys fails: (I - J) G J = [(I - J) G q] q^T has rank at most 1 and, when nonzero (not for G = I), spans the target direction q, found with zero labels and calibrated with one. Haar-random decoys restore K labels at expected benign-energy cost at least K/d under isotropic benign geometry. Erasure at the origin layer, leaving no copy, holds.</desc>
+    <div class="card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 212" role="img" aria-labelledby="f3-title f3-desc" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <title id="f3-title">The public-nullspace boomerang (Scenario II)</title>
+  <desc id="f3-desc">Upstream layer activation h stays accessible. The defender publishes edited matrix W_edit with W_edit Sigma w = 0 so downstream R2_post = 0. Computing the whitened kernel N = ker(W_edit Sigma^(1/2)) and projecting Sigma^(-1/2) h onto N recovers R2_comp = 1, dropping noiseless labels from p to k (1 label when k = 1).</desc>
   <defs>
-    <marker id="f4-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+    <marker id="f3-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path d="M0,1 L9,5 L0,9 Z" fill="#667080"/>
     </marker>
-    <marker id="f4-ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+    <marker id="f3-ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path d="M0,1 L9,5 L0,9 Z" fill="#1f5db8"/>
     </marker>
   </defs>
-  <rect width="840" height="310" fill="#ffffff"/>
+  <rect width="840" height="212" fill="#ffffff"/>
 
-  <text x="16" y="25" font-size="14" font-weight="600" fill="#10151c">The public-nullspace boomerang (Game II)</text>
-  <text x="824" y="25" font-size="12" fill="#667080" text-anchor="end">linear-Gaussian model, known Σ ≻ 0, noiseless labels</text>
+  <text x="18" y="26" font-size="14" font-weight="700" fill="#10151c">The public-nullspace boomerang (Scenario II)</text>
+  <text x="822" y="26" font-size="12" fill="#667080" text-anchor="end">linear-Gaussian model, known Σ ≻ 0, noiseless labels</text>
 
-  <!-- row 1: forward path -->
-  <rect x="24" y="48" width="160" height="52" rx="6" fill="#ffffff" stroke="#10151c" stroke-width="1.25"/>
-  <text x="104" y="70" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Upstream cut <tspan font-style="italic">x</tspan></text>
-  <text x="104" y="87" font-size="11" fill="#667080" text-anchor="middle">still accessible</text>
+  <!-- Row 1: forward path -->
+  <rect x="24" y="48" width="164" height="52" rx="6" fill="#ffffff" stroke="#10151c" stroke-width="1.25"/>
+  <text x="106" y="70" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Upstream cut <tspan font-style="italic">h</tspan> ∈ ℝᵖ</text>
+  <text x="106" y="87" font-size="11" fill="#667080" text-anchor="middle">still accessible</text>
 
-  <rect x="222" y="48" width="180" height="52" rx="6" fill="#ffffff" stroke="#10151c" stroke-width="1.25"/>
-  <text x="312" y="70" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Edited public matrix <tspan font-style="italic">A</tspan></text>
-  <text x="312" y="88" font-size="12" fill="#10151c" text-anchor="middle"><tspan font-style="italic">A</tspan>Σ<tspan font-style="italic">w</tspan> = 0</text>
+  <rect x="224" y="48" width="184" height="52" rx="6" fill="#ffffff" stroke="#10151c" stroke-width="1.25"/>
+  <text x="316" y="70" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Edited public <tspan font-style="italic">W</tspan><tspan dy="3" font-size="10">edit</tspan></text>
+  <text x="316" y="88" font-size="12" fill="#10151c" text-anchor="middle"><tspan font-style="italic">W</tspan><tspan dy="3" font-size="10">edit</tspan><tspan dy="-3">Σ</tspan><tspan font-style="italic">w</tspan> = 0</text>
 
-  <rect x="440" y="48" width="160" height="52" rx="6" fill="#f3f5f8" stroke="#98a1ae"/>
-  <text x="520" y="70" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Downstream <tspan font-style="italic">Ax</tspan></text>
-  <text x="520" y="88" font-size="12" fill="#10151c" text-anchor="middle">R²<tspan dy="3" font-size="11">post</tspan><tspan dy="-3"> = 0</tspan></text>
+  <rect x="444" y="48" width="160" height="52" rx="6" fill="#f3f5f8" stroke="#98a1ae"/>
+  <text x="524" y="70" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Downstream <tspan font-style="italic">W</tspan><tspan dy="3" font-size="10">edit</tspan><tspan dy="-3" font-style="italic">h</tspan></text>
+  <text x="524" y="88" font-size="12" fill="#10151c" text-anchor="middle">R²<tspan dy="3" font-size="10">post</tspan><tspan dy="-3"> = 0</tspan></text>
 
   <g fill="none" stroke="#667080" stroke-width="1.25">
-    <path d="M184,74 H221" marker-end="url(#f4-ah)"/>
-    <path d="M402,74 H439" marker-end="url(#f4-ah)"/>
+    <path d="M188,74 H223" marker-end="url(#f3-ah)"/>
+    <path d="M408,74 H443" marker-end="url(#f3-ah)"/>
   </g>
 
-  <!-- identity -->
-  <text x="624" y="64" font-size="11" fill="#667080">exact identity</text>
-  <text x="624" y="83" font-size="14" font-weight="600" fill="#10151c">R²<tspan dy="3" font-size="11">post</tspan><tspan dy="-3"> + R²</tspan><tspan dy="3" font-size="11">comp</tspan><tspan dy="-3"> = 1</tspan></text>
-  <text x="624" y="100" font-size="12" fill="#10151c">R²<tspan dy="3" font-size="11">post</tspan><tspan dy="-3"> = 0 ⇔ </tspan><tspan font-style="italic">A</tspan>Σ<tspan font-style="italic">w</tspan> = 0</text>
+  <!-- Identity -->
+  <text x="626" y="64" font-size="11" fill="#667080">exact conservation law</text>
+  <text x="626" y="83" font-size="14" font-weight="700" fill="#10151c">R²<tspan dy="3" font-size="10">post</tspan><tspan dy="-3"> + R²</tspan><tspan dy="3" font-size="10">comp</tspan><tspan dy="-3"> = 1</tspan></text>
+  <text x="626" y="100" font-size="12" fill="#10151c">R²<tspan dy="3" font-size="10">post</tspan><tspan dy="-3"> = 0 ⇔ </tspan><tspan font-style="italic">W</tspan><tspan dy="3" font-size="10">edit</tspan><tspan dy="-3">Σ</tspan><tspan font-style="italic">w</tspan> = 0</text>
 
-  <!-- boomerang: SVD of A, back to x -->
-  <path d="M312,100 V133" fill="none" stroke="#1f5db8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#f4-ah-blue)"/>
-  <text x="320" y="121" font-size="11" fill="#1f5db8">SVD of public <tspan font-style="italic">A</tspan></text>
+  <!-- Boomerang arrows -->
+  <path d="M316,100 V134" fill="none" stroke="#1f5db8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#f3-ah-blue)"/>
+  <text x="324" y="121" font-size="11" fill="#1f5db8">SVD of <tspan font-style="italic">W</tspan><tspan dy="2" font-size="9">edit</tspan><tspan dy="-2">Σ</tspan><tspan dy="-4" font-size="9">1/2</tspan></text>
 
-  <path d="M104,100 V133" fill="none" stroke="#667080" stroke-width="1.25" marker-end="url(#f4-ah)"/>
-  <text x="112" y="121" font-size="12" fill="#667080">whiten: Σ<tspan dy="-5" font-size="11">−1/2</tspan><tspan dy="5" font-style="italic">x</tspan></text>
+  <path d="M106,100 V134" fill="none" stroke="#667080" stroke-width="1.25" marker-end="url(#f3-ah)"/>
+  <text x="114" y="121" font-size="11.5" fill="#667080">whiten: Σ<tspan dy="-4" font-size="9.5">−1/2</tspan><tspan dy="4" font-style="italic">h</tspan></text>
 
-  <rect x="222" y="134" width="180" height="56" rx="6" fill="#ffffff" stroke="#1f5db8" stroke-width="1.25"/>
-  <text x="312" y="157" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Public kernel</text>
-  <text x="312" y="176" font-size="12" fill="#10151c" text-anchor="middle"><tspan font-style="italic">N</tspan> = ker(<tspan font-style="italic">A</tspan>Σ<tspan dy="-5" font-size="11">1/2</tspan><tspan dy="5">)</tspan></text>
+  <rect x="224" y="136" width="184" height="56" rx="6" fill="#eef4fc" stroke="#1f5db8" stroke-width="1.25"/>
+  <text x="316" y="158" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Public whitened kernel</text>
+  <text x="316" y="177" font-size="12" fill="#10151c" text-anchor="middle"><tspan font-style="italic">N</tspan> = ker(<tspan font-style="italic">W</tspan><tspan dy="2" font-size="9.5">edit</tspan><tspan dy="-2">Σ</tspan><tspan dy="-4" font-size="9.5">1/2</tspan><tspan dy="4">)</tspan></text>
 
-  <path d="M222,162 H185" fill="none" stroke="#1f5db8" stroke-width="1.5" marker-end="url(#f4-ah-blue)"/>
+  <path d="M224,164 H189" fill="none" stroke="#1f5db8" stroke-width="1.5" marker-end="url(#f3-ah-blue)"/>
 
-  <rect x="24" y="134" width="160" height="56" rx="6" fill="#ffffff" stroke="#c8661a" stroke-width="1.5"/>
-  <text x="104" y="152" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Project onto <tspan font-style="italic">N</tspan></text>
-  <text x="104" y="168" font-size="12" font-weight="600" fill="#c8661a" text-anchor="middle">R²<tspan dy="3" font-size="11">comp</tspan><tspan dy="-3"> = 1</tspan></text>
-  <text x="104" y="183" font-size="11" fill="#c8661a" text-anchor="middle">labels <tspan font-style="italic">d</tspan> → 1</text>
+  <rect x="24" y="136" width="164" height="56" rx="6" fill="#fbf1e7" stroke="#c8661a" stroke-width="1.5"/>
+  <text x="106" y="154" font-size="12" font-weight="600" fill="#10151c" text-anchor="middle">Project onto <tspan font-style="italic">N</tspan></text>
+  <text x="106" y="170" font-size="12" font-weight="700" fill="#c8661a" text-anchor="middle">R²<tspan dy="2" font-size="10">comp</tspan><tspan dy="-2"> = 1</tspan></text>
+  <text x="106" y="185" font-size="11" fill="#c8661a" text-anchor="middle">labels <tspan font-style="italic">p</tspan> → 1</text>
 
-  <!-- label complexity -->
-  <text x="440" y="150" font-size="11" font-weight="600" letter-spacing="1" fill="#667080">LABEL COMPLEXITY, NOISELESS</text>
-  <g font-size="12" fill="#10151c">
-    <text x="440" y="168">unknown target in a public <tspan font-style="italic">k</tspan>-dim kernel: <tspan font-style="italic">k</tspan> labels</text>
-    <text x="440" y="186">one erased direction (<tspan font-style="italic">k</tspan> = 1): labels drop from <tspan font-style="italic">d</tspan> to 1</text>
-  </g>
-
-  <!-- decoy callout -->
-  <rect x="24" y="208" width="792" height="92" rx="6" fill="#ffffff" stroke="#e4e7ec"/>
-  <text x="40" y="227" font-size="12" font-weight="600" fill="#10151c">Pad the kernel with <tspan font-style="italic">K</tspan> − 1 decoys?</text>
-  <text x="800" y="227" font-size="11" fill="#667080" text-anchor="end"><tspan font-style="italic">G</tspan>: public benign Gram · <tspan font-style="italic">J</tspan>: kernel projector · <tspan font-style="italic">q</tspan>: target direction</text>
-  <path d="M284,238 V292 M544,238 V292" fill="none" stroke="#e4e7ec"/>
-
-  <text x="40" y="248" font-size="12" font-weight="600" fill="#10151c">Optimal Ky Fan decoys: <tspan fill="#c8661a">unmasked</tspan></text>
-  <text x="40" y="264" font-size="11" fill="#10151c">(<tspan font-style="italic">I</tspan> − <tspan font-style="italic">J</tspan>)<tspan font-style="italic">GJ</tspan> = [(<tspan font-style="italic">I</tspan> − <tspan font-style="italic">J</tspan>)<tspan font-style="italic">Gq</tspan>] <tspan font-style="italic">q</tspan>ᵀ, rank ≤ 1</text>
-  <g font-size="11" fill="#667080">
-    <text x="40" y="278">spans <tspan font-style="italic">q</tspan> when nonzero (not for <tspan font-style="italic">G</tspan> = <tspan font-style="italic">I</tspan>)</text>
-    <text x="40" y="292">0 labels find <tspan font-style="italic">q</tspan>; 1 label to predict</text>
-  </g>
-
-  <text x="300" y="248" font-size="12" font-weight="600" fill="#10151c">Haar decoys: <tspan font-style="italic">K</tspan> labels, at a cost</text>
-  <text x="300" y="264" font-size="11" fill="#10151c">true ambiguity: <tspan font-style="italic">K</tspan> labels again</text>
-  <g font-size="11" fill="#667080">
-    <text x="300" y="278">expected benign-energy cost ≥ <tspan font-style="italic">K</tspan>/<tspan font-style="italic">d</tspan></text>
-    <text x="300" y="292">isotropic benign geometry, Haar target</text>
-  </g>
-
-  <text x="560" y="248" font-size="12" font-weight="600" fill="#10151c">Origin-layer erasure: holds</text>
-  <text x="560" y="264" font-size="11" fill="#10151c">erase before the first accessible</text>
-  <g font-size="11" fill="#667080">
-    <text x="560" y="278">representation that carries τ,</text>
-    <text x="560" y="292">leaving no copy to rebuild it</text>
-  </g>
+  <!-- Label complexity -->
+  <text x="444" y="152" font-size="11" font-weight="700" letter-spacing="0.8" fill="#667080">NOISELESS LABEL COMPLEXITY</text>
+  <text x="444" y="170" font-size="12" fill="#10151c">unknown target inside public <tspan font-style="italic">k</tspan>-dim hole: <tspan font-weight="600"><tspan font-style="italic">k</tspan> labels</tspan></text>
+  <text x="444" y="188" font-size="12" fill="#10151c">one erased direction (<tspan font-style="italic">k</tspan> = 1): drops from <tspan font-style="italic">p</tspan> to <tspan font-weight="700" fill="#c8661a">1 label</tspan></text>
 </svg></div>
-    <figcaption><span lang="en"><b>Figure 3.</b> The public-nullspace boomerang (Scenario II). Whitening upstream \(x\) by \(\Sigma^{-1/2}\) and projecting onto \(N=\ker(A\Sigma^{1/2})\) recovers 100% of the erased linear variance, cutting noiseless label complexity from \(d\) to \(k\) (just 1 label at \(k=1\)).</span><span lang="zh"><b>图 3.</b> 公开零空间回旋镖（场景 II）。用 \(\Sigma^{-1/2}\) 白化上游激活 \(x\) 并投影到 \(N=\ker(A\Sigma^{1/2})\)，100% 回收被擦除的线性方差，使无噪样本复杂度从 \(d\) 降至 \(k\)（\(k=1\) 时仅需 1 条标签）。</span></figcaption>
+    <figcaption><span lang="en"><b>Figure 3.</b> The public-nullspace boomerang (Scenario II). Whitening upstream activation \(h\) by \(\Sigma^{-1/2}\) and projecting onto \(N=\ker(W_{\mathrm{edit}}\Sigma^{1/2})\) recovers 100% of the erased linear variance.</span><span lang="zh"><b>图 3.</b> 公开零空间回旋镖（场景 II）。用 \(\Sigma^{-1/2}\) 白化上游激活 \(h\) 并投影到 \(N=\ker(W_{\mathrm{edit}}\Sigma^{1/2})\)，100% 回收被擦除的线性方差。</span></figcaption>
   </figure>
 
-  <p lang="en"><span class="tag-lbl">Implication</span>If you sanitize an open-weight model for a known capability \(X\), where you cut matters as much as what you cut. Erasing downstream of an exposed cut backfires. Genuine open-weight erasure must happen at the <strong>origin layer</strong>—the earliest layer where \(X\) is first computed, leaving no accessible upstream cut carrying it—or else you must disguise the erased subspace with random isotropic decoys at an exact benign-utility cost of \(K/d\).</p>
-  <p lang="zh"><span class="tag-lbl">启示</span>在开放权重模型里定向净化能力 \(X\) 时，“在哪一层动手”和“擦什么”同样致命。在可观测切面之后做擦除会适得其反；真正安全的开放权重擦除必须在<strong>起源层（origin layer）</strong>——即 \(X\) 首次形成、上游不存在含 \(X\) 切面的位置——执行，否则就只能用随机各向同性诱饵掩护，并支付精确的 \(K/d\) 良性效用损失。</p>
+  <p lang="en"><span class="tag-lbl">Implication</span>Within our linear-Gaussian model, avoiding this public-nullspace pointer means erasing before any accessible layer carries the feature (the <strong>origin layer</strong>—such as filtering pretraining data so the feature never forms), or else disguising the kernel with \(K-1\) random decoy directions at an isotropic benign-utility cost of \(K/p\) (whereas minimum-distortion decoy padding can be unmasked with 0 labels; see the monograph).</p>
+  <p lang="zh"><span class="tag-lbl">启示</span>在我们的线性高斯模型中，要避免这个公开零空间路标，就需要把擦除提前到不存在含该特征上游切面的<strong>起源层（origin layer）</strong>（例如预训练前的数据过滤），否则就得用 \(K-1\) 个随机诱饵方向掩护并付出 \(K/p\) 的良性效用损失（而最小失真诱饵填充甚至可被 0 标签拆穿，详见论文）。</p>
 
-  <details class="soft">
-    <summary><span lang="en">More erasure–stealth results in the paper (0-label decoy unmasking &amp; Haar price)</span><span lang="zh">论文中的更多擦除–隐蔽结论（零标签拆穿诱饵与 Haar 代价）</span></summary>
-    <ul>
-      <li lang="en">If the defender pads the kernel with \(K-1\) minimum-distortion (Ky Fan) decoy directions to disguise \(q\), the cross-block \((I-J)GJ=[(I-J)Gq]q^\top\) (for public benign Gram matrix \(G\) and kernel projector \(J\)) has rank \(\le 1\) and exposes \(q\) with <strong>0 labels</strong> whenever \((I-J)Gq\ne 0\).</li>
-      <li lang="zh">若防守方在零空间里塞入 \(K-1\) 个最小失真（Ky Fan）诱饵方向来藏匿 \(q\)，公开良性 Gram 矩阵 \(G\) 与投影 \(J\) 构成的交叉块 \((I-J)GJ=[(I-J)Gq]q^\top\) 秩 \(\le 1\)，非零时无需任何标签即可 <strong>0 标签</strong>反推 \(q\)。</li>
-      <li lang="en">Only rotationally random (Haar) decoys restore label complexity to \(K\), paying exact isotropic benign-utility fraction \(K/d\).</li>
-      <li lang="zh">唯有旋转随机（Haar）诱饵才能把样本复杂度恢复到 \(K\)，并支付精确各向同性良性效用比例 \(K/d\)。</li>
-    </ul>
-  </details>
+  <p class="more-link" lang="en">Zero-label unmasking of minimum-distortion (Ky Fan) decoys, random-decoy utility bounds, and noisy-label finite-sample risk are in Section 7 of the <a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>.</p>
+  <p class="more-link" lang="zh">最小失真（Ky Fan）诱饵的 0 标签拆穿、随机诱饵效用下界与含噪有限样本风险详见<a href="/blog/aft-feature-hiding.pdf">论文 PDF</a> 第 7 节。</p>
 </section>
 
 <section id="crypto">
-  <h2><span lang="en">5. What's left: the cryptography ceiling and private weights</span><span lang="zh">5. 还剩什么路：密码学天花板与私密权重</span></h2>
+  <h2><span lang="en">5. What's left: cryptography and private weights</span><span lang="zh">5. 还剩什么路：密码学边界与私密权重</span></h2>
 
-  <p lang="en">After seeing five surface defenses fall, pretraining force penultimate legibility, and late erasure backfire, only two roads remained on our map. Road A: keep weights open, abandon smooth neural tricks, and use <em>cryptography</em> to compile a network so nobody can extract hidden features from its weights. Road B: stop releasing raw weights and move inference behind a <em>private execution boundary</em> (Scenario III), such as a trusted enclave or non-colluding split servers.</p>
-  <p lang="zh">看着五类表面防线全军覆没、预训练迫使倒数第二层可读、靠后擦除又反噬自己，地图上只剩最后两条路。路 A：坚持开放权重，放弃连续神经网络技巧，改用<em>密码学</em>把网络编译成无法分析的形态；路 B：放弃开放原始权重，把推理放进<em>私密执行边界</em>（场景 III），例如可信执行环境（TEE）或不共谋分片服务器。</p>
+  <p lang="en">Beyond surface tricks and late linear edits, our paper analyzes two constructive directions: using cryptography to obfuscate open weights (Scenario I against arbitrary polynomial-time attackers), or stopping open-weight release and running inside a private execution boundary such as a trusted enclave or non-colluding split servers (Scenario III).</p>
+  <p lang="zh">在表面防线与靠后线性编辑之外，论文重点刻画了两条建设性路径：一是用密码学混淆开放权重（场景 I 面对任意多项式时间攻击者），二是放弃开放权重、把推理移入可信执行环境或不共谋分片服务器等私密边界（场景 III）。</p>
 
-  <p lang="en"><span class="tag-lbl">Intuition</span>Suppose you ask Road A for a single universal open-weight compiler: feed in <em>any</em> model, and guarantee that no polynomial-time attacker inspecting the compiled weights does better on <em>any</em> unknown future task \(X\) than the best equal-sized equivalent circuit. Because two functionally identical circuits could hide different secrets inside their parameters, hiding every possible secret equally well means making any two equivalent circuits computationally indistinguishable—which is the exact definition of <strong>indistinguishability obfuscation (iO)</strong>. By contrast, hiding one <em>specific</em> known capability does not require full iO in theory, and Road B (Scenario III) avoids iO altogether because weights are no longer public.</p>
-  <p lang="zh"><span class="tag-lbl">直觉</span>如果要求路 A 给出一个通用开放权重编译器——输入<em>任意</em>模型，都能保证任意多项式时间攻击者拿到权重后在<em>任意</em>未知任务 \(X\) 上不超过“最优同规模等价电路”的表现——那么两个功能相同、内部藏着不同秘密的电路编译后就必须计算不可区分，这正是<strong>不可区分混淆（iO）</strong>的定义。相比之下，仅藏某一个<em>特定</em>已知能力在理论上不需要完整 iO；而路 B（场景 III）之所以绕开 iO，正是因为权重不再公开。</p>
+  <p lang="en"><span class="tag-lbl">Intuition &amp; exact comparator</span>Suppose you want one <em>universal</em> open-weight compiler \(\mathsf C\) that works for <em>every</em> model \(C\) and <em>every</em> unknown downstream task \(\tau\). What is the right benchmark? Matching a pure black-box oracle on every circuit is known to be impossible (Barak et al.). Instead, compare \(\mathsf C(C)\) against the <strong>best equal-sized equivalent circuit</strong>: among all circuits \(C'\) computing the exact same input–output function as \(C\) within the same size bound, pick the one that <em>minimizes</em> a polynomial-time attacker's success probability on \(\tau\). Calling \(\mathsf C\) <strong>Universal Best-Possible (UBP) AFT</strong> means \(\mathsf C(C)\) never leaks more than a negligible margin above that optimal \(C'\). Because any two equivalent circuits \(C_0 \equiv C_1\) must then hide secrets equally well, a UBP compiler makes \(C_0\) and \(C_1\) computationally indistinguishable—which is the exact definition of <strong>indistinguishability obfuscation (iO)</strong>.</p>
+  <p lang="zh"><span class="tag-lbl">直觉与精确基准</span>假定你想要一个<em>通用</em>开放权重编译器 \(\mathsf C\)，对<em>任意</em>模型 \(C\) 和<em>任意</em>未知下游任务 \(\tau\) 都管用。该拿什么作基准？对所有电路都追平纯黑盒预言机已被 Barak 等人证否。退一步，最强的合理基准是<strong>最优同规模等价电路</strong>：在所有与 \(C\) 输入输出完全相同、规模不超过给定上界的等价电路 \(C'\) 中，取使多项式时间攻击者在 \(\tau\) 上成功率<em>最低</em>的那一个。若 \(\mathsf C(C)\) 的泄露相对该最优 \(C'\) 至多高出可忽略量，就称其为<strong>通用最优（UBP）AFT</strong>。既然任意两个等价电路 \(C_0\equiv C_1\) 都必须同样藏住秘密，UBP 编译器必然让 \(C_0\) 与 \(C_1\) 计算不可区分——这正是<strong>不可区分混淆（iO）</strong>的定义。</p>
 
   <div class="thm">
     <div class="thm-h"><span lang="en">Theorem 4 (Universal Best-Possible AFT \(\Longleftrightarrow\) iO; proved / conditional)</span><span lang="zh">定理 4（通用最优反微调 \(\Longleftrightarrow\) 不可区分混淆 iO；已证 / 条件）</span></div>
-    <p lang="en">Call a compiler \(\mathsf C\) <strong>Universal Best-Possible (UBP) AFT</strong> if, for every circuit \(C\) and every unknown downstream task \(\tau\), no polynomial-time attacker given \(\mathsf C(C)\) exceeds the success probability of the best equal-sized equivalent circuit \(C'\equiv C\) by more than a negligible amount. Then:</p>
-    <p lang="zh">若编译器 \(\mathsf C\) 对任意电路 \(C\) 与任意未知下游任务 \(\tau\)，都能使任意多项式时间攻击者拿到 \(\mathsf C(C)\) 后的成功率相对“最优同规模等价电路 \(C'\equiv C\)”的优势可忽略，则称其为<strong>通用最优（UBP）AFT</strong>。那么：</p>
-    \[\text{Universal Best-Possible open-weight AFT} \;\Longleftrightarrow\; \text{Indistinguishability Obfuscation (iO)}.\]
-    <p class="defs" lang="en">Forward direction follows Goldwasser–Rothblum best-possible obfuscation; reverse direction reduces distinguishing equivalent circuits \(C_0\equiv C_1\) to a zero-shot gated task. Matching the stronger <em>black-box oracle</em> universally on every circuit is impossible (Barak et al.). Note the quantifier: this equivalence governs <em>universal</em> unknown-task compilers, not single-task constructions.</p>
-    <p class="defs" lang="zh">正向经由 Goldwasser–Rothblum 最优混淆；反向将区分等价电路 \(C_0\equiv C_1\) 归约到门控零样本任务。对所有电路普遍达到更强的<em>黑盒预言机</em>紧致性已被 Barak 等人证否。注意量词范围：该等价仅针对<strong>通用</strong>未知任务编译器，而非单一任务构造。</p>
+    <p lang="en">Over polynomial-size circuit ensembles with security parameter \(\lambda\) and arbitrary polynomial-time adversaries receiving auxiliary information and labeled samples from the task class:</p>
+    <p lang="zh">在安全参数为 \(\lambda\) 的多项式规模电路族与含辅助信息的任意多项式时间攻击者下：</p>
+    \[\text{Universal Best-Possible open-weight AFT exists} \;\Longleftrightarrow\; \text{Indistinguishability Obfuscation (iO) exists.}\]
+    <p class="defs" lang="en">Forward direction follows Goldwasser–Rothblum best-possible obfuscation; reverse direction reduces distinguishing equivalent circuits \(C_0\equiv C_1\) to a gated task. This governs <em>universal</em> unknown-task compilers, not single-task hiding: for existential single-task feature hiding, one-way functions are necessary and <em>injective</em> one-way functions suffice in our information-theoretic tier (with verifiable hiding equivalent to unique weak verifiable unpredictable functions).</p>
+    <p class="defs" lang="zh">正向经 Goldwasser–Rothblum 最优混淆，反向将区分等价电路归约至门控任务。该等价仅限<em>通用</em>未知任务编译器；对存在性单任务隐藏，单向函数是必要的，而在信息论层<em>单射</em>单向函数即充分（可验证层则等价于唯一弱可验证不可预测函数）。</p>
   </div>
 
-  <p lang="en"><span class="tag-lbl">Implication</span>Universal "run-only weights" for arbitrary models and unknown tasks is as hard as general-purpose iO, which remains far beyond practical deployment. Single-task cryptographic hiding sits lower on the complexity ladder (one-way functions suffice existentially, though smooth connected-domain neural networks face a homotopy-lifting obstruction). Within our constructive framework without iO, the two proved routes are: (1) origin-layer erasure for a known target capability (Scenario II), or (2) moving weights behind a private execution boundary where secret-shared computation achieves exact probe-bounded privacy at finite, quantified overhead (Scenario III).</p>
-  <p lang="zh"><span class="tag-lbl">启示</span>面向任意模型和未知任务的通用“只读权重”与通用 iO 同等困难，远超当下工程能力。针对单一已知任务的密码学隐藏在复杂度上更弱（存在性构造只需单向函数，但光滑连续神经网络面临同伦提升障碍）。在不依赖 iO 的建设性框架内，我们证明的两条可行路线是：（1）发布前对已知目标在起源层擦除（场景 II），或（2）将权重移入私密执行边界，用秘密共享计算在探测预算内以有限、精确可算的开销实现严格隐私（场景 III）。</p>
+  <p lang="en"><span class="tag-lbl">Private weights (Scenario III)</span>Moving weights behind a private execution boundary avoids iO because the attacker no longer inspects the checkpoint—they see only outputs plus at most \(t\) physical wire probes and \(\rho\) faults. Using secret-shared arithmetic across split servers or enclaves, we prove exact statistical privacy within that probe budget at bounded compute and memory overhead.</p>
+  <p lang="zh"><span class="tag-lbl">私密权重（场景 III）</span>把权重移入私密执行边界之所以绕开 iO，是因为攻击者不再能检查权重文件，只能看到输出外加至多 \(t\) 次物理导线探测与 \(\rho\) 次故障。通过秘密共享算术，我们在该探测预算内证明了精确统计隐私与有限计算/显存开销。</p>
 
-  <details class="soft">
-    <summary><span lang="en">More cryptography &amp; Scenario-III hardware numbers in the paper (six-tier ladder &amp; secret-shared execution)</span><span lang="zh">论文中的更多密码学与场景 III 硬件账本（六层阶梯与秘密共享开销）</span></summary>
-    <ul>
-      <li lang="en"><strong>Six-tier cryptographic ladder:</strong> Existential single-task hiding of load-bearing features requires one-way functions (injective OWFs suffice information-theoretically; the efficiently verifiable tier is equivalent to unique weak verifiable unpredictable functions, ruling out smooth connected-domain nets via Gauss–Newton homotopy lifting); gated class compilers imply witness encryption; UBP \(\Leftrightarrow\) iO; universal black-box-tight AFT is impossible.</li>
-      <li lang="zh"><strong>六层密码学阶梯：</strong>存在性单任务隐藏需单向函数（信息论层单射 OWF 充分，可验证层等价于唯一弱 VUF 且被同伦提升排除光滑连通域）；门控类编译器蕴含见证加密；UBP \(\Leftrightarrow\) iO；通用黑盒紧致不可能。</li>
-      <li lang="en"><strong>Scenario III secret-shared execution (weights private):</strong> Under \(\le t\) cumulative physical wire probes and \(\le\rho\) wire-instance faults, signed-CRT Reed–Solomon masking achieves exact statistical simulation (\(\mathrm{TV}=0\)). For private-weight mixed BitNet Config A (Llama-7B geometry), linear projection MACs are \(4.66\times\) decode / \(4.61\times\) prefill; lossless 1-byte mod-\(p\) KV packing (\(p_j\in\{251,241,239\}&lt;256\)) yields \(2.25\times\) analytic HBM decode traffic vs. fp16 (\(9.02\times\) vs. packed 2-bit BitNet) at \(B=1,T=4096\), raising single-H100 (74.5 GiB) batch capacity from \(B_{\max}=2\) to \(11\) (linear/KV analytic model only; excludes nonlinearities, conversions, communication, and measured GPU latency).</li>
-      <li lang="zh"><strong>场景 III 秘密共享执行（权重保密）：</strong>在 \(\le t\) 累计物理导线探测与 \(\le\rho\) 故障下，signed-CRT Reed–Solomon 掩码达精确统计模拟（\(\mathrm{TV}=0\)）。私密权重混合 BitNet Config A（Llama-7B 尺寸）投影代价 \(4.66\times\) decode / \(4.61\times\) prefill MAC；1 字节无损 mod-\(p\) KV 打包在 \(B=1,T=4096\) 下使解析 HBM 流量降至 fp16 的 \(2.25\times\)（2-bit BitNet 的 \(9.02\times\)），单 H100 最大 batch 从 \(2\) 升至 \(11\)（仅线性/KV 解析模型，不含非线性、域转换、通信与实测延迟）。</li>
-    </ul>
-  </details>
+  <p class="more-link" lang="en">Full cryptographic definitions, the six-tier hierarchy, and Scenario-III secret-shared Llama-7B accounting (including lossless 1-byte KV packing) are in Section 6 of the <a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>.</p>
+  <p class="more-link" lang="zh">完整密码学定义、六层阶梯与场景 III 秘密共享 Llama-7B 开销账本（含无损 1 字节 KV 打包）见<a href="/blog/aft-feature-hiding.pdf">论文 PDF</a> 第 6 节。</p>
 </section>
 
 <section id="policy">
-  <h2><span lang="en">6. What this means for releasing weights—and our exact limits</span><span lang="zh">6. 这对模型发布意味着什么——以及本文的精确边界</span></h2>
+  <h2><span lang="en">6. What this means for releasing weights—and where our proofs stop</span><span lang="zh">6. 这对模型发布意味着什么——以及本文证明的边界</span></h2>
 
-  <p lang="en">We did not find the magic "run-only weights" compiler we hoped for. What we found instead is a clean separation that should save model releasers from false comfort:</p>
-  <p lang="zh">我们没有找到梦寐以求的神奇“只读权重”编译器，却得到了一条足够锋利的分界线，可以帮模型发布方避开虚假的安全感：</p>
+  <p lang="en">We did not find a practical "run-only weights" compiler. Instead, the theory draws three actionable boundaries for anyone deciding how to release a model:</p>
+  <p lang="zh">我们没有找到实用的“只读权重”编译器，但理论为模型发布方画出了三条清晰的分界线：</p>
 
   <ul class="tight">
-    <li lang="en"><strong>Do not rely on surface finetuning resistance as a safety boundary.</strong> Weight scrambling, fragile-basin tamper-resistant training, gradient-obfuscation tricks, 4-bit quantization, and complex residual wiring all fail once an attacker freezes the weights and trains a fresh adapter on internal cuts.</li>
-    <li lang="zh"><strong>不要把表面抗微调当作安全边界。</strong>权重打乱、脆弱盆地防篡改训练、梯度混淆、4-bit 量化与复杂残差布线，只要攻击者冻结权重并在内部切面上训练新适配器，就会集体失效。</li>
-    <li lang="en"><strong>If you release open weights, remove dangerous capabilities at the source—not with late patches.</strong> Removing a known capability after it is already represented in upstream layers creates a whitened-nullspace pointer; meaningful sanitization must prevent the capability from forming at the origin layer (for example, via data filtering before pretraining).</li>
-    <li lang="zh"><strong>若坚持开放权重，必须在源头移除危险能力，而非靠后打补丁。</strong>在特征已形成于上游层后再做手术擦除，只会制造指向秘密的白化零空间路标；真正有效的净化必须阻止能力在起源层形成（例如预训练前的数据过滤）。</li>
-    <li lang="en"><strong>If you need durable capability lock-in without losing pretrained features, keep the weights private.</strong> Hosted APIs, trusted enclaves, or secret-shared split execution change the threat model from open weights to bounded-output / bounded-probe access—where provable privacy exists today without iO.</li>
-    <li lang="zh"><strong>若既想保留预训练能力、又需要可靠的防改写护栏，就不要公开原始权重。</strong>托管 API、可信执行环境或秘密共享分片执行把问题从开放权重切换到了受限输出/受限探测边界，那里不需要 iO 就能给出严格保证。</li>
+    <li lang="en"><strong>Do not treat surface finetuning resistance as a safety guarantee.</strong> Weight scrambling, fragile-basin tamper-resistant training, gradient-obfuscation numerics, 4-bit quantization, and multi-stream wiring do not stop an attacker who canonicalizes weights or freezes them and fits a fresh adapter on an internal cut.</li>
+    <li lang="zh"><strong>不要把表面抗微调当作安全保障。</strong>权重打乱、脆弱盆地防篡改、梯度混淆、4-bit 量化与多流布线，都挡不住规范化还原或冻结嫁接。</li>
+    <li lang="en"><strong>In open weights, late linear erasure can backfire; prefer upstream removal.</strong> Projecting out a known feature after earlier layers already compute it exposes the direction inside the published matrix's whitened nullspace. Removing dangerous capabilities before they form (such as pretraining data filtering) avoids creating that pointer.</li>
+    <li lang="zh"><strong>在开放权重里，靠后的线性擦除可能适得其反，应优先源头移除。</strong>在特征已形成于上游层后再做投影擦除，会在白化零空间暴露方向；在特征形成前移除（如预训练数据过滤）才能避免制造路标。</li>
+    <li lang="en"><strong>For durable capability lock-in without losing pretrained features, keep weights private.</strong> Hosted discrete-token APIs, trusted enclaves, or secret-shared split execution avoid the iO ceiling by keeping internal cuts and weight matrices off the attacker's disk.</li>
+    <li lang="zh"><strong>若既要保留预训练能力又要可靠的防改写护栏，请保密权重。</strong>托管离散 token API、可信执行环境或秘密共享分片执行把切面与权重留在边界内，从而绕开 iO 天花板。</li>
   </ul>
 
   <div class="scope-grid">
     <div class="scope-card proved">
       <h3><span lang="en">Proved unconditionally</span><span lang="zh">模型内无条件已证</span></h3>
-      <p lang="en">4-bit distortion–retention frontier (Thm 1), linear-head penultimate legibility &amp; token-API gap (Thm 2), whitened nullspace duality \(R^2_{\rm post}+R^2_{\rm comp}=1\) (Thm 3), exact UBP \(\Leftrightarrow\) iO equivalence (Thm 4), plus 102 synthetic check scripts.</p>
-      <p lang="zh">4-bit 失真–保留紧致界（定理 1）、线性头可读性与离散 API 分离（定理 2）、白化零空间对偶 \(R^2_{\rm post}+R^2_{\rm comp}=1\)（定理 3）、UBP \(\Leftrightarrow\) iO 等价（定理 4）及 102 个合成验证脚本。</p>
+      <p lang="en">4-bit distortion–retention frontier (Thm 1), linear-head penultimate legibility &amp; toy \(25\times\) token-API separation (Thm 2), whitened nullspace duality \(R^2_{\rm post}+R^2_{\rm comp}=1\) (Thm 3), exact UBP \(\Leftrightarrow\) iO equivalence (Thm 4), plus 102 synthetic check scripts.</p>
+      <p lang="zh">4-bit 失真–保留紧致界（定理 1）、线性头可读性与玩具 \(25\times\) 离散 API 分离（定理 2）、白化零空间对偶 \(R^2_{\rm post}+R^2_{\rm comp}=1\)（定理 3）、UBP \(\Leftrightarrow\) iO 等价（定理 4）及 102 个合成验证脚本。</p>
     </div>
     <div class="scope-card cond">
       <h3><span lang="en">Depends on assumptions</span><span lang="zh">依赖显式假设</span></h3>
-      <p lang="en">Linear cut readouts (Thms 1–3), Gaussian pre-cut activations with estimable \(\Sigma\) (Thm 3), strong pretraining span \(\sigma_{\min}(A)\gg\sqrt\varepsilon\) for non-vacuous Thm 2 bounds, and a probe-bounded private boundary for Scenario III.</p>
+      <p lang="en">Linear cut readouts (Thms 1–3), Gaussian activations with estimable \(\Sigma\) (Thm 3), strong pretraining span \(\sigma_{\min}(A)\gg\sqrt\varepsilon\) for non-vacuous Thm 2 bounds, and a probe-bounded private trust boundary for Scenario III.</p>
       <p lang="zh">切面线性读出（定理 1–3）、协方差 \(\Sigma\) 可估的高斯激活（定理 3）、预训练覆盖 \(\sigma_{\min}(A)\gg\sqrt\varepsilon\) 才使定理 2 非平凡，以及场景 III 的探测受限私密边界。</p>
     </div>
     <div class="scope-card untested">
       <h3><span lang="en">Untested on real LLMs</span><span lang="zh">尚未在真实模型实测</span></h3>
-      <p lang="en">No production checkpoints were loaded or attacked. Real-LLM \(\varepsilon\) and \(\sigma_{\min}(A)\) remain unestimated, linear probe accuracy \(\ne\) full generative finetuning, and Scenario-III costs are analytic models rather than measured GPU latency.</p>
-      <p lang="zh">未加载或攻击真实生产级大模型；真实 \(\varepsilon\) 与 \(\sigma_{\min}(A)\) 尚未估计；线性探针精度不等同于完整生成微调；场景 III 开销为解析模型而非实测 GPU 延迟。</p>
+      <p lang="en">No production checkpoints were loaded or attacked. Real-LLM \(\varepsilon\) and \(\sigma_{\min}(A)\) remain unestimated, linear feature recovery does not equal full generative finetuning, and Scenario-III costs are analytic rather than measured GPU latency.</p>
+      <p lang="zh">未加载或攻击真实生产级大模型；真实 \(\varepsilon\) 与 \(\sigma_{\min}(A)\) 尚未估计；线性特征恢复不等同于完整生成式微调；场景 III 开销为解析模型而非实测 GPU 延迟。</p>
     </div>
   </div>
-  <p lang="en" style="margin-top:16px">For all 105 theorem statements, complete proofs, 70 references, and the manifest of 102 deterministic verification scripts, see the <a href="/blog/aft-feature-hiding.pdf">complete monograph PDF</a>.</p>
+  <p lang="en" style="margin-top:16px">All 105 theorem statements, complete proofs, 70 references, and the 102 deterministic verification scripts are in the <a href="/blog/aft-feature-hiding.pdf">monograph PDF</a>.</p>
   <p lang="zh" style="margin-top:16px">全部 105 条定理、完整证明、70 篇参考文献与 102 个确定性验证脚本索引见<a href="/blog/aft-feature-hiding.pdf">完整论文 PDF</a>。</p>
 </section>
 
