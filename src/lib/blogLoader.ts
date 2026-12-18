@@ -6,11 +6,11 @@ const blogPostsData: BlogPost[] = [
     id: 'open-weights-stay-finetunable',
     title: 'When Open Weights Stay Finetunable',
     slug: 'open-weights-stay-finetunable',
-    excerpt: 'Why blocking weight updates does not stop adaptation, when pretraining keeps features linearly readable, why late targeted erasure backfires via the whitened nullspace, and where cryptographic and private-weight boundaries begin.',
+    excerpt: 'We set out to build "run-only weights"—models anyone can run locally, but nobody can cheaply finetune. Every defense we tried broke by the same move, leading to a sharp theory of cut legibility, pretraining, targeted erasure, and cryptography.',
     content: '',
     publishedAt: '2026-12-17',
     tags: ['Anti-Finetuning', 'Theory', 'Cryptography', 'Open Weights'],
-    readingTime: 6,
+    readingTime: 10,
     cover: '/covers/blog-open-weights-stay-finetunable.webp',
   },
   {
