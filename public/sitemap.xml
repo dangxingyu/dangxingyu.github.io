@@ -11,12 +11,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://dangxingyu.github.io/blog/open-weights-stay-finetunable.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://dangxingyu.github.io/in-context-weights/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>yearly</changefreq>

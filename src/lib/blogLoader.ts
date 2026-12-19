@@ -3,17 +3,6 @@ import { BlogPost } from '../types';
 // Blog metadata: local HTML posts or independently hosted articles.
 const blogPostsData: BlogPost[] = [
   {
-    id: 'open-weights-stay-finetunable',
-    title: 'Open Weights Stay Finetunable',
-    slug: 'open-weights-stay-finetunable',
-    excerpt: 'We set out to build "run-only weights"—models anyone can run locally, but nobody can cheaply adapt. Four training obstacles vanished when we froze the checkpoint, pretraining kept linear features readable, and late erasure turned into a 1-label pointer.',
-    content: '',
-    publishedAt: '2026-12-17',
-    tags: ['Anti-Finetuning', 'Theory', 'Cryptography', 'Open Weights'],
-    readingTime: 10,
-    cover: '/covers/blog-open-weights-stay-finetunable.webp',
-  },
-  {
     id: 'in-context-weights',
     title: 'In-Context Weights',
     slug: 'in-context-weights',
