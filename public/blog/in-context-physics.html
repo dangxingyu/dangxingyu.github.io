@@ -145,6 +145,8 @@ figure a, .post-banner { cursor: zoom-in; }
   .tbl table.data th, .tbl table.data td { padding: 9px 7px; }
   .tbl table.data td:first-child { white-space: normal; min-width: 92px; }
   .tbl table.data th { white-space: normal; vertical-align: bottom; }
+  #robosuite table.data td:first-child { min-width: 0; }
+  #robosuite table.data :is(th, td) { padding-inline: 3px; }
 }
 @media (min-width: 900px) {
   figure, .teaser { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); }
@@ -206,7 +208,9 @@ figure a, .post-banner { cursor: zoom-in; }
       <li><a href="#probing">What to measure</a></li>
       <li><a href="#scoring">Which push to make</a></li>
       <li><a href="#truncation">The 112-token cutoff</a></li>
-      <li><a href="#vla">VLA-lite</a></li>
+      <li><a href="#vla">VLA-lite Phase 3A</a></li>
+      <li><a href="#phase-3b">VLA-lite Phase 3B</a></li>
+      <li><a href="#robosuite">robosuite Lift</a></li>
       <li><a href="#limits">Limitations</a></li>
       <li><a href="#next">What’s next</a></li>
     </ol>
@@ -220,7 +224,8 @@ figure a, .post-banner { cursor: zoom-in; }
   <div class="tldr">
     <div class="k">TL;DR</div>
     <p>Looking at the box won’t tell the robot where the weight sits or how slippery the bottom is. A short lift reveals the heavy end. A push tells it about friction. Each test costs something. Which one is worth paying for depends on what the robot has to do next.</p>
-    <p>We trained language models to make that choice in MuJoCo. Compared with a controller that sought the most information about the box, <strong>they scored higher while estimating the physics less accurately.</strong> They also learned to pick a good push from fewer examples when we asked them to predict where the box would stop.</p>
+    <p>We trained language models to make that choice in MuJoCo. On our box benchmark, we compared them with a controller that sought the most information about the box. <strong>The models scored higher while estimating the physics less accurately.</strong> They also learned to pick a good push from fewer examples when we asked them to predict where the box would stop.</p>
+    <p>On robosuite Lift, the models usually chose the right probe. They struggled to use the reading when the force fell outside the training range.</p>
   </div>
 
   <div class="teaser">
@@ -228,7 +233,7 @@ figure a, .post-banner { cursor: zoom-in; }
       <div class="tk">Probing</div>
       <div class="tq">How often did the models beat system identification?</div>
       <div class="tn">100<small>/</small>100</div>
-      <div class="ts">Mean utility comparisons across 20 models and 5 splits, with 3 seeds per model.</div>
+      <div class="ts">Mean utility comparisons on PandaBoxEnv across 20 models and 5 splits, with 3 seeds per model.</div>
     </a>
     <a class="tcard" href="#scoring">
       <div class="tk">Action scoring</div>
@@ -393,12 +398,38 @@ figure a, .post-banner { cursor: zoom-in; }
   <p>With images alone (A0), the model succeeded 63.9% of the time. Adding wrist readings and displacement (A) raised success to 86.8%. That’s <strong>+22.9 percentage points for A − A0</strong>, passing our pre-registered threshold of +8 points.</p>
   <p>Adding the physics bank on top (B) gave 86.8% again. The difference of 0.0 points passed our second pre-registered check, an absolute gap below 5 points. Just as in the text experiments, the bank gave no advantage over raw sensors.</p>
   <p>We swapped in frames from other episodes to see how much the models used the camera. Success fell by 11.1 points for A0 and 2.1 for A. It stayed the same for B. Once the models had the sensor readings, changing the images mattered little. This was a small test, with one training seed for A0 and two each for A and B.</p>
+</section>
 
-  <aside class="pending" id="phase-3b">
-    <div class="k">Coming soon</div>
-    <h3>VLA-lite Phase 3B</h3>
-    <p>We’ll compare predicting visual features with a joint embedding predictive architecture (JEPA) and predicting pixels directly. Results are pending publication here.</p>
-  </aside>
+<section id="phase-3b">
+  <h2>Visual prediction in VLA-lite Phase 3B</h2>
+  <p>We trained the model to predict visual features with a joint embedding predictive architecture (JEPA) or to predict pixels directly. At a learning rate of 0.00015, success on the same 72 OOD Physics episodes was 88.9% for visual JEPA (C), 90.3% for the physics bank plus JEPA (D) and 83.3% for pixel prediction (P).</p>
+  <p>We used <strong>one training seed per condition</strong> and compared against that same seed for A (86.1%) and B (87.5%). C − A and D − B were each +2.78 percentage points, below our pre-registered 5-point threshold. Both estimates were noisy, with bootstrap intervals of −4.17 to +9.72 and −2.78 to +8.33 points, respectively.</p>
+  <p>Our pre-registered rule gave latent prediction credit only if C beat P. It did at 0.00015 (+5.56 points). At 0.0003, C and P tied at 87.5%, while the plain sensor model A reached 90.3%. <strong>Visual JEPA added no benefit beyond tuning the learning rate for A in this test.</strong></p>
+</section>
+
+<section id="robosuite">
+  <h2>Partial transfer to robosuite Lift</h2>
+  <p>In this external pilot, the arm could nudge or tug an object before deciding whether to lift it. Mass and friction were hidden, and a tight grip could crush a fragile object. We trained four language model backbones on 800 episodes each, with three seeds per backbone.</p>
+  <p>Across the four splits, <strong>the models matched Bayes-VOI’s probe choice 90–100% of the time</strong>, including when to skip. All four backbone means beat SysID on Core ID, Anti-Shortcut and Hard Anti-Routing (Hard AR).</p>
+
+  <figure>
+    <div class="fig-title"><h3 id="lift-title">Mean net utility on robosuite Lift</h3></div>
+    <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="lift-title">
+      <thead>
+        <tr><th scope="col">Split</th><th scope="col">Passive</th><th scope="col">SysID</th><th scope="col">Bayes-VOI</th><th scope="col">LLMs</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Core ID</td><td>0.767</td><td>0.721</td><td>0.761</td><td>0.737–0.773</td></tr>
+        <tr><td>Anti-Shortcut</td><td>0.933</td><td>0.667</td><td>0.933</td><td>0.883–0.911</td></tr>
+        <tr><td>Hard AR</td><td>0.750</td><td>0.600</td><td>0.750</td><td>0.750</td></tr>
+        <tr><td>OOD Physics</td><td>0.633</td><td>0.804</td><td>0.774</td><td>0.534–0.555</td></tr>
+      </tbody>
+    </table></div></div>
+    <figcaption><b>Table 3.</b> All controllers faced the same 60 episodes per split. The last column gives the range of three-seed means for Qwen3-0.6B, Llama-3.2-3B, Qwen3-4B and OLMo-2-7B.</figcaption>
+  </figure>
+
+  <p>Why did all 12 runs get exactly 75% on Hard AR? Skipping every probe was Bayes-optimal. Probes cost too much on fragile objects and were unnecessary on sturdy ones. The models varied their final action with the crush limit, matching Bayes-VOI and Passive on all 60 episodes. This split tests whether the controller can abstain from costly probes.</p>
+  <p><strong>OOD Physics was the only split where probing beat Passive.</strong> Here the models matched Bayes-VOI’s probe choice 90.0–96.1% of the time, yet scored 0.25–0.27 below SysID in net utility. The failure came after the tug. Wrist forces reached −16.5 N, outside the training range of −12.5 to −6.2 N. The models failed to extrapolate from those readings. On fragile objects they probed, accuracy was 49.5–56.1%, against 83.5–86.0% for Bayes-VOI.</p>
 </section>
 
 <section id="limits">
@@ -408,12 +439,7 @@ figure a, .post-banner { cursor: zoom-in; }
 
 <section id="next">
   <h2>What’s next</h2>
-  <p>We want to know how well the probe choices transfer to a different simulator task, and whether predicting consequences still helps when the object’s shape changes.</p>
-  <aside class="pending" id="robosuite">
-    <div class="k">Coming soon</div>
-    <h3>External pilot on robosuite Lift</h3>
-    <p>Does a nudge or a tug help the arm choose a grip for an object with unknown mass and friction? Results are pending publication here.</p>
-  </aside>
+  <p>We want to know whether predicting consequences still helps when the object’s shape changes.</p>
   <aside class="pending" id="extension">
     <div class="k">Coming soon</div>
     <h3>3D extension (g3v2 and gen4)</h3>
