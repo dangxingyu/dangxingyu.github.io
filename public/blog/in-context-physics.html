@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In-Context Physics</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A robot can lift an opaque box to find the heavy end or push it to test friction. In MuJoCo, language models earned more by measuring what mattered for the task, even with less accurate physics estimates.">
+<link rel="canonical" href="https://dangxingyu.github.io/blog/in-context-physics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Xingyu Dang">
+<meta property="og:title" content="In-Context Physics">
+<meta property="og:description" content="A robot can lift an opaque box to find the heavy end or push it to test friction. In MuJoCo, language models earned more by measuring what mattered for the task, even with less accurate physics estimates.">
+<meta property="og:url" content="https://dangxingyu.github.io/blog/in-context-physics.html">
+<meta property="og:image" content="https://dangxingyu.github.io/covers/og-in-context-physics.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-19">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@xingyudang">
+<meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-in-context-physics.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310151c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%231f5db8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&amp;family=JetBrains+Mono:wght@400;500&amp;family=STIX+Two+Text:ital,wght@0,400;1,400&amp;display=swap">
+<style>
+/* Layout: a 680px reading column. Figures, tables and the card row break out to 840px on wide screens, and sit on the page without boxes. */
+:root {
+  --bg: #ffffff;
+  --ink: #10151c;
+  --text: #2e3540;
+  --muted: #667080;
+  --faint: #98a1ae;
+  --rule: #e4e7ec;
+  --rule-2: #cdd3dc;
+  --panel: #f3f5f8;
+  --link: #1f5db8;
+  --a-hl: rgba(31, 93, 184, .13);
+
+  --read: "Iowan Old Style BT", "Iowan Old Style", "Source Serif 4", Georgia, serif;   /* prose and headings */
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;                              /* figures, tables, labels */
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --col: 680px;
+  --wide: 840px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 18px/1.6 var(--read);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+::selection { background: var(--a-hl); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: var(--col); margin: 0 auto; }
+
+.masthead { padding-top: clamp(40px, 8vw, 72px); }
+h1 { font-size: clamp(32px, 5.4vw, 42px); line-height: 1.14; letter-spacing: -0.005em; font-weight: 600; color: var(--ink); margin: 0; text-wrap: balance; }
+.dek { font-size: clamp(19px, 2.4vw, 21px); line-height: 1.45; color: var(--text); margin: 12px 0 0; text-wrap: pretty; }
+.byline { margin: 18px 0 0; font: 14px/1.5 var(--sans); color: var(--muted); }
+.byline b { color: var(--ink); font-weight: 500; }
+
+/* prose */
+main section { padding-top: 8px; }
+h2 { font-size: 25px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 60px 0 0; text-wrap: balance; }
+p { margin: 16px 0 0; text-wrap: pretty; }
+strong { color: var(--ink); font-weight: 600; }
+ul.tight { margin: 14px 0 0; padding-left: 20px; }
+ul.tight li { margin-top: 8px; }
+ul.tight li::marker { color: var(--faint); }
+
+/* figures and tables */
+figure { margin: 40px 0; font-family: var(--sans); }
+figure + p { margin-top: 0; }
+.fig-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.fig-title h3 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.card { position: relative; }
+figcaption { margin-top: 12px; max-width: var(--col); font-size: 13.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+figcaption b { color: var(--ink); font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.data tr:last-child td { border-bottom: 0; }
+table.data th { font-weight: 700; color: var(--ink); font-size: 13px; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data td.neg { color: var(--ink); font-weight: 700; }
+/* results table: heavy rules at top and bottom, the way the paper sets it */
+.tbl table.data { font-size: 15px; }
+.tbl table.data thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule-2); }
+.tbl table.data tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+.tbl table.data th:first-child, .tbl table.data td:first-child { padding-left: 2px; }
+.tbl table.data th:last-child, .tbl table.data td:last-child { padding-right: 2px; }
+
+.tldr { margin-top: 36px; background: var(--panel); border-radius: 10px; padding: 18px 24px 22px; }
+.tldr .k { font: 700 12px var(--sans); letter-spacing: .05em; color: var(--muted); }
+.tldr p { font-size: 17px; line-height: 1.58; margin-top: 10px; }
+.tldr .k + p { margin-top: 6px; }
+.teaser { font-family: var(--sans); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 14px; margin-top: 20px; }
+.tcard { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 12px; min-width: 0; border: 1px solid var(--rule); border-radius: 10px; padding: 15px 16px 17px; color: var(--text); background: var(--bg); transition: border-color .15s; }
+.tcard, .tcard:hover { text-decoration: none; }
+.tcard:hover { border-color: var(--rule-2); }
+.tcard .tk { display: flex; justify-content: space-between; font: 700 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.tcard .tk::after { content: "→"; color: var(--faint); transition: color .15s; }
+.tcard:hover .tk::after { color: var(--ink); }
+.tcard .tq { font-size: 14.5px; line-height: 1.4; font-weight: 700; color: var(--ink); text-wrap: pretty; }
+.tcard .tn { font-size: 25px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tcard .tn small { font-size: 15px; font-weight: 500; color: var(--muted); margin: 0 2px; }
+.tcard .ts { font-size: 13px; line-height: 1.4; color: var(--muted); margin-top: 4px; text-wrap: pretty; }
+@media (max-width: 640px) {
+  .teaser { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 12px; }
+  .tcard { grid-row: auto; grid-template-rows: none; }
+}
+
+/* video */
+.trailer .card { overflow: hidden; border-radius: 10px; background: var(--panel); }
+.trailer video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; background: var(--panel); }
+.episodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .episodes { grid-template-columns: minmax(0, 1fr); } }
+figure a, figure picture, figure img { display: block; }
+figure img { width: 100%; height: auto; }
+figure a, .post-banner { cursor: zoom-in; }
+
+.pending { margin: 20px 0 0; padding: 16px 20px 18px; border: 1px dashed var(--rule-2); border-radius: 10px; background: var(--panel); }
+.pending .k { font: 700 11.5px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--link); }
+.pending h3 { margin: 6px 0 0; color: var(--ink); font-size: 18px; line-height: 1.35; font-weight: 600; }
+.pending p { font-size: 16.5px; line-height: 1.58; margin: 4px 0 0; }
+.foot { display: flex; justify-content: flex-end; margin: 40px 0 72px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .tldr { padding: 14px 16px 16px; }
+  .tldr p { font-size: 16.5px; }
+  h2 { font-size: 22.5px; margin-top: 48px; }
+  table.data { font-size: 13px; }
+  table.data th, table.data td { padding: 8px 9px; }
+  .tbl table.data { font-size: 13.5px; }
+  .tbl table.data th, .tbl table.data td { padding: 9px 7px; }
+  .tbl table.data td:first-child { white-space: normal; min-width: 92px; }
+  .tbl table.data th { white-space: normal; vertical-align: bottom; }
+}
+@media (min-width: 900px) {
+  figure, .teaser { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); }
+  /* the TL;DR panel lines up with the card row below it; its text stays in the reading column */
+  .tldr { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); padding-left: calc((var(--wide) - var(--col)) / 2); padding-right: calc((var(--wide) - var(--col)) / 2); }
+}
+/* Contents: a list under the masthead on narrow screens, a fixed column left of the figures on wide ones.
+   A rail runs beside the list: grey for the whole post, blue down to the section being read, a thicker mark on that section. */
+.toc { font-family: var(--sans); max-width: var(--col); margin: 26px auto 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { color: var(--muted); text-decoration: none; border: 0; }
+.toc .toc-h { display: block; margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.toc > ol { display: block; position: relative; padding-left: 2px; }
+.toc > ol::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--link), var(--link)) 0 0 / 100% var(--p0, 0px) no-repeat var(--rule); opacity: .55; }
+.toc > ol::after { content: ""; position: absolute; left: -1px; top: var(--p0, 0px); width: 4px; height: var(--p1, 0px); border-radius: 4px; background: var(--link);
+  transition: top .22s ease, height .22s ease; }
+.toc > ol > li > a { display: block; padding: 5px 10px 5px 14px; margin: 1px 0; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.35;
+  transition: color .15s, background-color .15s; }
+.toc > ol > li > a.read { color: var(--text); }
+.toc > ol > li > a:hover { color: var(--ink); background: var(--panel); }
+.toc > ol > li > a.active { color: var(--link); font-weight: 600; background: #eef4fc; }
+@media (min-width: 1180px) {
+  .toc { position: fixed; top: 96px; left: max(12px, calc(50% - var(--wide) / 2 - 248px)); width: min(208px, calc(50vw - var(--wide) / 2 - 28px)); max-width: none; margin: 0; padding: 0;
+         z-index: 30; max-height: calc(100vh - 128px); overflow-y: auto; scrollbar-width: thin; }
+  .toc > ol > li > a { font-size: 13px; }
+}
+@media (min-width: 1400px) { .toc > ol > li > a { font-size: 13.5px; } }
+@media print { .toc { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.site-back { display: inline-flex; align-items: center; gap: 8px; font: 14px/1 var(--sans); color: var(--muted); text-decoration: none; padding: 8px 10px; margin-left: -10px; border-radius: 6px; }
+.site-back:hover { color: var(--ink); background: var(--panel); }
+.site-back svg { width: 16px; height: 16px; }
+
+/* Fit the three illustrated panels in the site banner. The link opens the complete figure. */
+.post-banner { display: block; border-bottom: 1px solid var(--rule); }
+.post-banner img { display: block; width: 60%; height: auto; margin: 0 auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 58%; }
+@media (max-width: 640px) { .post-banner img { width: 100%; } }
+</style>
+</head>
+<body>
+
+<a class="post-banner" href="/blog/in-context-physics/hero.webp">
+  <img src="/blog/in-context-physics/hero.webp" alt="A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances. Turn it around and it tips. The X-ray and torque arrow are annotations." width="3120" height="1668" fetchpriority="high">
+</a>
+<div class="wrap" id="top">
+  <header class="col masthead">
+    <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>All posts</a>
+    <h1>In-Context Physics</h1>
+    <p class="dek">Which end of an opaque box can a robot leave hanging off a shelf?</p>
+    <p class="byline"><b>Xingyu Dang</b> · Dec 19, 2026</p>
+  </header>
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-h">Contents</div>
+    <ol>
+      <li><a href="#overview">TL;DR</a></li>
+      <li><a href="#setup">The box</a></li>
+      <li><a href="#probing">What to measure</a></li>
+      <li><a href="#scoring">Which push to make</a></li>
+      <li><a href="#truncation">The 112-token cutoff</a></li>
+      <li><a href="#vla">VLA-lite</a></li>
+      <li><a href="#limits">Limitations</a></li>
+      <li><a href="#next">What’s next</a></li>
+    </ol>
+  </nav>
+</div>
+
+<main class="wrap">
+<div class="col">
+
+<section id="overview">
+  <div class="tldr">
+    <div class="k">TL;DR</div>
+    <p>Looking at the box won’t tell the robot where the weight sits or how slippery the bottom is. A short lift reveals the heavy end. A push tells it about friction. Each test costs something. Which one is worth paying for depends on what the robot has to do next.</p>
+    <p>We trained language models to make that choice in MuJoCo. Compared with a controller that sought the most information about the box, <strong>they scored higher while estimating the physics less accurately.</strong> They also learned to pick a good push from fewer examples when we asked them to predict where the box would stop.</p>
+  </div>
+
+  <div class="teaser">
+    <a class="tcard" href="#probing">
+      <div class="tk">Probing</div>
+      <div class="tq">How often did the models beat system identification?</div>
+      <div class="tn">100<small>/</small>100</div>
+      <div class="ts">Mean utility comparisons across 20 models and 5 splits, with 3 seeds per model.</div>
+    </a>
+    <a class="tcard" href="#scoring">
+      <div class="tk">Action scoring</div>
+      <div class="tq">How much did predicting the next observation help?</div>
+      <div class="tn">+43.8 <small>pp</small></div>
+      <div class="ts">OOD slide success on OLMo and Llama, pooling runs with 1,200 and 1,600 episodes at a learning rate of 0.0003.</div>
+    </a>
+    <a class="tcard" href="#truncation">
+      <div class="tk">A mistake</div>
+      <div class="tq">How many lift prompts kept the wrist torque?</div>
+      <div class="tn">0<small>/</small>24</div>
+      <div class="ts">Qwen3-4B on OOD Physics with our original 112-token limit.</div>
+    </a>
+  </div>
+</section>
+
+<section id="setup">
+  <h2>The same box, three jobs</h2>
+  <p>In <strong>PandaBoxEnv</strong>, a simulated Franka Panda arm handles boxes that look identical. In the main benchmark, Gen2, we vary the center of mass and the friction against the table. The controller gets the goal, the starting pose and the price of a probe. It can push, lift or skip the measurement.</p>
+  <ul class="tight">
+    <li><strong>Slide.</strong> Choose a speed that brings the box to rest in a narrow band. During a test push, the arm measures the force at its wrist and how far the box moves.</li>
+    <li><strong>Overhang.</strong> Balance the box on the edge of a shelf for two seconds. The torque on the wrist during a lift tells the arm which end to turn inward.</li>
+    <li><strong>Safe place.</strong> Put the box in a wider target. If the same placement works regardless of which end is heavier, the arm can save the cost of a lift.</li>
+  </ul>
+  <p>We score each episode by <strong>net utility</strong>. A success earns one point. We subtract the cost of each probe, even if the task fails. <strong>We never reset the box after a probe.</strong> If the test push moves it toward the target, the final push has less distance to cover.</p>
+
+  <figure id="method">
+    <a href="/blog/in-context-physics/method.webp">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/method.webp" width="1480" height="2940">
+        <img src="/blog/in-context-physics/method.webp" width="3040" height="1910" loading="lazy" alt="The controller chooses a probe, reads the resulting motion and wrist force, ranks possible push speeds, then acts from the new position.">
+      </picture>
+    </a>
+    <figcaption><b>How a slide works.</b> This schematic uses a shortened instruction and recorded sensor readings from a Gen2 OOD slide. The rankings are illustrative. We tested the dashed path through the compiled physics bank separately.</figcaption>
+  </figure>
+
+  <p>We fitted low-rank adapters (LoRA) to language models including Qwen, Llama and OLMo. The text models read the displacement and wrist measurements as numbers in the prompt. That’s the “in-context” part. The weights stay fixed as the model finds out about the particular box in front of it. We also tested a <a href="#vla">vision-language model</a> with rendered images.</p>
+  <p>We pre-registered four test sets. Core ID uses familiar conditions. Anti-Shortcut varies the cost or tolerance so the task name alone can mislead. The out-of-distribution (OOD) tests cover held-out physical values (OOD Physics) and a mix of changes (OOD Mixed). We added a fifth set, Hard Anti-Routing, after the fact to test expensive probes and wide tolerances.</p>
+</section>
+
+<section id="probing">
+  <h2>Which measurement would change the decision?</h2>
+  <p>Our system identification (SysID) baseline chooses the probe expected to reduce uncertainty about the box the most. The Bayesian planner uses the <strong>value of information</strong> (VOI). It estimates how much a reading would improve its chance of success. If even the best probe costs more than it’s worth, the planner skips it.</p>
+
+  <figure class="trailer" id="episodes">
+    <div class="episodes">
+      <div class="card">
+        <video src="/blog/in-context-physics/overhang.mp4" poster="/blog/in-context-physics/overhang-poster.jpg" width="1920" height="1080" muted autoplay loop playsinline controls preload="metadata" aria-label="Overhang replay. Without probing the box tips. SysID pushes and lifts. Bayes-VOI balances the box with just a lift."></video>
+      </div>
+      <div class="card">
+        <video src="/blog/in-context-physics/slide.mp4" poster="/blog/in-context-physics/slide-poster.jpg" width="1920" height="1080" muted autoplay loop playsinline controls preload="metadata" aria-label="Slide replay. The passive controller overshoots. SysID pushes and lifts. Bayes-VOI uses only a push to reach the target."></video>
+      </div>
+    </div>
+    <figcaption><b>Overhang and slide.</b> These MuJoCo replays show reference planners in Gen3, which also hides mass and allows two probes. In each clip the passive planner misses, SysID pushes and lifts, and Bayes-VOI succeeds with just the measurement the task calls for. The center-of-mass marker is for the viewer.</figcaption>
+  </figure>
+
+  <p>Could a language model learn this trade-off from text alone? We trained 20 backbones on 2,000 Gen2 episodes each, using 192 tokens and no external physics engine in the controller. We averaged three training seeds per backbone. <strong>Every backbone earned higher net utility than SysID on every split.</strong></p>
+  <p>On the 72 OOD Physics episodes, the models scored 0.645 to 0.761 against SysID’s 0.642. Yet their combined error on center of mass and friction was <strong>37–56% higher</strong>. Getting the friction right can be enough to land a slide even if the controller never finds out which end is heavier.</p>
+
+  <figure id="fig-voi">
+    <a href="/blog/in-context-physics/fig1_voi_vs_sysid_192.webp">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/fig1_voi_vs_sysid_192.webp" width="1480" height="2848">
+        <img src="/blog/in-context-physics/fig1_voi_vs_sysid_192.webp" width="3080" height="2952" loading="lazy" alt="Mean utility for the text models exceeds the orange SysID line on OOD Physics and Hard Anti-Routing. The Bayesian VOI planner scores higher still.">
+      </picture>
+    </a>
+    <figcaption><b>Figure 1.</b> Each blue point is a backbone mean. The bars show 95% bootstrap intervals. On OOD Physics, normalized mean absolute error for the two hidden parameters was 0.649–0.739 for the language models and 0.475 for SysID.</figcaption>
+  </figure>
+
+  <p>The OOD margins can be small. All the models’ intervals overlap SysID’s, and 6 of the 60 individual runs fell below it.</p>
+  <p>The cost of asking the wrong question is clearer on the 80 Hard Anti-Routing episodes. Bayes-VOI earned 0.762 in net utility against SysID’s 0.397. The language models fell in between at 0.616 to 0.699. Like Bayes-VOI, they spent just 0.063 per episode on probes, compared with 0.353 for SysID.</p>
+</section>
+
+<section id="scoring">
+  <h2>Learning where a push will stop</h2>
+  <p>Once the arm has tested the surface, it still has to pick a speed. It can predict a speed directly. Or it can score a set of candidates and choose the one most likely to land in the band. We call this second approach model predictive control (MPC).</p>
+  <p><strong>Predicting the consequences of each action helped the scorer learn from fewer examples.</strong> To see why the distinction matters, consider a push that falls just short. A failure label tells the model that the speed was wrong. The stopping position also tells it which way to adjust.</p>
+
+  <figure id="speeds">
+    <a href="/blog/in-context-physics/action-scoring.webp">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/action-scoring.webp" width="1480" height="2360">
+        <img src="/blog/in-context-physics/action-scoring.webp" width="3040" height="2320" loading="lazy" alt="MuJoCo trajectories for candidate speeds. Slow pushes fall short, fast pushes overshoot, and the middle example stops in the target band.">
+      </picture>
+    </a>
+    <figcaption><b>One OOD slide.</b> Solid lines trace simulated paths. The dashed forecasts come from a separate Bayesian model and illustrate how to compare speeds. The Qwen3-8B logs record a miss and a hit, but omit the chosen speeds and candidate scores.</figcaption>
+  </figure>
+
+  <p>We trained a baseline to score outcomes. We then added an extra prediction target, either the future observation itself or a learned representation of it. We tested these three versions on the 24 slides in OOD Physics. At our usual LoRA learning rates, MPC success rose from 14.6% to 56.0% with observation prediction and to 48.3% with latent prediction. The direct policy barely moved.</p>
+
+  <figure id="fig-scoring">
+    <a href="/blog/in-context-physics/fig2_action_scoring_pure_192.webp">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/fig2_action_scoring_pure_192.webp" width="1480" height="2920">
+        <img src="/blog/in-context-physics/fig2_action_scoring_pure_192.webp" width="3080" height="3140" loading="lazy" alt="At standard learning rates, predicting observations improved slide MPC success by 41.4 percentage points and predicting latent states by 33.7. Direct slide success changed by only 1.0 and 0.8 points.">
+      </picture>
+    </a>
+    <figcaption><b>Figure 2.</b> The original comparison at learning rates of 0.00015 or 0.0002, with 2,400 training episodes and 192 tokens. We matched the three objectives across 14 backbones and three seeds each. The friction probe measures how well a linear model can read friction from the controller’s internal state.</figcaption>
+  </figure>
+
+  <p>Then we raised the baseline’s learning rate to 0.0003. With all 2,400 episodes, the baseline closed much of the gap. In a pre-registered follow-up we compared each method at its best tested learning rate on OLMo-2-7B, Llama-3.2-3B and Qwen3-8B, with three seeds each.</p>
+  <p>On slides, the advantage for latent prediction was <strong>3.7 percentage points</strong> (95% interval −4.2 to +11.6). Predicting the next observation still helped by <strong>12.0 points</strong> (95% interval +4.6 to +19.4). Across all OOD Physics tasks, the respective gains were 0.0 and 2.8 points.</p>
+  <p>What if we kept that higher learning rate for both methods and gave them less data?</p>
+
+  <figure id="low-data">
+    <div class="fig-title"><h3 id="low-data-title">OOD slide success at a learning rate of 0.0003</h3></div>
+    <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="low-data-title">
+      <thead>
+        <tr><th scope="col">Training episodes</th><th scope="col">Score only</th><th scope="col">Predict observations</th><th scope="col">Gain (pp)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>800</td><td>6.2%</td><td>35.4%</td><td class="neg">+29.2</td></tr>
+        <tr><td>1,200</td><td>5.6%</td><td>46.5%</td><td class="neg">+41.0</td></tr>
+        <tr><td>1,600</td><td>9.7%</td><td>56.2%</td><td class="neg">+46.5</td></tr>
+      </tbody>
+    </table></div></div>
+    <figcaption><b>Table 1.</b> MPC on OLMo-2-7B and Llama-3.2-3B with three seeds each. Both controllers learn to score actions. The second also predicts the next observation. We computed paired gains in percentage points (pp) before rounding.</figcaption>
+  </figure>
+
+  <p>Pooling the 1,200- and 1,600-episode runs, observation prediction added <strong>43.8 points</strong> on slides (95% interval +37.2 to +50.3). This is the pattern we called <strong>Outcome B</strong> in our pre-registration. Tuning the learning rate closed much of the gap at full data. With fewer examples, the extra supervision still made a large difference.</p>
+</section>
+
+<section id="truncation">
+  <h2>The 112-token mistake</h2>
+  <p>Our first headline was that compiled physics tokens raised Qwen3’s success rate by 20 percentage points on Core ID. We had written a small physics program that checks how well different combinations of friction and center of mass explain a wrist reading. We fed its answers to Qwen3 as a bank of extra tokens. Compared with giving Qwen3 the readings as text, the bank also appeared to add 18.9 points on OOD Physics.</p>
+  <p><strong>We retract that claim.</strong> When we inspected the tokens the model actually saw, we found that the text baseline was missing the measurements. Our prompt put displacement, force and torque last. The input pipeline quietly cut the text at 112 tokens. The physics program read the sensors directly, before the cutoff.</p>
+
+  <figure id="fig-truncation">
+    <a href="/blog/in-context-physics/truncation.webp">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/truncation.webp" width="1480" height="1980">
+        <img src="/blog/in-context-physics/truncation.webp" width="3040" height="1796" loading="lazy" alt="The prompt ends partway through the displacement at token 112, before the force in a push or the torque in a lift. Both readings fit at 192 tokens.">
+      </picture>
+    </a>
+    <figcaption><b>Figure 3.</b> Reconstructed Qwen3-4B prompts from OOD Physics. At 112 tokens, none of the 24 pushes retained the force and none of the 24 lifts retained the torque. At 192 tokens every reading survived.</figcaption>
+  </figure>
+
+  <p>We disabled truncation, checked that each prompt fit and ran the comparison again. This time we included a third way to supply the measurements. We passed the raw numbers through the same linear projection as the bank, leaving out the physics calculation.</p>
+
+  <figure id="parity">
+    <div class="fig-title"><h3 id="parity-title">OOD Physics success with equal access to the sensors</h3></div>
+    <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="parity-title">
+      <thead>
+        <tr><th scope="col">Backbone</th><th scope="col">Full text</th><th scope="col">Physics bank</th><th scope="col">Raw sensors</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Qwen3-4B</td><td>79.6%</td><td>77.3%</td><td class="neg">86.1%</td></tr>
+        <tr><td>Qwen3-8B</td><td>80.1%</td><td>84.3%</td><td class="neg">85.6%</td></tr>
+        <tr><td>Llama-3.2-3B</td><td>84.7%</td><td>86.1%</td><td class="neg">90.3%</td></tr>
+        <tr><td>OLMo-2-7B</td><td>85.6%</td><td>86.6%</td><td class="neg">91.2%</td></tr>
+      </tbody>
+    </table></div></div>
+    <figcaption><b>Table 2.</b> The pre-registered sensor comparison at 192 tokens, with 2,000 training episodes and three seeds per backbone. Each entry is mean success on the same 72 episodes.</figcaption>
+  </figure>
+
+  <p>The large bank advantage vanished. On Qwen3-4B, full text even edged out the bank. Raw sensor projection did best on all four backbones, beating text by 5.5 to 6.5 points. Our first experiment had mostly measured whether the model could see the numbers at all. We now check that every sensor field survives tokenization for every model.</p>
+</section>
+
+<section id="vla">
+  <h2>VLA-lite with a camera and a wrist sensor</h2>
+  <p>How much does a camera tell us? In Phase 3A we gave Qwen2.5-VL-7B-Instruct RGB frames rendered by MuJoCo before and after the probe. We froze the vision encoder and trained LoRA adapters on the language model. We used 2,400 training episodes, a learning rate of 0.00015 and the same 72 OOD Physics tests.</p>
+  <p>With images alone (A0), the model succeeded 63.9% of the time. Adding wrist readings and displacement (A) raised success to 86.8%. That’s <strong>+22.9 percentage points for A − A0</strong>, passing our pre-registered threshold of +8 points.</p>
+  <p>Adding the physics bank on top (B) gave 86.8% again. The difference of 0.0 points passed our second pre-registered check, an absolute gap below 5 points. Just as in the text experiments, the bank gave no advantage over raw sensors.</p>
+  <p>We swapped in frames from other episodes to see how much the models used the camera. Success fell by 11.1 points for A0 and 2.1 for A. It stayed the same for B. Once the models had the sensor readings, changing the images mattered little. This was a small test, with one training seed for A0 and two each for A and B.</p>
+
+  <aside class="pending" id="phase-3b">
+    <div class="k">Coming soon</div>
+    <h3>VLA-lite Phase 3B</h3>
+    <p>We’ll compare predicting visual features with a joint embedding predictive architecture (JEPA) and predicting pixels directly. Results are pending publication here.</p>
+  </aside>
+</section>
+
+<section id="limits">
+  <h2>Limitations</h2>
+  <p>These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot, and the matched low-data comparison covers only two backbones.</p>
+</section>
+
+<section id="next">
+  <h2>What’s next</h2>
+  <p>We want to know how well the probe choices transfer to a different simulator task, and whether predicting consequences still helps when the object’s shape changes.</p>
+  <aside class="pending" id="robosuite">
+    <div class="k">Coming soon</div>
+    <h3>External pilot on robosuite Lift</h3>
+    <p>Does a nudge or a tug help the arm choose a grip for an object with unknown mass and friction? Results are pending publication here.</p>
+  </aside>
+  <aside class="pending" id="extension">
+    <div class="k">Coming soon</div>
+    <h3>3D extension (g3v2 and gen4)</h3>
+    <p>We’ll report how the controllers handle hidden mass, unfamiliar shapes and a placement that requires a clamp followed by a drop. Results are pending.</p>
+  </aside>
+  <aside class="pending" id="demo">
+    <div class="k">Coming soon</div>
+    <h3>Interactive demo</h3>
+    <p>Choose a push speed and see where the box stops. The interactive replay and its results are pending.</p>
+  </aside>
+</section>
+
+<footer class="foot"><a href="#top">Back to top ↑</a></footer>
+</div>
+</main>
+
+<script>
+  // contents: the section being read is marked, and the rail beside the list is filled down to it
+  (function () {
+    const toc = document.querySelector('.toc'), ol = toc && toc.querySelector('ol'), banner = document.querySelector('.post-banner');
+    if (!ol) return;
+    const links = [...ol.querySelectorAll('a')], secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+    const mark = () => {
+      const fixed = getComputedStyle(toc).position === 'fixed', top = Math.max(96, banner ? banner.getBoundingClientRect().bottom + 32 : 0);
+      toc.style.top = fixed ? top + 'px' : ''; toc.style.maxHeight = fixed ? (innerHeight - top - 32) + 'px' : '';
+      let at = 0; const y = innerHeight * 0.3;
+      secs.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= y) at = i; });
+      if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight) at = links.length - 1;
+      links.forEach((a, i) => {
+        a.classList.toggle('active', i === at);
+        a.classList.toggle('read', i < at);
+        if (i === at) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+      ol.style.setProperty('--p0', links[at].offsetTop + 'px'); ol.style.setProperty('--p1', links[at].offsetHeight + 'px');
+    };
+    let pending = false;
+    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; mark(); }); } }, { passive: true });
+    addEventListener('resize', mark); addEventListener('load', mark); mark();
+  })();
+
+  // Keep the poster and playback controls available to readers who prefer reduced motion.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const replays = document.querySelectorAll('.episodes video');
+  const playback = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= 0.4) entry.target.play().catch(() => {});
+      else entry.target.pause();
+    }
+  }, { threshold: 0.4 });
+
+  function setPlayback() {
+    playback.disconnect();
+    for (const video of replays) {
+      video.autoplay = !reducedMotion.matches;
+      if (reducedMotion.matches) video.pause();
+      else playback.observe(video);
+    }
+  }
+  reducedMotion.addEventListener('change', setPlayback);
+  setPlayback();
+</script>
+</body>
+</html>
