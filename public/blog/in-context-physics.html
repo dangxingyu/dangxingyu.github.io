@@ -87,6 +87,7 @@ h1 { font-size: clamp(32px, 5.4vw, 42px); line-height: 1.14; letter-spacing: -0.
 /* prose */
 main section { padding-top: 8px; }
 h2 { font-size: 25px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 60px 0 0; text-wrap: balance; }
+section > h3 { margin: 36px 0 0; font-size: 20px; line-height: 1.35; color: var(--ink); font-weight: 600; text-wrap: balance; }
 p { margin: 16px 0 0; text-wrap: pretty; }
 strong { color: var(--ink); font-weight: 600; }
 ul.tight { margin: 14px 0 0; padding-left: 20px; }
@@ -108,6 +109,7 @@ table.data tr:last-child td { border-bottom: 0; }
 table.data th { font-weight: 700; color: var(--ink); font-size: 13px; }
 table.data th:first-child, table.data td:first-child { text-align: left; }
 table.data td.neg { color: var(--ink); font-weight: 700; }
+#ood-curve .ci { display: block; color: var(--muted); font-size: .9em; }
 /* results table: heavy rules at top and bottom, the way the paper sets it */
 .tbl table.data { font-size: 15px; }
 .tbl table.data thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule-2); }
@@ -161,8 +163,8 @@ figure a, .post-banner { cursor: zoom-in; }
   .tbl table.data th, .tbl table.data td { padding: 9px 7px; }
   .tbl table.data td:first-child { white-space: normal; min-width: 92px; }
   .tbl table.data th { white-space: normal; vertical-align: bottom; }
-  :is(#low-data, #robosuite, #extension) table.data td:first-child { min-width: 0; }
-  :is(#low-data, #robosuite, #extension) table.data :is(th, td) { padding-inline: 3px; }
+  :is(#fixed-probe, #low-data, #ood-curve, #robosuite, #extension) table.data td:first-child { min-width: 0; }
+  :is(#fixed-probe, #low-data, #ood-curve, #robosuite, #extension) table.data :is(th, td) { padding-inline: 3px; }
 }
 @media (min-width: 900px) {
   figure, .teaser { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); }
@@ -275,8 +277,8 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
       <span lang="zh">我们在 MuJoCo 中训练语言模型来做这个选择。在只允许探测一次的任务中，我们把模型与一个追求最大信息增益的控制器做了比较。<strong>语言模型对物理参数的估计误差更大，净效用却更高。</strong>如果训练时还要求模型预测盒子会停在哪里，它用更少的样本就能学会选对速度。</span>
     </p>
     <p>
-      <span lang="en">On robosuite Lift, the models usually chose the right probe. They struggled to use the reading when the force fell outside the training range.</span>
-      <span lang="zh">在 robosuite Lift 上，模型通常能选对探测动作。但一旦测到的力超出训练范围，模型就很难根据读数做出正确的决定。</span>
+      <span lang="en">On robosuite Lift, all 13 models beat both skipping the probe and SysID on the revised Hard Anti-Routing split. On OOD Physics, all 13 still trailed SysID.</span>
+      <span lang="zh">在 robosuite Lift 更新后的 Hard Anti-Routing 测试集上，13 个模型都胜过了不探测的基线和 SysID。但在 OOD Physics 上，13 个模型仍都落后于 SysID。</span>
     </p>
   </div>
 
@@ -418,6 +420,32 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
     <span lang="en">Did the models need labels for the hidden physics? We repeated the comparison without that auxiliary supervision. Averaged over three seeds, <strong>15/15 backbones beat SysID</strong> in net utility on both OOD Physics and Hard Anti-Routing.</span>
     <span lang="zh">训练时一定要告诉模型隐藏的物理参数吗？我们去掉这项辅助监督，重新做了比较。按三个随机种子的平均净效用计算，<strong>15/15 个骨干模型</strong>在 OOD Physics 和 Hard Anti-Routing 上都胜过了 SysID。</span>
   </p>
+
+  <h3 id="choosing-the-probe"><span lang="en">Is choosing the probe better than always using the best probe?</span><span lang="zh">按任务选择探测动作，能胜过固定用效果最好的那一种吗？</span></h3>
+  <p>
+    <span lang="en">We added a baseline on 2D Gen2. We compared always pushing with always lifting on a development set. Pushing earned higher net utility, so the fixed baseline pushed on every test episode. <strong>Choosing whether to push, lift or skip (LLM-VOI) beat always pushing on all 5 splits.</strong></span>
+    <span lang="zh">我们在 2D Gen2 上加了一条基线。先在开发集上比较每次都试推和每次都试提，试推的净效用更高，于是这条基线在测试时一律试推。<strong>让模型根据任务选择试推、试提或跳过探测（LLM-VOI），在 5 个测试集上都比每次试推的净效用更高。</strong></span>
+  </p>
+
+  <figure id="fixed-probe">
+    <div class="fig-title"><h3 id="fixed-probe-title"><span lang="en">Mean net utility across 10 backbones · 192 tokens</span><span lang="zh">10 个骨干模型的平均净效用 · 192 个 token</span></h3></div>
+    <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="fixed-probe-title">
+      <thead>
+        <tr><th scope="col"><span lang="en">Split</span><span lang="zh">测试集</span></th><th scope="col"><span lang="en">LLM-VOI</span><span lang="zh">LLM-VOI</span></th><th scope="col"><span lang="en">Always push</span><span lang="zh">一律试推</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Core ID</td><td>0.845</td><td>0.641</td></tr>
+        <tr><td>Anti-Shortcut</td><td>0.798</td><td>0.535</td></tr>
+        <tr><td>OOD Physics</td><td>0.663</td><td>0.518</td></tr>
+        <tr><td>OOD Mixed</td><td>0.686</td><td>0.483</td></tr>
+        <tr><td>Hard Anti-Routing</td><td>0.599</td><td>0.282</td></tr>
+      </tbody>
+    </table></div></div>
+    <figcaption>
+      <span lang="en">On each split, LLM-VOI won on 10/10 backbones in the table. Expanding the comparison to 6 model families gave the same result on 15/15 backbones.</span>
+      <span lang="zh">表中每个测试集上，LLM-VOI 都在 10/10 个骨干模型上胜出。扩展到 6 个模型家族后，每个测试集上仍是 15/15 个模型胜出。</span>
+    </figcaption>
+  </figure>
 </section>
 
 <section id="scoring">
@@ -525,6 +553,41 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
     <span lang="en">Our earlier +43.8 pp estimate for observation prediction pooled the 1,200- and 1,600-episode runs on just two backbones, OLMo-2-7B and Llama-3.2-3B, at a fixed learning rate of 0.0003. The gains in the broader comparison are smaller. We still see <strong>Outcome B</strong>. Tuning closed much of the gap at full data, but prediction helped the scorer learn from fewer examples.</span>
     <span lang="zh">之前观测预测的 +43.8 pp 增幅来自两个骨干模型 OLMo-2-7B 和 Llama-3.2-3B。当时学习率固定为 0.0003，统计时合并了 1,200 和 1,600 个训练回合的结果。扩大比较范围后，增幅变小了，结论仍符合预注册的<strong>结果 B（Outcome B）</strong>。用足训练数据时，调学习率就能缩小大部分差距。数据少时，预测观测值能让模型用更少的样本学会给动作打分。</span>
   </p>
+
+  <h3 id="training-size"><span lang="en">How long does the advantage last on OOD Physics?</span><span lang="zh">在 OOD Physics 上，优势能持续到多少个训练回合？</span></h3>
+  <p>
+    <span lang="en">For this follow-up on 2D Gen2, we kept the same six backbones at every training size. For each method, we picked the learning rate that gave the highest Core ID success on that backbone. Here we measure success across <strong>all OOD Physics tasks</strong>. Table 1 above covers OOD slides alone.</span>
+    <span lang="zh">这次在 2D Gen2 上，我们固定使用同样的六个骨干模型，改变训练回合数。对每个骨干模型，我们分别选取两种方法在 Core ID 上成功率最高的学习率。这里看的是<strong>整个 OOD Physics 测试集</strong>的成功率，上面的表 1 只看 OOD 滑动任务。</span>
+  </p>
+
+  <figure id="ood-curve">
+    <div class="fig-title"><h3 id="ood-curve-title"><span lang="en">Success gain from observation prediction at each method’s best learning rate</span><span lang="zh">各用最佳学习率时，预测观测值带来的成功率增幅</span></h3></div>
+    <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="ood-curve-title">
+      <thead>
+        <tr><th scope="col"><span lang="en">Episodes</span><span lang="zh">训练回合数</span></th><th scope="col"><span lang="en">Core ID (pp)</span><span lang="zh">Core ID (pp)</span></th><th scope="col"><span lang="en">OOD Physics (pp)</span><span lang="zh">OOD Physics (pp)</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>800</td><td>+25.43<span class="ci">[+24.42, +26.47]</span></td><td>+15.86<span class="ci">[+14.04, +17.59]</span></td></tr>
+        <tr><td>1,000</td><td>+14.06<span class="ci">[+6.16, +21.96]</span></td><td>+11.11<span class="ci">[+7.06, +15.05]</span></td></tr>
+        <tr><td>1,200</td><td>+14.32<span class="ci">[+7.75, +18.78]</span></td><td>+5.17<span class="ci">[+1.89, +8.37]</span></td></tr>
+        <tr><td>1,400</td><td>+17.01<span class="ci">[+5.56, +28.47]</span></td><td>+10.19<span class="ci">[+1.16, +18.99]</span></td></tr>
+        <tr><td>1,600</td><td>+8.42<span class="ci">[+2.05, +14.24]</span></td><td>+0.77<span class="ci">[−5.67, +5.98]</span></td></tr>
+      </tbody>
+    </table></div></div>
+    <figcaption>
+      <span lang="en">Brackets show 95% confidence intervals. <b>The 1,400-episode estimate uses only seed 0.</b> More seeds are running.</span>
+      <span lang="zh">方括号内为 95% 置信区间。<b>训练 1,400 个回合的结果目前只来自种子 0。</b>其他种子的实验仍在进行。</span>
+    </figcaption>
+  </figure>
+
+  <p>
+    <span lang="en">On the slide task within Core ID, the gains were +38.54 pp [+19.27, +56.51] at 1,000 episodes and +43.75 pp [+16.67, +69.27] at 1,400.</span>
+    <span lang="zh">单看 Core ID 中的滑动任务，训练 1,000 个回合时，成功率增幅为 +38.54 pp [+19.27, +56.51]，训练 1,400 个回合时为 +43.75 pp [+16.67, +69.27]。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>The OOD gain held through 1,400 episodes.</strong> At 1,600 episodes it was +0.77 pp [−5.67, +5.98], statistically indistinguishable from zero. Core ID still showed a gain at that point.</span>
+    <span lang="zh"><strong>训练到 1,400 个回合时，OOD 上仍有收益。</strong>到了 1,600 个回合，增幅为 +0.77 pp [−5.67, +5.98]，与零没有显著差异。此时 Core ID 上仍有提升。</span>
+  </p>
 </section>
 
 <section id="truncation">
@@ -624,40 +687,37 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
 <section id="robosuite">
   <h2><span lang="en">Partial transfer to robosuite Lift</span><span lang="zh">迁移到 robosuite Lift 的效果有限</span></h2>
   <p>
-    <span lang="en">In this external pilot, the arm could nudge or tug an object before deciding whether to lift it. Mass and friction were hidden, and a tight grip could crush a fragile object. We trained four language model backbones on 800 episodes each, with three seeds per backbone.</span>
-    <span lang="zh">在这项外部基准的初步实验中，机械臂可以先轻推或轻拉物体，再决定是否提起。物体的质量和摩擦系数未知，夹得太紧可能压坏易碎物体。我们在四个语言模型上做了实验，每个模型用 800 个回合训练，每个设置用三个随机种子。</span>
+    <span lang="en">In robosuite Lift, the arm can nudge or tug an object before lifting it. Mass and friction are hidden, and a tight grip can crush a fragile object. In the expanded v2 test, we trained <strong>13 backbones on 2,400 episodes each, with 3 seeds per backbone</strong>.</span>
+    <span lang="zh">在 robosuite Lift 中，机械臂可以先轻推或轻拉物体，再决定是否提起。物体的质量和摩擦系数未知，夹得太紧可能压坏易碎物体。在扩大规模的 v2 实验中，我们训练了 <strong>13 个骨干模型，每个模型用 2,400 个回合、3 个随机种子</strong>。</span>
   </p>
   <p>
-    <span lang="en">Across the four splits, <strong>the models matched Bayes-VOI’s probe choice 90–100% of the time</strong>, including when to skip. All four backbone means beat SysID on Core ID, Anti-Shortcut and Hard Anti-Routing (Hard AR).</span>
-    <span lang="zh">在四个测试集上，<strong>模型与 Bayes-VOI 的探测决策一致率为 90–100%</strong>，其中也包括跳过探测的情况。在 Core ID、Anti-Shortcut 和 Hard Anti-Routing（Hard AR）上，四个骨干模型各自的平均净效用都高于 SysID。</span>
+    <span lang="en">In the original 800-episode pilot, skipping every probe was Bayes-optimal on Hard Anti-Routing (Hard AR). We revised this split so that probing sometimes pays. <strong>13/13 backbones beat both Passive and SysID</strong> on the revised split. Mean net utility was +0.747 [+0.737, +0.756].</span>
+    <span lang="zh">最初用 800 个回合训练时，Hard Anti-Routing（Hard AR）测试集上的贝叶斯最优策略是每次都跳过探测。我们调整了这个测试集，让探测在部分情形下值得做。调整后，<strong>13/13 个骨干模型都胜过了不探测的基线（Passive）和 SysID</strong>，平均净效用为 +0.747 [+0.737, +0.756]。</span>
   </p>
 
-  <figure>
-    <div class="fig-title"><h3 id="lift-title"><span lang="en">Mean net utility on robosuite Lift</span><span lang="zh">robosuite Lift 上的平均净效用</span></h3></div>
+
+  <figure id="lift-follow-up">
+    <div class="fig-title"><h3 id="lift-title"><span lang="en">Mean net utility on robosuite Lift v2</span><span lang="zh">robosuite Lift v2 上的平均净效用</span></h3></div>
     <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="lift-title">
       <thead>
         <tr><th scope="col"><span lang="en">Split</span><span lang="zh">测试集</span></th><th scope="col"><span lang="en">Passive</span><span lang="zh">不探测</span></th><th scope="col"><span lang="en">SysID</span><span lang="zh">SysID</span></th><th scope="col"><span lang="en">Bayes-VOI</span><span lang="zh">Bayes-VOI</span></th><th scope="col"><span lang="en">LLMs</span><span lang="zh">语言模型</span></th></tr>
       </thead>
       <tbody>
-        <tr><td>Core ID</td><td>0.767</td><td>0.721</td><td>0.761</td><td>0.737–0.773</td></tr>
-        <tr><td>Anti-Shortcut</td><td>0.933</td><td>0.667</td><td>0.933</td><td>0.883–0.911</td></tr>
-        <tr><td>Hard AR</td><td>0.750</td><td>0.600</td><td>0.750</td><td>0.750</td></tr>
-        <tr><td>OOD Physics</td><td>0.633</td><td>0.804</td><td>0.774</td><td>0.534–0.555</td></tr>
+        <tr><td>Core ID</td><td>0.783</td><td>0.721</td><td>0.761</td><td>0.762</td></tr>
+        <tr><td>Anti-Shortcut</td><td>0.950</td><td>0.667</td><td>0.950</td><td>0.936</td></tr>
+        <tr><td>Hard AR</td><td>0.667</td><td>0.633</td><td>0.767</td><td>0.747</td></tr>
+        <tr><td>OOD Physics</td><td>0.633</td><td>0.804</td><td>0.774</td><td>0.705</td></tr>
       </tbody>
     </table></div></div>
     <figcaption>
-      <span lang="en"><b>Table 3.</b> All controllers faced the same 60 episodes per split. The last column gives the range of three-seed means for Qwen3-0.6B, Llama-3.2-3B, Qwen3-4B and OLMo-2-7B.</span>
-      <span lang="zh"><b>表 3。</b>每个测试集上，所有控制器都在相同的 60 个回合中接受测试。最后一列列出 Qwen3-0.6B、Llama-3.2-3B、Qwen3-4B 和 OLMo-2-7B 各自用三个随机种子所得均值的范围。</span>
+      <span lang="en"><b>Table 3.</b> All controllers faced the same 60 episodes per split. The last column averages the 13 backbone means. Each mean uses 3 seeds.</span>
+      <span lang="zh"><b>表 3。</b>在每个测试集上，所有控制器都用相同的 60 个回合评估。最后一列先对每个骨干模型的 3 个种子取平均，再对 13 个模型取平均。</span>
     </figcaption>
   </figure>
 
   <p>
-    <span lang="en">Why did all 12 runs get exactly 75% on Hard AR? Skipping every probe was Bayes-optimal. Probes cost too much on fragile objects and were unnecessary on sturdy ones. The models varied their final action with the crush limit, matching Bayes-VOI and Passive on all 60 episodes. This split tests whether the controller can abstain from costly probes.</span>
-    <span lang="zh">为什么 12 次训练在 Hard AR 上的成功率恰好都是 75%？每次都跳过探测就是贝叶斯最优策略。对易碎物体，探测代价太高。对结实的物体，探测又没有必要。模型会根据物体能承受的最大夹力调整最终动作，在全部 60 个回合中都与 Bayes-VOI 和不做探测的基线（Passive）一致。这个测试集考察的是控制器能否放弃代价高昂的探测。</span>
-  </p>
-  <p>
-    <span lang="en"><strong>OOD Physics was the only split where probing beat Passive.</strong> Here the models matched Bayes-VOI’s probe choice 90.0–96.1% of the time, yet scored 0.25–0.27 below SysID in net utility. The failure came after the tug. Wrist forces reached −16.5 N, outside the training range of −12.5 to −6.2 N. The models failed to extrapolate from those readings. On fragile objects they probed, accuracy was 49.5–56.1%, against 83.5–86.0% for Bayes-VOI.</span>
-    <span lang="zh"><strong>只有在 OOD Physics 上，探测才能胜过 Passive。</strong>在这里，模型选择的探测动作与 Bayes-VOI 的一致率为 90.0–96.1%，净效用却比 SysID 低 0.25–0.27。问题出在轻拉之后。腕部测得的力达到 −16.5 N，超出了训练时 −12.5 到 −6.2 N 的范围。模型没能根据这些读数正确外推。在探测过的易碎物体上，模型的准确率为 49.5–56.1%，Bayes-VOI 则为 83.5–86.0%。</span>
+    <span lang="en"><strong>On OOD Physics, all 13 backbones still trailed SysID.</strong> Mean net utility was +0.705 [+0.684, +0.723], compared with +0.804 for SysID. Still, 12/13 backbones beat Passive (+0.633). In the 800-episode pilot, the models struggled to use wrist forces outside the training range, and their mean utilities ranged from +0.534 to +0.555.</span>
+    <span lang="zh"><strong>在 OOD Physics 上，13 个骨干模型仍都落后于 SysID。</strong>模型的平均净效用为 +0.705 [+0.684, +0.723]，SysID 为 +0.804。不过，已有 12/13 个骨干模型胜过了 Passive（+0.633）。在最初用 800 个回合训练的实验中，模型很难利用超出训练范围的腕部受力读数，各模型的平均净效用只有 +0.534 到 +0.555。</span>
   </p>
 </section>
 
@@ -732,11 +792,6 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
 
 <section id="next">
   <h2><span lang="en">What’s next</span><span lang="zh">下一步</span></h2>
-  <aside class="pending" id="lift-follow-up">
-    <div class="k"><span lang="en">Results pending</span><span lang="zh">结果待公布</span></div>
-    <h3><span lang="en">robosuite Lift with 2,400 training episodes</span><span lang="zh">robosuite Lift 的后续实验（2,400 个训练回合）</span></h3>
-    <p><span lang="en">Can more training data help the arm use wrist forces outside the range it saw in training?</span><span lang="zh">增加训练数据后，机械臂能否更好地利用超出训练范围的腕部受力读数？</span></p>
-  </aside>
   <aside class="pending" id="demo">
     <div class="k"><span lang="en">Coming soon</span><span lang="zh">即将上线</span></div>
     <h3><span lang="en">Interactive demo</span><span lang="zh">交互演示</span></h3>
@@ -744,6 +799,7 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
   </aside>
 </section>
 
+<p class="byline"><span lang="en"><b>Dec 20, 2026 · v7</b> · Added the fixed-probe baseline and the six-backbone learning curve. Expanded robosuite Lift to 13 backbones.</span><span lang="zh"><b>2026 年 12 月 20 日 · v7</b> · 新增固定探测基线和六个骨干模型的学习曲线，robosuite Lift 实验扩展到 13 个骨干模型。</span></p>
 <p class="byline"><span lang="en"><b>Dec 20, 2026 · v6</b> · Added d58 results for 2D and 3D and <a href="#lr-correction">corrected the 1,600-episode estimate</a>.</span><span lang="zh"><b>2026 年 12 月 20 日 · v6</b> · 补充 d58 的 2D 和 3D 结果，<a href="#lr-correction">更正训练 1,600 个回合时的增幅</a>。</span></p>
 
 <footer class="foot"><a href="#top"><span lang="en">Back to top ↑</span><span lang="zh">回到顶部 ↑</span></a></footer>
