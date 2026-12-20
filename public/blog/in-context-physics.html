@@ -419,6 +419,10 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
     <span lang="en">The cost of asking the wrong question is clearer on the 80 Hard Anti-Routing episodes. Bayes-VOI earned 0.762 in net utility against SysID’s 0.397. The language models fell in between at 0.616 to 0.699. Like Bayes-VOI, they spent just 0.063 per episode on probes, compared with 0.353 for SysID.</span>
     <span lang="zh">在 Hard Anti-Routing 的 80 个回合中，选错测量的代价更明显。Bayes-VOI 的净效用为 0.762，SysID 为 0.397。语言模型介于两者之间，为 0.616 到 0.699。语言模型和 Bayes-VOI 每回合的平均探测开销都只有 0.063，SysID 则为 0.353。</span>
   </p>
+  <p>
+    <span lang="en">Did the models need labels for the hidden physics? We repeated the comparison without that auxiliary supervision. Averaged over three seeds, <strong>15/15 backbones beat SysID</strong> in net utility on both OOD Physics and Hard Anti-Routing.</span>
+    <span lang="zh">训练时一定要告诉模型隐藏的物理参数吗？我们去掉这项辅助监督，重新做了比较。按三个随机种子的平均净效用计算，<strong>15/15 个骨干模型</strong>在 OOD Physics 和 Hard Anti-Routing 上都胜过了 SysID。</span>
+  </p>
 </section>
 
 <section id="scoring">
@@ -499,12 +503,20 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
   </figure>
 
   <p>
-    <span lang="en">At 800 episodes the baseline (<code>no_wm</code>) stayed collapsed across all five learning rates. Even its best slide success ranged from 5.6% to 10.4%. Observation prediction helped on all four backbones. At 1,200 episodes the baseline recovered on 4 of 10 backbones, each at a narrow peak of 0.0005 or 0.0007. On the other six it stayed collapsed at every rate we tried.</span>
-    <span lang="zh">只有 800 个训练回合时，无论用五个学习率中的哪一个，基线（<code>no_wm</code>）的成功率都很低。各模型在滑动任务上的最高成功率也只有 5.6% 到 10.4%。预测观测值对四个模型都有帮助。训练回合数增至 1,200 后，10 个模型中有 4 个的基线成功率回升了，但峰值只出现在 0.0005 或 0.0007 附近很窄的范围内。其余六个模型的基线在所有测试过的学习率下都没能恢复。</span>
+    <span lang="en">We expected the model to benefit from predicting the next observation by 600 training episodes. <strong>That pre-registered prediction failed (P-D55-2).</strong> At a learning rate of 0.0003, all three methods struggled on OOD slides. Success rates were 5.6–12.5% at 400 episodes and 5.6–13.9% at 600. The advantage emerged between 600 and 800 episodes in these tests.</span>
+    <span lang="zh"><strong>我们预计，训练 600 个回合后，预测观测值就能带来提升。这项预注册预测未通过检验（P-D55-2）。</strong>学习率为 0.0003 时，三种方法在 OOD 滑动任务上的成功率都很低。训练 400 个回合时，成功率为 5.6–12.5%，600 个回合时为 5.6–13.9%。在这组实验中，优势出现在 600 到 800 个训练回合之间。</span>
   </p>
   <p>
-    <span lang="en">Our earlier +43.8 pp estimate pooled the 1,200- and 1,600-episode runs on just two backbones, OLMo-2-7B and Llama-3.2-3B, at a fixed learning rate of 0.0003. The gains in the broader comparison are smaller. We still see <strong>Outcome B</strong>. Tuning closed much of the gap at full data, but prediction helped the scorer learn from fewer examples.</span>
-    <span lang="zh">之前的 +43.8 pp 来自两个骨干模型 OLMo-2-7B 和 Llama-3.2-3B。当时学习率固定为 0.0003，统计时合并了 1,200 和 1,600 个训练回合的结果。扩大比较范围后，增幅变小了，结论仍符合预注册的<strong>结果 B（Outcome B）</strong>。用足训练数据时，调学习率就能缩小大部分差距。数据少时，预测观测值能让模型用更少的样本学会给动作打分。</span>
+    <span lang="en">At 800 episodes the baseline (<code>no_wm</code>) stayed collapsed across all five learning rates. Even its best slide success ranged from 5.6% to 10.4%. Observation prediction helped on all four backbones. At 1,200 episodes the baseline recovered on 4 of 10 backbones, each at a narrow peak of 0.0005 or 0.0007. The other six stayed near the floor. At 1,200 episodes, d56 completed the last three baseline tests at 0.0005. The d57 learning-rate sweep now has no gaps, and its conclusion holds.</span>
+    <span lang="zh">只有 800 个训练回合时，无论用五个学习率中的哪一个，基线（<code>no_wm</code>）的成功率都很低。各模型在滑动任务上的最高成功率也只有 5.6% 到 10.4%。预测观测值对四个模型都有帮助。训练回合数增至 1,200 后，10 个模型中有 4 个的基线成功率回升了，但峰值只出现在 0.0005 或 0.0007 附近很窄的范围内。其余六个模型的基线成功率始终很低。d56 补做了训练 1,200 个回合、学习率为 0.0005 的最后三组基线实验。至此，d57 的学习率扫描已完整，结论不变。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>When both methods used 0.0003</strong> at 1,200 episodes, SIGReg improved OOD slide success over <code>no_wm</code> by <strong>+39.58 pp</strong> [+35.07, +43.86] across 12 backbones and 36 pairs (P-D56-C2a). With each method at its best rate, the SIGReg estimate on four backbones was +15.28 pp [−0.69, +30.56]. The comparisons cover different backbones, and tuning each method separately lets the baseline recover where a higher rate helps.</span>
+    <span lang="zh">训练 1,200 个回合，<strong>两种方法的学习率都固定为 0.0003</strong> 时，SIGReg 相对 <code>no_wm</code> 的 OOD 滑动成功率增幅为 <strong>+39.58 pp</strong> [+35.07, +43.86]，共 12 个骨干模型、36 对实验（P-D56-C2a）。各自选用最佳学习率时，在四个骨干模型上测得的 SIGReg 增幅为 +15.28 pp [−0.69, +30.56]。两组实验覆盖的模型不同，而且分别调参后，部分模型的基线能在更高的学习率下恢复。</span>
+  </p>
+  <p>
+    <span lang="en">Our earlier +43.8 pp estimate for observation prediction pooled the 1,200- and 1,600-episode runs on just two backbones, OLMo-2-7B and Llama-3.2-3B, at a fixed learning rate of 0.0003. The gains in the broader comparison are smaller. We still see <strong>Outcome B</strong>. Tuning closed much of the gap at full data, but prediction helped the scorer learn from fewer examples.</span>
+    <span lang="zh">之前观测预测的 +43.8 pp 增幅来自两个骨干模型 OLMo-2-7B 和 Llama-3.2-3B。当时学习率固定为 0.0003，统计时合并了 1,200 和 1,600 个训练回合的结果。扩大比较范围后，增幅变小了，结论仍符合预注册的<strong>结果 B（Outcome B）</strong>。用足训练数据时，调学习率就能缩小大部分差距。数据少时，预测观测值能让模型用更少的样本学会给动作打分。</span>
   </p>
 </section>
 
@@ -559,6 +571,10 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
   <p>
     <span lang="en">The large bank advantage vanished. On Qwen3-4B, full text even edged out the bank. Raw sensor projection did best on all four backbones, beating text by 5.5 to 6.5 points. Our first experiment had mostly measured whether the model could see the numbers at all. We now check that every sensor field survives tokenization for every model.</span>
     <span lang="zh">物理特征库原先的明显优势消失了。在 Qwen3-4B 上，完整文本的表现甚至略好一些。直接投影原始读数在四个骨干模型上都表现最好，比文本高出 5.5 到 6.5 个百分点。第一次实验主要测到的其实是模型能不能看到这些数字。现在我们会逐个模型检查，确保分词后每个传感器字段都还在。</span>
+  </p>
+  <p>
+    <span lang="en">The wider comparison at 192 tokens gave the same result. On OOD Physics, projecting raw readings beat the bank in <strong>15/15 comparisons</strong> across backbones and training conditions, 12/12 with auxiliary physics labels and 3/3 without them.</span>
+    <span lang="zh">我们把输入上限保持在 192 个 token，扩大了 OOD Physics 上的比较范围。按骨干模型和训练条件分别统计，直接投影原始读数<strong>在所有对照中都胜过了物理特征库（15/15）</strong>。有物理参数辅助标签时为 12/12，去掉这些标签后为 3/3。</span>
   </p>
 </section>
 
@@ -677,12 +693,16 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
     <span lang="zh">学习率统一为 0.0003 后（五个骨干模型，13 对实验），两种预测目标都没有显示出明确收益。预测观测值时，盒子和圆柱体上的成功率变化分别为 +2.18 和 −2.44 个百分点。用 SIGReg 时，变化分别为 −1.54 和 +0.38 个百分点。四个区间都包含零。</span>
   </p>
   <p>
-    <span lang="en"><strong>With 1,200 episodes, observation prediction helped on g3v2.</strong> In the pre-registered low-data test, we let each method use its best learning rate among 0.0003, 0.0005 and 0.0007. Across three backbones and six pairs of runs, success rose by <strong>+13.6 pp</strong> [+2.77, +24.72] on boxes and <strong>+10.6 pp</strong> [+3.05, +18.61] on cylinders.</span>
-    <span lang="zh"><strong>只用 1,200 个回合训练时，预测观测值对 g3v2 有帮助。</strong>在预注册的小样本实验中，我们让每种方法从 0.0003、0.0005 和 0.0007 中选用各自的最佳学习率。按三个骨干模型、六对实验统计，盒子上的成功率增幅为 <strong>+13.6 pp</strong> [+2.77, +24.72]，圆柱体上为 <strong>+10.6 pp</strong> [+3.05, +18.61]。</span>
+    <span lang="en"><strong>With 1,200 episodes, both prediction targets beat the baseline on 9/9 g3v2 backbones.</strong> The pre-registered comparison (P-D56-3D) fixed the learning rate at 0.0003 for every method. Across 27 pairs of runs, observation prediction improved success by <strong>+14.51 pp</strong> [+9.32, +19.63] on boxes and <strong>+13.70 pp</strong> [+8.89, +18.70] on cylinders. SIGReg gained +7.28 pp on boxes and +7.04 pp on cylinders.</span>
+    <span lang="zh"><strong>在 g3v2 上训练 1,200 个回合后，两种预测目标相对基线的胜出比例均为 9/9。</strong>这项预注册实验（P-D56-3D）把所有方法的学习率都固定为 0.0003。按 27 对实验统计，预测观测值带来的成功率增幅在盒子上为 <strong>+14.51 pp</strong> [+9.32, +19.63]，在圆柱体上为 <strong>+13.70 pp</strong> [+8.89, +18.70]。SIGReg 在盒子和圆柱体上的增幅分别为 +7.28 pp 和 +7.04 pp。</span>
   </p>
   <p>
     <span lang="en">On gen4, the arm had to clamp and then drop objects of different shapes. With 2,600 episodes, results were null or negative at both learning rates. On boxes, observation prediction changed success by −1.81 points at standard rates (12 pairs) and −5.00 points at 0.0003 (six pairs). Both intervals included zero.</span>
     <span lang="zh">在 gen4 上，机械臂要先夹住不同形状的物体，再松开让它们落下。训练 2,600 个回合后，两种学习率设置下都没有明确收益，有些结果还更差。以盒子为例，加入观测预测后，常规学习率下的成功率变化为 −1.81 个百分点（12 对实验），学习率为 0.0003 时为 −5.00 个百分点（六对实验）。两个区间都包含零。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>The low-data gain on g3v2 did not carry over to gen4.</strong> With 1,200 episodes and a learning rate of 0.0003, <code>no_wm</code> already succeeded on 75–83% of box trials across three backbones. The changes were −1.95 pp [−8.89, +4.72] for observation prediction and −5.00 pp [−12.50, +1.39] for SIGReg. Both intervals include zero.</span>
+    <span lang="zh"><strong>g3v2 上的小样本收益没有延续到 gen4。</strong>训练 1,200 个回合、学习率为 0.0003 时，三个骨干模型的基线（<code>no_wm</code>）在盒子上的成功率已达 75–83%。预测观测值后，成功率变化为 −1.95 pp [−8.89, +4.72]，用 SIGReg 时为 −5.00 pp [−12.50, +1.39]。两个区间都包含零。</span>
   </p>
   <p><span lang="en"><strong>3D reinforces Outcome B and exposes a real two-probe OOD generalization gap.</strong></span><span lang="zh"><strong>3D 实验进一步支持了结果 B（Outcome B），也表明在允许两次探测时，模型的 OOD 泛化能力仍有明显差距。</strong></span></p>
 </section>
@@ -690,14 +710,18 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
 <section id="limits">
   <h2><span lang="en">Limitations</span><span lang="zh">局限</span></h2>
   <p>
-    <span lang="en">These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot, and the low-data comparison in 3D covers only three backbones.</span>
-    <span lang="zh">这些都是仿真的桌面操作任务，可选的探测动作很少。我们特意让试推和试提能测出盒子的不同属性。如果接触一次就能同时了解多种属性，有选择地探测还能带来多大收益，我们还不清楚。我们尚未在真实机器人上测试，3D 小样本比较也只覆盖了三个骨干模型。</span>
+    <span lang="en">These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot. The low-data comparison covers nine backbones on g3v2 and only three on gen4.</span>
+    <span lang="zh">这些都是仿真的桌面操作任务，可选的探测动作很少。我们特意让试推和试提能测出盒子的不同属性。如果接触一次就能同时了解多种属性，有选择地探测还能带来多大收益，我们还不清楚。我们尚未在真实机器人上测试。小样本比较在 g3v2 上覆盖了九个骨干模型，在 gen4 上只覆盖了三个。</span>
   </p>
 </section>
 
 <section id="next">
   <h2><span lang="en">What’s next</span><span lang="zh">下一步</span></h2>
-  <p><span lang="en">Does the low-data gain on g3v2 carry over to the two-step placement task in gen4?</span><span lang="zh">训练样本少时在 g3v2 上看到的收益，能否延续到 gen4 的两步放置任务中？</span></p>
+  <aside class="pending" id="lift-follow-up">
+    <div class="k"><span lang="en">Results pending</span><span lang="zh">结果待公布</span></div>
+    <h3><span lang="en">robosuite Lift with 2,400 training episodes</span><span lang="zh">robosuite Lift 的后续实验（2,400 个训练回合）</span></h3>
+    <p><span lang="en">Can more training data help the arm use wrist forces outside the range it saw in training?</span><span lang="zh">增加训练数据后，机械臂能否更好地利用超出训练范围的腕部受力读数？</span></p>
+  </aside>
   <aside class="pending" id="demo">
     <div class="k"><span lang="en">Coming soon</span><span lang="zh">即将上线</span></div>
     <h3><span lang="en">Interactive demo</span><span lang="zh">交互演示</span></h3>
