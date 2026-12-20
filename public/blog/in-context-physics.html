@@ -12,13 +12,13 @@
 <meta property="og:title" content="In-Context Physics">
 <meta property="og:description" content="A robot can lift an opaque box to find the heavy end or push it to test friction. In MuJoCo, language models earned more by measuring what mattered for the task, even with less accurate physics estimates.">
 <meta property="og:url" content="https://dangxingyu.github.io/blog/in-context-physics.html">
-<meta property="og:image" content="https://dangxingyu.github.io/covers/og-in-context-physics.jpg">
+<meta property="og:image" content="https://dangxingyu.github.io/covers/og-mujoco-in-qwen.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="2026-12-19">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@xingyudang">
-<meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-in-context-physics.jpg">
+<meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-mujoco-in-qwen.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310151c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%231f5db8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,16 +186,15 @@ figure a, .post-banner { cursor: zoom-in; }
 .post-banner { display: block; border-bottom: 1px solid var(--rule); }
 .post-banner img { display: block; width: 60%; height: auto; margin: 0 auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 58%; }
 @media (max-width: 640px) { .post-banner img { width: 100%; } }
+.post-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px #E3DDD2; margin: 0 0 20px; }
 </style>
 </head>
 <body>
 
-<a class="post-banner" href="/blog/in-context-physics/hero.webp">
-  <img src="/blog/in-context-physics/hero.webp" alt="A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances. Turn it around and it tips. The X-ray and torque arrow are annotations." width="3120" height="1668" fetchpriority="high">
-</a>
 <div class="wrap" id="top">
   <header class="col masthead">
     <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>All posts</a>
+    <img class="post-cover" src="/covers/blog-mujoco-in-qwen.webp" alt="" width="1600" height="900" fetchpriority="high">
     <h1>In-Context Physics</h1>
     <p class="dek">Which end of an opaque box can a robot leave hanging off a shelf?</p>
     <p class="byline"><b>Xingyu Dang</b> · Dec 19, 2026</p>
@@ -253,6 +252,10 @@ figure a, .post-banner { cursor: zoom-in; }
 
 <section id="setup">
   <h2>The same box, three jobs</h2>
+  <figure id="hero">
+    <a href="/blog/in-context-physics/hero.webp"><img src="/blog/in-context-physics/hero.webp" alt="A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances. Turn it around and it tips. The X-ray and torque arrow are annotations." width="3120" height="1668" loading="lazy"></a>
+    <figcaption>A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances; turned around, it tips. The X-ray and torque arrow are annotations.</figcaption>
+  </figure>
   <p>In <strong>PandaBoxEnv</strong>, a simulated Franka Panda arm handles boxes that look identical. In the main benchmark, Gen2, we vary the center of mass and the friction against the table. The controller gets the goal, the starting pose and the price of a probe. It can push, lift or skip the measurement.</p>
   <ul class="tight">
     <li><strong>Slide.</strong> Choose a speed that brings the box to rest in a narrow band. During a test push, the arm measures the force at its wrist and how far the box moves.</li>
