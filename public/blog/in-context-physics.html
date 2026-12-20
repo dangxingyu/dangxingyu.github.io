@@ -239,8 +239,8 @@ figure a, .post-banner { cursor: zoom-in; }
     <a class="tcard" href="#scoring">
       <div class="tk">Action scoring</div>
       <div class="tq">How much did predicting the next observation help?</div>
-      <div class="tn">+43.8 <small>pp</small></div>
-      <div class="ts">OOD slide success on OLMo and Llama, pooling runs with 1,200 and 1,600 episodes at a learning rate of 0.0003.</div>
+      <div class="tn">+21.0 <small>pp</small></div>
+      <div class="ts">OOD slide success after 1,200 training episodes across 10 backbones, with each method at its best learning rate.</div>
     </a>
     <a class="tcard" href="#truncation">
       <div class="tk">A mistake</div>
@@ -338,24 +338,25 @@ figure a, .post-banner { cursor: zoom-in; }
   <p>A post-hoc check showed that the baseline did much better at a learning rate of 0.0003. In a pre-registered follow-up, we compared all three methods at that same rate using all 2,400 training episodes. We matched runs across 12 backbones and three seeds each.</p>
   <p>Predicting the next observation improved OOD slide success on <strong>8 of 12 backbones</strong>. The mean gain over the baseline was <strong>+9.49 pp</strong> [+2.43, +16.43] on slides and <strong>+4.01 pp</strong> [+0.19, +7.79] across all OOD Physics tasks. Gains are in percentage points (pp), with 95% intervals in brackets.</p>
   <p>Tuning the baseline closed the gap to latent prediction (SIGReg). The estimated slide gain was +1.50 pp [−4.40, +7.41], consistent with no effect.</p>
-  <p>Would observation prediction still help if we kept the higher learning rate and gave both controllers less data?</p>
+  <p>With fewer examples, could the baseline catch up if we tuned it again? In a pre-registered test, we chose the best learning rate for each method separately at each training size and on each backbone. <strong>Observation prediction still helped.</strong> At 1,200 episodes the gain was <strong>+21.0 pp</strong> [+13.67, +28.33] across 10 backbones and 25 pairs of runs.</p>
 
   <figure id="low-data">
-    <div class="fig-title"><h3 id="low-data-title">OOD slide success at a learning rate of 0.0003</h3></div>
+    <div class="fig-title"><h3 id="low-data-title">OOD slide gains at each method’s best learning rate</h3></div>
     <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="low-data-title">
       <thead>
-        <tr><th scope="col">Training episodes</th><th scope="col">Score only</th><th scope="col">Predict observations</th><th scope="col">Gain (pp)</th></tr>
+        <tr><th scope="col">Training episodes</th><th scope="col">Backbones</th><th scope="col">Pairs</th><th scope="col">Gain (pp)</th></tr>
       </thead>
       <tbody>
-        <tr><td>800</td><td>6.2%</td><td>35.4%</td><td class="neg">+29.2</td></tr>
-        <tr><td>1,200</td><td>5.6%</td><td>46.5%</td><td class="neg">+41.0</td></tr>
-        <tr><td>1,600</td><td>9.7%</td><td>56.2%</td><td class="neg">+46.5</td></tr>
+        <tr><td>800</td><td>4</td><td>9</td><td class="neg">+33.3</td></tr>
+        <tr><td>1,200</td><td>10</td><td>25</td><td class="neg">+21.0</td></tr>
+        <tr><td>1,600</td><td>6</td><td>18</td><td class="neg">+22.5</td></tr>
       </tbody>
     </table></div></div>
-    <figcaption><b>Table 1.</b> MPC on OLMo-2-7B and Llama-3.2-3B with three seeds each. Both controllers learn to score actions. The second also predicts the next observation. We computed paired gains in percentage points (pp) before rounding.</figcaption>
+    <figcaption><b>Table 1.</b> Mean gain in MPC success from predicting the next observation over scoring actions alone. Each row compares paired runs at the best rates tested. At 1,600 episodes both methods used 0.0003 on all six backbones.</figcaption>
   </figure>
 
-  <p>Pooling the 1,200- and 1,600-episode runs, observation prediction added <strong>43.8 points</strong> on slides (95% interval +37.2 to +50.3). This is the pattern we called <strong>Outcome B</strong> in our pre-registration. Tuning the learning rate closed much of the gap at full data. With fewer examples, the extra supervision still made a large difference.</p>
+  <p>At 800 episodes the baseline (<code>no_wm</code>) stayed collapsed across all five learning rates. Even its best slide success ranged from 5.6% to 10.4%. Observation prediction helped on all four backbones. At 1,200 episodes the baseline recovered on 4 of 10 backbones, each at a narrow peak of 0.0005 or 0.0007. On the other six it stayed collapsed at every rate we tried.</p>
+  <p>Our earlier +43.8 pp estimate pooled the 1,200- and 1,600-episode runs on just two backbones, OLMo-2-7B and Llama-3.2-3B, at a fixed learning rate of 0.0003. The gains in the broader comparison are smaller. We still see <strong>Outcome B</strong>. Tuning closed much of the gap at full data, but prediction helped the scorer learn from fewer examples.</p>
 </section>
 
 <section id="truncation">
@@ -436,7 +437,7 @@ figure a, .post-banner { cursor: zoom-in; }
 
 <section id="extension">
   <h2>Two probes in 3D</h2>
-  <p>In the pre-registered 3D extension, we hid mass as well as friction and center of mass. On g3v2 the controller could skip, probe once or take a second measurement. We trained the text models on 2,600 episodes with 256-token prompts.</p>
+  <p>In the pre-registered 3D extension, we hid mass as well as friction and center of mass. On g3v2 the controller could skip, probe once or take a second measurement. The full training set had 2,600 episodes with 256-token prompts.</p>
   <p><strong>All 11 backbones beat SysID on Anti-Shortcut.</strong> Against Passive, 11 of 11 won on Core ID and 9 of 11 on OOD boxes. But every backbone trailed both SysID and 3D Bayes-VOI on Core ID, OOD boxes and the unseen cylinder. On the cylinder, even skipping every probe scored higher.</p>
 
   <figure>
@@ -455,20 +456,21 @@ figure a, .post-banner { cursor: zoom-in; }
     <figcaption><b>Table 4.</b> Always-2Probe-SysID takes both measurements. The LLM column averages 11 backbones with three seeds each, trained on boxes with observation prediction at the standard learning rates.</figcaption>
   </figure>
 
-  <p>For action scoring, observation prediction gave a small lift over the baseline at standard learning rates. Across 33 pairs, the change in success was +2.88 pp [−0.30, +5.91] on boxes and +3.38 pp [+0.50, +6.21] on cylinders.</p>
+  <p>With all 2,600 episodes, observation prediction gave action scoring a small lift at standard learning rates. Across 33 pairs, the change in success was +2.88 pp [−0.30, +5.91] on boxes and +3.38 pp [+0.50, +6.21] on cylinders.</p>
   <p>At a matched learning rate of 0.0003 (five backbones, 13 pairs), neither prediction target showed a clear benefit. Observation prediction changed success by +2.18 points on boxes and −2.44 on cylinders. SIGReg changed it by −1.54 and +0.38 points, respectively. All four intervals included zero.</p>
-  <p>On gen4, the arm had to clamp and then drop objects of different shapes. Results were null or negative at both learning rates. On boxes, observation prediction changed success by −1.81 points at standard rates (12 pairs) and −5.00 points at 0.0003 (six pairs). Both intervals included zero.</p>
+  <p><strong>With 1,200 episodes, observation prediction helped on g3v2.</strong> In the pre-registered low-data test, we let each method use its best learning rate among 0.0003, 0.0005 and 0.0007. Across three backbones and six pairs of runs, success rose by <strong>+13.6 pp</strong> [+2.77, +24.72] on boxes and <strong>+10.6 pp</strong> [+3.05, +18.61] on cylinders.</p>
+  <p>On gen4, the arm had to clamp and then drop objects of different shapes. With 2,600 episodes, results were null or negative at both learning rates. On boxes, observation prediction changed success by −1.81 points at standard rates (12 pairs) and −5.00 points at 0.0003 (six pairs). Both intervals included zero.</p>
   <p><strong>3D reinforces Outcome B and exposes a real two-probe OOD generalization gap.</strong></p>
 </section>
 
 <section id="limits">
   <h2>Limitations</h2>
-  <p>These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot, and the matched low-data comparison covers only two backbones.</p>
+  <p>These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot, and the low-data comparison in 3D covers only three backbones.</p>
 </section>
 
 <section id="next">
   <h2>What’s next</h2>
-  <p>Does predicting consequences still help in 3D when the controller has fewer training examples?</p>
+  <p>Does the low-data gain on g3v2 carry over to the two-step placement task in gen4?</p>
   <aside class="pending" id="demo">
     <div class="k">Coming soon</div>
     <h3>Interactive demo</h3>
