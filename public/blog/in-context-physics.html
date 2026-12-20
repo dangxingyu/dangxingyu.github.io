@@ -568,25 +568,25 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
       </thead>
       <tbody>
         <tr><td>800</td><td>+25.43<span class="ci">[+24.42, +26.47]</span></td><td>+15.86<span class="ci">[+14.04, +17.59]</span></td></tr>
-        <tr><td>1,000</td><td>+14.06<span class="ci">[+6.16, +21.96]</span></td><td>+11.11<span class="ci">[+7.06, +15.05]</span></td></tr>
+        <tr><td>1,000</td><td>+16.78<span class="ci">[+11.81, +21.47]</span></td><td>+8.56<span class="ci">[+5.63, +11.27]</span></td></tr>
         <tr><td>1,200</td><td>+14.32<span class="ci">[+7.75, +18.78]</span></td><td>+5.17<span class="ci">[+1.89, +8.37]</span></td></tr>
-        <tr><td>1,400</td><td>+17.01<span class="ci">[+5.56, +28.47]</span></td><td>+10.19<span class="ci">[+1.16, +18.99]</span></td></tr>
+        <tr><td>1,400</td><td>+19.59<span class="ci">[+11.43, +28.96]</span></td><td>+14.62<span class="ci">[+9.26, +22.03]</span></td></tr>
         <tr><td>1,600</td><td>+8.42<span class="ci">[+2.05, +14.24]</span></td><td>+0.77<span class="ci">[−5.67, +5.98]</span></td></tr>
       </tbody>
     </table></div></div>
     <figcaption>
-      <span lang="en">Brackets show 95% confidence intervals. <b>The 1,400-episode estimate uses only seed 0.</b> More seeds are running.</span>
-      <span lang="zh">方括号内为 95% 置信区间。<b>训练 1,400 个回合的结果目前只来自种子 0。</b>其他种子的实验仍在进行。</span>
+      <span lang="en">Brackets show 95% confidence intervals. At 1,000 and 1,400 episodes, observation prediction used 3 seeds per backbone and the baseline used 2–3, depending on the selected rate. At 800, 1,200 and 1,600 episodes, the counts ranged from 2 to 3 seeds per backbone.</span>
+      <span lang="zh">方括号内为 95% 置信区间。训练 1,000 和 1,400 个回合时，预测观测值的方法在每个骨干模型上都用了 3 个随机种子，基线则随所选学习率不同用了 2–3 个。训练 800、1,200 和 1,600 个回合时，每个骨干模型用 2 到 3 个随机种子。</span>
     </figcaption>
   </figure>
 
   <p>
-    <span lang="en">On the slide task within Core ID, the gains were +38.54 pp [+19.27, +56.51] at 1,000 episodes and +43.75 pp [+16.67, +69.27] at 1,400.</span>
-    <span lang="zh">单看 Core ID 中的滑动任务，训练 1,000 个回合时，成功率增幅为 +38.54 pp [+19.27, +56.51]，训练 1,400 个回合时为 +43.75 pp [+16.67, +69.27]。</span>
+    <span lang="en">At 1,000 and 1,400 episodes, 6/6 backbones improved on both Core ID and OOD Physics with observation prediction. On the slide task within Core ID, the gains were +50.35 pp [+36.63, +63.72] at 1,000 episodes and +44.27 pp [+21.87, +64.76] at 1,400.</span>
+    <span lang="zh">训练 1,000 和 1,400 个回合时，预测观测值在 Core ID 和 OOD Physics 上都提高了全部骨干模型（6/6）的成功率。单看 Core ID 中的滑动任务，训练 1,000 个回合时，成功率增幅为 +50.35 pp [+36.63, +63.72]，训练 1,400 个回合时为 +44.27 pp [+21.87, +64.76]。</span>
   </p>
   <p>
-    <span lang="en"><strong>The OOD gain held through 1,400 episodes.</strong> At 1,600 episodes it was +0.77 pp [−5.67, +5.98], statistically indistinguishable from zero. Core ID still showed a gain at that point.</span>
-    <span lang="zh"><strong>训练到 1,400 个回合时，OOD 上仍有收益。</strong>到了 1,600 个回合，增幅为 +0.77 pp [−5.67, +5.98]，与零没有显著差异。此时 Core ID 上仍有提升。</span>
+    <span lang="en">The OOD gain did not decline steadily. The estimates from 1,000 to 1,400 episodes are noisy, so we can’t tell whether the rise at 1,400 is real. <strong>The OOD gain was positive at every size tested from 800 through 1,400 episodes.</strong> At 1,600, it was +0.77 pp [−5.67, +5.98], statistically indistinguishable from zero. Core ID still showed a gain.</span>
+    <span lang="zh">OOD 上的增幅并没有随训练回合数单调下降。1,000 到 1,400 个回合之间的估计值波动较大，还不能确定 1,400 个回合时的回升是否可靠。<strong>从 800 到 1,400 个回合，测过的每个训练规模在 OOD 上都有正收益。</strong>到了 1,600 个回合，增幅为 +0.77 pp [−5.67, +5.98]，与零没有显著差异。此时 Core ID 上仍有提升。</span>
   </p>
 </section>
 
@@ -799,6 +799,7 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
   </aside>
 </section>
 
+<p class="byline"><span lang="en"><b>Dec 20, 2026 · v8</b> · Updated the 1,000- and 1,400-episode results with additional seeds and clarified the OOD trend.</span><span lang="zh"><b>2026 年 12 月 20 日 · v8</b> · 增加随机种子后，更新了训练 1,000 和 1,400 个回合的结果，并说明 OOD 增幅的变化趋势。</span></p>
 <p class="byline"><span lang="en"><b>Dec 20, 2026 · v7</b> · Added the fixed-probe baseline and the six-backbone learning curve. Expanded robosuite Lift to 13 backbones.</span><span lang="zh"><b>2026 年 12 月 20 日 · v7</b> · 新增固定探测基线和六个骨干模型的学习曲线，robosuite Lift 实验扩展到 13 个骨干模型。</span></p>
 <p class="byline"><span lang="en"><b>Dec 20, 2026 · v6</b> · Added d58 results for 2D and 3D and <a href="#lr-correction">corrected the 1,600-episode estimate</a>.</span><span lang="zh"><b>2026 年 12 月 20 日 · v6</b> · 补充 d58 的 2D 和 3D 结果，<a href="#lr-correction">更正训练 1,600 个回合时的增幅</a>。</span></p>
 
