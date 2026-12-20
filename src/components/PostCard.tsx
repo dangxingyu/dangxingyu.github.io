@@ -16,6 +16,11 @@ export function PostCard({ post, headingLevel = 'h2' }: { post: BlogPost; headin
         {post.cover && (
           <img src={post.cover} alt="" width={1600} height={900} loading="lazy" decoding="async" />
         )}
+        {!post.cover && post.coverText && (
+          <span lang="zh" className="absolute inset-0 flex items-center justify-center whitespace-pre-line text-center font-cjk text-[clamp(1.5rem,3vw,2.5rem)] font-medium leading-relaxed tracking-widest text-ink">
+            {post.coverText}
+          </span>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-micro uppercase text-ink-faint">

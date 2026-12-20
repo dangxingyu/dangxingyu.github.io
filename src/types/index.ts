@@ -46,6 +46,8 @@ export interface BlogPost {
   readingTime: number;
   /** 16:9 ink-wash cover image, served from public/covers/. */
   cover?: string;
+  /** Optional text in the cover area for posts without artwork. */
+  coverText?: string;
 }
 
 export interface PersonalInfo {

@@ -3,6 +3,17 @@ import { BlogPost } from '../types';
 // Blog metadata: local HTML posts or independently hosted articles.
 const blogPostsData: BlogPost[] = [
   {
+    id: 'anti-finetuning-problem',
+    title: 'The Anti-Finetuning Problem for Open-Weight Models',
+    slug: 'anti-finetuning-problem',
+    excerpt: 'Can we release a model that retains its inference quality but costs more to fine-tune, even when users can modify the weights before training?',
+    content: '',
+    publishedAt: '2026-12-19',
+    tags: ['Anti-Finetuning', 'Open Weights', 'Theory'],
+    readingTime: 4,
+    coverText: '开放权重模型的\n防微调问题',
+  },
+  {
     id: 'in-context-weights',
     title: 'In-Context Weights',
     slug: 'in-context-weights',

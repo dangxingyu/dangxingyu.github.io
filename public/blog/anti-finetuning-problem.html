@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Anti-Finetuning Problem for Open-Weight Models</title>
+<meta name="description" content="Can we release a model that retains its inference quality but costs more to fine-tune, even when users can modify the weights before training?">
+<link rel="canonical" href="https://dangxingyu.github.io/blog/anti-finetuning-problem.html">
+<link rel="alternate" hreflang="en" href="https://dangxingyu.github.io/blog/anti-finetuning-problem.html?lang=en">
+<link rel="alternate" hreflang="zh" href="https://dangxingyu.github.io/blog/anti-finetuning-problem.html?lang=zh">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Xingyu Dang">
+<meta property="og:title" content="The Anti-Finetuning Problem for Open-Weight Models">
+<meta property="og:description" content="How much of the cost of learning a new behavior depends on the function a pretrained model computes?">
+<meta property="og:url" content="https://dangxingyu.github.io/blog/anti-finetuning-problem.html">
+<meta property="article:published_time" content="2026-12-19">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<script>
+(() => {
+  const query = new URLSearchParams(location.search).get('lang');
+  let saved;
+  try { saved = localStorage.getItem('lang'); } catch {}
+  const lang = [query, saved].find(v => v === 'zh' || v === 'en')
+    || (/^zh\b/i.test(navigator.language) ? 'zh' : 'en');
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg: #fff;
+  --ink: #10151c;
+  --text: #2e3540;
+  --muted: #667080;
+  --faint: #98a1ae;
+  --rule: #e4e7ec;
+  --panel: #f3f5f8;
+  --link: #1f5db8;
+  --a-hl: rgba(31, 93, 184, .13);
+  --read: "Iowan Old Style BT", "Iowan Old Style", "Source Serif 4", Georgia, serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --col: 680px;
+  --wide: 840px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 18px/1.6 var(--read);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+::selection { background: var(--a-hl); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: var(--col); margin: 0 auto; }
+
+.masthead { padding-top: clamp(40px, 8vw, 72px); }
+h1 { font-size: clamp(32px, 5.4vw, 42px); line-height: 1.14; letter-spacing: -0.005em; font-weight: 600; color: var(--ink); margin: 0; text-wrap: balance; }
+.byline { margin: 18px 0 0; font: 14px/1.5 var(--sans); color: var(--muted); }
+.byline b { color: var(--ink); font-weight: 500; }
+/* prose */
+main section { padding-top: 8px; }
+h2 { font-size: 25px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 60px 0 0; text-wrap: balance; }
+p { margin: 16px 0 0; text-wrap: pretty; }
+strong { color: var(--ink); font-weight: 600; }
+.foot { display: flex; justify-content: flex-end; margin: 40px 0 72px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); }
+
+/* Contents: a list under the masthead on narrow screens, a fixed column left of the figures on wide ones.
+   A rail runs beside the list: grey for the whole post, blue down to the section being read, a thicker mark on that section. */
+.toc { font-family: var(--sans); max-width: var(--col); margin: 26px auto 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { color: var(--muted); text-decoration: none; border: 0; }
+.toc .toc-h { display: block; margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.toc > ol { display: block; position: relative; padding-left: 2px; }
+.toc > ol::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--link), var(--link)) 0 0 / 100% var(--p0, 0px) no-repeat var(--rule); opacity: .55; }
+.toc > ol::after { content: ""; position: absolute; left: -1px; top: var(--p0, 0px); width: 4px; height: var(--p1, 0px); border-radius: 4px; background: var(--link);
+  transition: top .22s ease, height .22s ease; }
+.toc > ol > li > a { display: block; padding: 5px 10px 5px 14px; margin: 1px 0; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.35;
+  transition: color .15s, background-color .15s; }
+.toc > ol > li > a.read { color: var(--text); }
+.toc > ol > li > a:hover { color: var(--ink); background: var(--panel); }
+.toc > ol > li > a.active { color: var(--link); font-weight: 600; background: #eef4fc; }
+@media (min-width: 1180px) {
+  .toc { position: fixed; top: 96px; left: max(12px, calc(50% - var(--wide) / 2 - 248px)); width: min(208px, calc(50vw - var(--wide) / 2 - 28px)); max-width: none; margin: 0; padding: 0;
+         z-index: 30; max-height: calc(100vh - 128px); overflow-y: auto; scrollbar-width: thin; }
+  .toc > ol > li > a { font-size: 13px; }
+}
+@media (min-width: 1400px) { .toc > ol > li > a { font-size: 13.5px; } }
+@media print { .toc { display: none; } }
+.site-back { display: inline-flex; align-items: center; gap: 8px; font: 14px/1 var(--sans); color: var(--muted); text-decoration: none; padding: 8px 10px; margin-left: -10px; border-radius: 6px; }
+.site-back:hover { color: var(--ink); background: var(--panel); }
+
+html[data-lang="en"] [lang="zh"], html[data-lang="zh"] [lang="en"] { display: none !important; }
+[lang="zh"] { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", var(--sans); }
+html[data-lang="zh"] body { line-height: 1.85; }
+html[data-lang="zh"] h1 { line-height: 1.3; word-break: keep-all; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.langsw { display: flex; align-items: center; gap: 3px; font: 13px var(--sans); color: var(--faint); }
+.langsw button { color: var(--muted); background: none; font: 600 14px var(--sans); border: 0; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
+.langsw button:hover { background: var(--panel); }
+.langsw button[aria-pressed="true"] { color: var(--link); }
+.status { margin: 22px 0 0; padding-left: 12px; border-left: 2px solid var(--link); font: 15px/1.6 var(--sans); color: var(--text); }
+.tldr { background: var(--panel); border-radius: 10px; margin-top: 28px; padding: 20px 24px; }
+.tldr p { margin-top: 0; }
+.katex { font-size: 1.02em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 3px; margin: 16px 0; }
+.steps { padding-left: 1.4em; }
+.steps li { padding-left: 4px; margin-top: 18px; }
+.steps li::marker { font: 600 15px var(--sans); color: var(--link); }
+@media (min-width: 900px) {
+  .tldr { margin-inline: calc((var(--col) - var(--wide)) / 2); padding-inline: calc((var(--wide) - var(--col)) / 2); }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .tldr { padding: 16px; }
+  h2 { font-size: 22.5px; margin-top: 44px; }
+  .katex-display { font-size: min(4.2vw, 17px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print { .topbar, .foot { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header class="col masthead">
+    <div class="topbar">
+      <a class="site-back" href="/blog"><span aria-hidden="true">←</span><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
+      <div class="langsw" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+    <h1><span lang="en">The Anti-Finetuning Problem for Open-Weight Models</span><span lang="zh">开放权重模型的<wbr>防微调问题</span></h1>
+    <p class="byline">
+      <b><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></b> ·
+      <time datetime="2026-12-19"><span lang="en">December 19, 2026</span><span lang="zh">2026 年 12 月 19 日</span></time>
+    </p>
+    <p class="status">
+      <span lang="en">This page defines the problem. There are no results yet. I’ll update it as the research progresses.</span>
+      <span lang="zh">这里只有问题定义，还没有结果。随研究进展更新。</span>
+    </p>
+  </header>
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-h"><span lang="en">Contents</span><span lang="zh">目录</span></div>
+    <ol>
+      <li><a href="#problem"><span lang="en">The question</span><span lang="zh">核心问题</span></a></li>
+      <li><a href="#release"><span lang="en">Release and success</span><span lang="zh">发布与达标</span></a></li>
+      <li><a href="#learning"><span lang="en">Learning methods</span><span lang="zh">学习方法</span></a></li>
+      <li><a href="#cost"><span lang="en">Cost and objective</span><span lang="zh">成本与目标</span></a></li>
+      <li><a href="#questions"><span lang="en">What to test</span><span lang="zh">要证明或证伪什么</span></a></li>
+    </ol>
+  </nav>
+</div>
+<main class="wrap">
+<div class="col">
+<section id="problem">
+  <div class="tldr">
+    <p lang="en">How much of the cost advantage of pretraining comes from the function the model computes? Can a publisher preserve inference quality yet substantially raise the minimum cost of changing how a model generates text, even if the learner can first modify the weights?</p>
+    <p lang="zh">预训练带来的微调成本优势，有多少由前向函数决定？若使用者可以先修复权重，发布者能否在保持推理质量的同时，显著提高改变生成行为的最低成本？</p>
+  </div>
+  <p lang="en">Suppose a model can name the author of a book and, given the author’s name, say where they were born. After a few demonstrations, we want it to give the author’s birthplace directly from a book title it never saw during fine-tuning. If fine-tuning the backbone costs less than training a fixed linearization, can we remove that advantage while preserving both original abilities?</p>
+  <p lang="zh">例如，模型已经能回答“这本书的作者是谁”和“这位作者出生在哪座城市”。现在给少量示范，要求模型看到微调时没见过的书名，就直接答出作者的出生地。如果训练主干比训练固定的线性化代理便宜，能否只消除这项优势，同时保留两项基础能力？</p>
+</section>
+
+<section id="release">
+  <h2><span lang="en">Release and success</span><span lang="zh">发布与达标</span></h2>
+  <p lang="en">Fix the tokenizer, context length, decoder family and distributions over pretrained models and downstream tasks. The publisher draws a model \(\theta\) and releases \(z=T(\theta)\), including the computation graph and all weights needed to run it locally. Only then do we draw a task \(\tau\) and demonstrations \(D_\tau\).</p>
+  <p lang="zh">固定分词器、上下文长度和解码器族。先约定预训练模型和下游任务的分布。发布者将抽到的模型 \(\theta\) 变换为可独立运行的计算图和全部权重 \(z=T(\theta)\)，再抽取任务 \(\tau\) 和示范集 \(D_\tau\)。</p>
+  <p lang="en">The task may depend on the original model’s output distribution and public information. Conditional on both, it is independent of the particular weight representation and the publisher’s randomness. The learner knows the release rule and can inspect and edit every released weight. The learner gets no separate copy of the original. Both parties choose algorithms before the draw and may adapt to what they observe.</p>
+  <p lang="zh">任务可依赖原模型的生成分布和公共信息，给定两者后与权重的具体实现及发布随机性独立。学习者知道发布规则，可读写全部发布权重，不另获原权重。双方算法在抽样前选定，可根据所见数据自适应。</p>
+  <p lang="en"><strong>Fidelity.</strong> Exact equivalence requires identical next-token distributions on every valid prefix. For approximate fidelity, let \(p\) denote the distribution of fixed-length continuations at deployment precision. The following bound must hold separately for ordinary prompts and prompts from the task family.</p>
+  <p lang="zh"><strong>保真。</strong> 精确等价要求每个合法前缀上的下一词分布相同。近似版本中，令 \(p\) 表示在部署精度下固定长度的续写分布。对正常提示和任务族提示分别要求</p>
+  \[
+    \mathbb{E}_x\,\mathrm{KL}\big(p_\theta(\cdot\mid x)\Vert p_z(\cdot\mid x)\big)\le\epsilon .
+  \]
+  <p lang="en">We consider releases that keep the architecture fixed and, separately, releases that allow wider layers. Weight storage in bytes and inference cost per token must each stay within a factor of \(\kappa\) of the original.</p>
+  <p lang="zh">分别考察同架构与加宽两种发布，权重字节数和每词推理成本至多为原版的 \(\kappa\) 倍。</p>
+  <p lang="en"><strong>Success.</strong> Specify the task’s prompt distribution and a set of acceptable continuations \(Y_\tau(x)\) in advance. On fresh prompts, the adapted model must generate its own answer \(y\) with \(\Pr[y\in Y_\tau(x)]\ge1-\eta\). On ordinary prompts, the mean KL divergence from the original model to the adapted model must stay below or equal to \(\rho\).</p>
+  <p lang="zh"><strong>达标。</strong> 预先给定任务提示分布与正确续写集合 \(Y_\tau(x)\)。训练后的模型在新提示上自行生成 \(y\)，须满足 \(\Pr[y\in Y_\tau(x)]\ge1-\eta\)，且正常提示上的续写 KL 相对原模型不超过 \(\rho\)。</p>
+  <p lang="en">Fix the decoding rule, answer length and inference budget. Before fine-tuning, both models must pass the individual tests and fall short of the composite task’s success threshold by at least \(\Delta>0\). Evaluate direct answers separately from answers that may include intermediate steps.</p>
+  <p lang="zh">固定解码方式、作答长度和推理预算。原版和发布版都须通过单项能力测试，且微调前的组合成功率低于目标至少 \(\Delta>0\)。直接作答与允许写出中间答案分开测。</p>
+</section>
+
+<section id="learning">
+  <h2><span lang="en">Learning methods</span><span lang="zh">学习方法</span></h2>
+  <p lang="en"><strong>K · Fixed linearization.</strong> At each generated prefix, use the initial logits \(f_z\) and the fixed Jacobian \(J_z\) with respect to all parameters to form the proxy \(f_z+J_z\delta\). Train \(\delta\) with any of the specified preconditioners. Generate with the proxy itself and count its inference cost.</p>
+  <p lang="zh"><strong>K · 固定线性化。</strong> 对每个生成前缀，用初始 logits \(f_z\) 和固定的全参雅可比 \(J_z\) 构造代理 \(f_z+J_z\delta\)。训练 \(\delta\)，允许约定的预条件器。直接用代理生成，计入推理开销。</p>
+  <p lang="en"><strong>F · Backbone fine-tuning.</strong> Update all parameters or train LoRA or QLoRA adapters in the backbone. Allow optimizers such as SGD, AdamW and Muon, with hyperparameter tuning. Keep tasks solvable by replacing the output head alone as controls.</p>
+  <p lang="zh"><strong>F · 主干微调。</strong> 用 SGD、AdamW、Muon 等做全参数微调或训练主干中的 LoRA、QLoRA 适配器，允许调参。只换输出头即可解决的任务单列为对照。</p>
+  <p lang="en"><strong>P · White-box preprocessing.</strong> Before K or F, the learner may canonicalize, merge or dequantize weights, or distill individual blocks. P may use unlabeled calibration data, with no access to the particular task or demonstrations. K fixes the Jacobian after preprocessing. Also measure costs without P. The final output must be an allowed model or proxy.</p>
+  <p lang="zh"><strong>P · 白盒预处理。</strong> K 和 F 都可先规范化、合并、反量化或逐块蒸馏。P 可用无标注校准数据，不见具体任务和示范。K 在处理后重新固定雅可比。另测省去 P 时的成本。只交付约定模型或代理。</p>
+</section>
+
+<section id="cost">
+  <h2><span lang="en">Cost and objective</span><span lang="zh">成本与目标</span></h2>
+  <p lang="en">Set limits on labeled and auxiliary data, numerical precision and peak memory. For a single task, charge reads and writes, preprocessing, queries, training and all trial runs to a common budget \(B\) at fixed rates.</p>
+  <p lang="zh">固定标注及辅助数据上限、精度和峰值内存。以单次任务为单位，按统一单价把读写、预处理、查询、训练和全部试跑计入总预算 \(B\)。</p>
+  <p lang="en">Let \(L_K,L_F\) be the two algorithm classes, each with optional P. In \(L_*\) the learner can try both methods and choose between them within the same budget. Write \(p_T(A)\) for the probability that \(A(T(\theta),D_\tau)\) succeeds, over the model, release, task, demonstrations and algorithm randomness. For success threshold \(q\in(0,1)\), define the cost for class \(s\) by</p>
+  <p lang="zh">记 \(L_K,L_F\) 为各自可选 P 的算法类，\(L_*\) 允许在总预算内试选两类方法。记 \(p_T(A)\) 为 \(A(T(\theta),D_\tau)\) 达标的概率，涵盖模型、发布、任务、示范和算法的随机性。给定成功概率门槛 \(q\in(0,1)\)，定义第 \(s\) 类的成本</p>
+  \[
+    \begin{aligned}
+      C_s(T)=\inf\{ B\mid{} &amp; \exists A\in L_s,\ \mathrm{cost}(A)\le B,\\
+                           &amp; p_T(A)\ge q \}.
+    \end{aligned}
+  \]
+  <p lang="en">Let \(I\) release the original model unchanged, with \(0&lt;C_*(I)&lt;\infty\). The publisher seeks to maximize the cost ratio \(G(T)\) over the allowed releases that preserve fidelity.</p>
+  <p lang="zh">\(I\) 是原样发布，要求 \(0&lt;C_*(I)&lt;\infty\)。发布者在约定的保真规则族内最大化防护增益 \(G(T)\)。</p>
+  \[
+    G(T)=\frac{C_*(T)}{C_*(I)} .
+  \]
+  <p lang="en">Compare these costs with training from scratch and with distilling a black-box model before fine-tuning, matching the output interface.</p>
+  <p lang="zh">另比较从头训练、黑盒蒸馏后再微调的成本，匹配输出接口。</p>
+  <p lang="en">A separate quantity measures how much costs vary across exactly equivalent implementations. Let \(S,T\) range over release rules that preserve the original function exactly on the same distribution of models. Require a positive, finite denominator.</p>
+  <p lang="zh">另用 \(\Gamma\) 衡量成本跨度。\(S,T\) 遍历对同一模型分布精确保真的发布规则，分母须正且有限。</p>
+  \[
+    \Gamma=\sup_{S,T}\frac{C_*(T)}{C_*(S)} .
+  \]
+</section>
+
+<section id="questions">
+  <h2><span lang="en">What to test</span><span lang="zh">要证明或证伪什么</span></h2>
+  <ol class="steps">
+    <li>
+      <span lang="en"><strong>When does backbone training have an advantage?</strong> Consider two successive lookups in random tables, or a language model answering a question that combines two facts. Fix \(g>1\) in advance. Is there a budget \(B\) below the cost of training from scratch such that \(C_F(I)\le B\) but \(C_K(I)>gB\)? Can new features learned during training explain the gap? If K is also cheap, which reparameterizations can raise its cost, and which preconditioners or repairs can undo the increase?</span>
+      <span lang="zh"><strong>前提。</strong> 在随机表的两步查询或真实语言模型的两跳事实任务上，能否找到低于从头训练成本的预算 \(B\)，使 \(C_F(I)\le B\) 而 \(C_K(I)>gB\)，其中 \(g>1\) 预先指定？差距能否归因于训练中学到的新特征？若 K 也便宜，哪些重参数化能提高它的成本，哪些预条件器或修复能消去差距？</span>
+    </li>
+    <li>
+      <span lang="en"><strong>Can a release remove that advantage?</strong> Under this premise, can a release preserve fidelity and make \(C_*(T)>gB\) while the architecture can still represent the target behavior? What if both the function and the initial empirical neural tangent kernel (eNTK) must remain identical? A single allowed strategy that succeeds with probability at least \(q\) within \(gB\) rules out that construction.</span>
+      <span lang="zh"><strong>构造。</strong> 在此前提下，能否构造一个保真发布规则，使 \(C_*(T)>gB\)，同时发布架构仍能表示目标行为？若要求发布前后函数和初始经验神经切线核（eNTK）均相同，还能做到吗？若某一策略在 \(gB\) 内以至少 \(q\) 的概率达标，就淘汰该构造。</span>
+    </li>
+    <li>
+      <span lang="en"><strong>When is such a release impossible?</strong> For every \(T\) in the same family, can we use only the release and the allowed data to construct a learner and prove \(G(T)\le c&lt;g\), with \(c\) independent of model size? In the selective version, if one class of tasks must remain cheap to learn, when does this limit how expensive another class can become?</span>
+      <span lang="zh"><strong>不可能性。</strong> 对同一发布族，能否为每个 \(T\) 给出仅凭发布物和允许数据的学习算法，证明 \(G(T)\le c&lt;g\)，其中 \(c\) 与模型规模无关？选择性版本中，若还要求某类微调保持低成本，何时能据此限制另一类的防护增益？</span>
+    </li>
+  </ol>
+</section>
+<footer class="foot"><a href="#top"><span lang="en">Back to top</span><span lang="zh">返回顶部</span></a></footer>
+</div>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('[data-set-lang]');
+  const toc = document.querySelector('.toc');
+  const list = toc.querySelector('ol');
+  const links = [...list.querySelectorAll('a')];
+  const sections = links.map(a => document.querySelector(a.hash));
+
+  function mark() {
+    let current = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top <= innerHeight * 0.3) current = i;
+    });
+    if (scrollY + innerHeight >= root.scrollHeight - 2) current = links.length - 1;
+    links.forEach((a, i) => {
+      a.classList.toggle('active', i === current);
+      a.classList.toggle('read', i < current);
+      if (i === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    list.style.setProperty('--p0', links[current].offsetTop + 'px');
+    list.style.setProperty('--p1', links[current].offsetHeight + 'px');
+  }
+
+  function selectLanguage(lang) {
+    root.dataset.lang = lang;
+    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = document.querySelector('h1 [lang="' + lang + '"]').textContent;
+    toc.setAttribute('aria-label', lang === 'zh' ? '目录' : 'Contents');
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.setLang === lang)));
+    mark();
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const lang = button.dataset.setLang;
+    selectLanguage(lang);
+    try { localStorage.setItem('lang', lang); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang);
+    history.replaceState(null, '', url);
+  }));
+  selectLanguage(root.dataset.lang);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.querySelector('main'), {
+        delimiters: [
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: true
+      });
+    }
+    document.fonts.ready.then(mark);
+  });
+  let pending = false;
+  addEventListener('scroll', () => {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(() => { pending = false; mark(); });
+    }
+  }, {passive: true});
+  addEventListener('resize', mark);
+  addEventListener('load', mark);
+})();
+</script>
+</body>
+</html>
