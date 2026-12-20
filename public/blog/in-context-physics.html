@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>In-Context Physics</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="A robot can lift an opaque box to find the heavy end or push it to test friction. In MuJoCo, language models earned more by measuring what mattered for the task, even with less accurate physics estimates.">
+<meta name="description" content="A robot can lift an opaque box to find the heavy end or push it to test friction. In MuJoCo, language models earned more by measuring what mattered for the task, even with less accurate physics estimates." data-zh="面对不透明的盒子，机器人可以提一下看哪一端更重，也可以推一下测摩擦。在 MuJoCo 中，语言模型根据任务选择测什么，虽然对物理参数的估计误差更大，净效用却更高。">
 <link rel="canonical" href="https://dangxingyu.github.io/blog/in-context-physics.html">
+<link rel="alternate" hreflang="en" href="https://dangxingyu.github.io/blog/in-context-physics.html?lang=en">
+<link rel="alternate" hreflang="zh" href="https://dangxingyu.github.io/blog/in-context-physics.html?lang=zh">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Xingyu Dang">
 <meta property="og:title" content="In-Context Physics">
@@ -20,6 +22,20 @@
 <meta name="twitter:creator" content="@xingyudang">
 <meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-mujoco-in-qwen.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310151c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%231f5db8'/%3E%3C/svg%3E">
+<script>
+// Select the language before the browser lays out the article or follows a fragment.
+(() => {
+  const query = new URLSearchParams(location.search).get('lang');
+  let saved, legacy;
+  try {
+    saved = localStorage.getItem('lang');
+    legacy = localStorage.getItem('lil-lang');
+  } catch {}
+  const lang = [query, saved, legacy].find(v => v === 'zh' || v === 'en') || 'en';
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&amp;family=JetBrains+Mono:wght@400;500&amp;family=STIX+Two+Text:ital,wght@0,400;1,400&amp;display=swap">
@@ -182,6 +198,23 @@ figure a, .post-banner { cursor: zoom-in; }
 .site-back:hover { color: var(--ink); background: var(--panel); }
 .site-back svg { width: 16px; height: 16px; }
 
+html[data-lang="en"] [lang="zh"], html[data-lang="zh"] [lang="en"] { display: none !important; }
+[lang="zh"] { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", var(--sans); }
+html[data-lang="zh"] body { line-height: 1.85; }
+html[data-lang="zh"] th { word-break: keep-all; }
+@media (max-width: 360px) {
+  html[data-lang="zh"] .tbl table.data :is(th, td) { padding-inline: 3px; }
+  html[data-lang="zh"] .tbl table.data td:first-child { min-width: 0; }
+}
+html[data-lang="zh"] h1 { line-height: 1.3; word-break: keep-all; }
+html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { line-height: 1.7; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.langsw { display: flex; align-items: center; gap: 3px; font: 13px var(--sans); color: var(--faint); }
+.langsw button { color: var(--muted); background: none; font: 600 14px var(--sans); border: 0; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
+.langsw button:hover { background: var(--panel); }
+.langsw button[aria-pressed="true"] { color: var(--link); }
+@media print { .topbar { display: none; } }
+
 /* Fit the three illustrated panels in the site banner. The link opens the complete figure. */
 .post-banner { display: block; border-bottom: 1px solid var(--rule); }
 .post-banner img { display: block; width: 60%; height: auto; margin: 0 auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 58%; }
@@ -193,26 +226,33 @@ figure a, .post-banner { cursor: zoom-in; }
 
 <div class="wrap" id="top">
   <header class="col masthead">
-    <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>All posts</a>
-    <img class="post-cover" src="/covers/blog-mujoco-in-qwen.webp" alt="" width="1600" height="900" fetchpriority="high">
-    <h1>In-Context Physics</h1>
-    <p class="dek">Which end of an opaque box can a robot leave hanging off a shelf?</p>
-    <p class="byline"><b>Xingyu Dang</b> · Dec 19, 2026</p>
+    <div class="topbar">
+      <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
+      <div class="langsw" role="group" aria-label="Language" data-zh="语言">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+    <img class="post-cover" src="/covers/blog-mujoco-in-qwen.webp" alt="An ink-wash cube tumbles out of a grid and turns red." data-zh="出格。水墨方块从方格中跃出，沿弧线翻转，最后落成一个红色立方体。" width="1600" height="900" fetchpriority="high">
+    <h1><span lang="en">In-Context Physics</span><span lang="zh">上下文里的物理</span></h1>
+    <p class="dek"><span lang="en">Which end of an opaque box can a robot leave hanging off a shelf?</span><span lang="zh">机器人要把一个不透明的盒子放在架子边上，哪一端可以悬空？</span></p>
+    <p class="byline"><span lang="en"><b>Xingyu Dang</b> · Dec 19, 2026</span><span lang="zh"><b>党星宇</b> · 2026 年 12 月 19 日</span></p>
   </header>
-  <nav class="toc" aria-label="Contents">
-    <div class="toc-h">Contents</div>
+  <nav class="toc" aria-label="Contents" data-zh="目录">
+    <div class="toc-h"><span lang="en">Contents</span><span lang="zh">目录</span></div>
     <ol>
-      <li><a href="#overview">TL;DR</a></li>
-      <li><a href="#setup">The box</a></li>
-      <li><a href="#probing">What to measure</a></li>
-      <li><a href="#scoring">Which push to make</a></li>
-      <li><a href="#truncation">The 112-token cutoff</a></li>
-      <li><a href="#vla">VLA-lite Phase 3A</a></li>
-      <li><a href="#phase-3b">VLA-lite Phase 3B</a></li>
-      <li><a href="#robosuite">robosuite Lift</a></li>
-      <li><a href="#extension">Two probes in 3D</a></li>
-      <li><a href="#limits">Limitations</a></li>
-      <li><a href="#next">What’s next</a></li>
+      <li><a href="#overview"><span lang="en">TL;DR</span><span lang="zh">要点</span></a></li>
+      <li><a href="#setup"><span lang="en">The box</span><span lang="zh">盒子和任务</span></a></li>
+      <li><a href="#probing"><span lang="en">What to measure</span><span lang="zh">该测什么</span></a></li>
+      <li><a href="#scoring"><span lang="en">Which push to make</span><span lang="zh">该推多快</span></a></li>
+      <li><a href="#truncation"><span lang="en">The 112-token cutoff</span><span lang="zh">112 个 token 的截断问题</span></a></li>
+      <li><a href="#vla"><span lang="en">VLA-lite Phase 3A</span><span lang="zh">VLA-lite 第 3A 阶段</span></a></li>
+      <li><a href="#phase-3b"><span lang="en">VLA-lite Phase 3B</span><span lang="zh">VLA-lite 第 3B 阶段</span></a></li>
+      <li><a href="#robosuite"><span lang="en">robosuite Lift</span><span lang="zh">robosuite Lift 试验</span></a></li>
+      <li><a href="#extension"><span lang="en">Two probes in 3D</span><span lang="zh">3D 中的两次探测</span></a></li>
+      <li><a href="#limits"><span lang="en">Limitations</span><span lang="zh">局限</span></a></li>
+      <li><a href="#next"><span lang="en">What’s next</span><span lang="zh">下一步</span></a></li>
     </ol>
   </nav>
 </div>
@@ -222,132 +262,216 @@ figure a, .post-banner { cursor: zoom-in; }
 
 <section id="overview">
   <div class="tldr">
-    <div class="k">TL;DR</div>
-    <p>Looking at the box won’t tell the robot where the weight sits or how slippery the bottom is. A short lift reveals the heavy end. A push tells it about friction. Each test costs something. Which one is worth paying for depends on what the robot has to do next.</p>
-    <p>We trained language models to make that choice in MuJoCo. On our single-probe box benchmark, we compared them with a controller that sought the most information about the box. <strong>The models scored higher while estimating the physics less accurately.</strong> They also learned to pick a good push from fewer examples when we asked them to predict where the box would stop.</p>
-    <p>On robosuite Lift, the models usually chose the right probe. They struggled to use the reading when the force fell outside the training range.</p>
+    <div class="k"><span lang="en">TL;DR</span><span lang="zh">要点</span></div>
+    <p>
+      <span lang="en">Looking at the box won’t tell the robot where the weight sits or how slippery the bottom is. A short lift reveals the heavy end. A push tells it about friction. Each test costs something. Which one is worth paying for depends on what the robot has to do next.</span>
+      <span lang="zh">光看外表，机器人无从判断盒子哪一端更重、底面有多滑。稍微提一下，就知道哪一端重。试着推一下，就能估计摩擦力。每次探测都有代价，哪一项值得测，取决于接下来要做什么。</span>
+    </p>
+    <p>
+      <span lang="en">We trained language models to make that choice in MuJoCo. On our single-probe box benchmark, we compared them with a controller that sought the most information about the box. <strong>The models scored higher while estimating the physics less accurately.</strong> They also learned to pick a good push from fewer examples when we asked them to predict where the box would stop.</span>
+      <span lang="zh">我们在 MuJoCo 中训练语言模型来做这个选择。在只允许探测一次的任务中，我们把模型与一个追求最大信息增益的控制器做了比较。<strong>语言模型对物理参数的估计误差更大，净效用却更高。</strong>如果训练时还要求模型预测盒子会停在哪里，它用更少的样本就能学会选对速度。</span>
+    </p>
+    <p>
+      <span lang="en">On robosuite Lift, the models usually chose the right probe. They struggled to use the reading when the force fell outside the training range.</span>
+      <span lang="zh">在 robosuite Lift 上，模型通常能选对探测动作。但一旦测到的力超出训练范围，模型就很难根据读数做出正确的决定。</span>
+    </p>
   </div>
 
   <div class="teaser">
     <a class="tcard" href="#probing">
-      <div class="tk">Probing</div>
-      <div class="tq">How often did the models beat system identification?</div>
+      <div class="tk"><span lang="en">Probing</span><span lang="zh">探测</span></div>
+      <div class="tq"><span lang="en">How often did the models beat system identification?</span><span lang="zh">和系统辨识方法相比，模型赢了多少次？</span></div>
       <div class="tn">100<small>/</small>100</div>
-      <div class="ts">Mean utility comparisons on PandaBoxEnv Gen2 across 20 models and 5 splits, with 3 seeds per model.</div>
+      <div class="ts"><span lang="en">Mean utility comparisons on PandaBoxEnv Gen2 across 20 models and 5 splits, with 3 seeds per model.</span><span lang="zh">PandaBoxEnv Gen2 上的平均净效用比较，涵盖 20 个模型、5 个测试集，每个模型用 3 个随机种子训练。</span></div>
     </a>
     <a class="tcard" href="#scoring">
-      <div class="tk">Action scoring</div>
-      <div class="tq">How much did predicting the next observation help?</div>
+      <div class="tk"><span lang="en">Action scoring</span><span lang="zh">动作评分</span></div>
+      <div class="tq"><span lang="en">How much did predicting the next observation help?</span><span lang="zh">预测下一次观测能带来多大提升？</span></div>
       <div class="tn">+21.0 <small>pp</small></div>
-      <div class="ts">OOD slide success after 1,200 training episodes across 10 backbones, with each method at its best learning rate.</div>
+      <div class="ts"><span lang="en">OOD slide success after 1,200 training episodes across 10 backbones, with each method at its best learning rate.</span><span lang="zh">用 1,200 个回合训练后，10 个骨干模型在 OOD 滑动任务上的平均成功率增幅。两种方法各自选用最佳学习率。</span></div>
     </a>
     <a class="tcard" href="#truncation">
-      <div class="tk">A mistake</div>
-      <div class="tq">How many lift prompts kept the wrist torque?</div>
+      <div class="tk"><span lang="en">A mistake</span><span lang="zh">一次失误</span></div>
+      <div class="tq"><span lang="en">How many lift prompts kept the wrist torque?</span><span lang="zh">试提盒子时，有多少条提示词保留了腕部力矩？</span></div>
       <div class="tn">0<small>/</small>24</div>
-      <div class="ts">Qwen3-4B on OOD Physics with our original 112-token limit.</div>
+      <div class="ts"><span lang="en">Qwen3-4B on OOD Physics with our original 112-token limit.</span><span lang="zh">Qwen3-4B 在 OOD Physics 上的结果。最初的输入上限是 112 个 token。</span></div>
     </a>
   </div>
 </section>
 
 <section id="setup">
-  <h2>The same box, three jobs</h2>
+  <h2><span lang="en">The same box, three jobs</span><span lang="zh">同一个盒子，三种任务</span></h2>
   <figure id="hero">
-    <a href="/blog/in-context-physics/hero.webp"><img src="/blog/in-context-physics/hero.webp" alt="A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances. Turn it around and it tips. The X-ray and torque arrow are annotations." width="3120" height="1668" loading="lazy"></a>
-    <figcaption>A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances; turned around, it tips. The X-ray and torque arrow are annotations.</figcaption>
+    <a href="/blog/in-context-physics/hero.webp"><img src="/blog/in-context-physics/hero.webp" alt="A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances. Turn it around and it tips. The X-ray and torque arrow are annotations." data-zh="在仿真中，提一下就能判断不透明的盒子哪一端更重。重的一端朝里时盒子放得稳，调头就会翻下去。透视图和力矩箭头是后加的标注。" width="3120" height="1668" loading="lazy"></a>
+    <figcaption>
+      <span lang="en">A simulated lift reveals which end of an opaque box is heavier. With the heavy end over the shelf the box balances; turned around, it tips. The X-ray and torque arrow are annotations.</span>
+      <span lang="zh">在仿真中，提一下就能判断这个不透明的盒子哪一端更重。让重的一端朝里，盒子就能放稳。调个头，盒子就会翻下去。透视图和力矩箭头是给读者看的标注。</span>
+    </figcaption>
   </figure>
-  <p>In <strong>PandaBoxEnv</strong>, a simulated Franka Panda arm handles boxes that look identical. In the main benchmark, Gen2, we vary the center of mass and the friction against the table. The controller gets the goal, the starting pose and the price of a probe. It can push, lift or skip the measurement.</p>
+  <p>
+    <span lang="en">In <strong>PandaBoxEnv</strong>, a simulated Franka Panda arm handles boxes that look identical. In the main benchmark, Gen2, we vary the center of mass and the friction against the table. The controller gets the goal, the starting pose and the price of a probe. It can push, lift or skip the measurement.</span>
+    <span lang="zh">在 <strong>PandaBoxEnv</strong> 中，仿真的 Franka Panda 机械臂要操纵一批外观相同的盒子。在主要基准 Gen2 中，我们改变盒子的质心位置和它与桌面之间的摩擦系数。控制器知道任务目标、初始位姿和探测代价，可以试推、试提，也可以直接跳过探测。</span>
+  </p>
   <ul class="tight">
-    <li><strong>Slide.</strong> Choose a speed that brings the box to rest in a narrow band. During a test push, the arm measures the force at its wrist and how far the box moves.</li>
-    <li><strong>Overhang.</strong> Balance the box on the edge of a shelf for two seconds. The torque on the wrist during a lift tells the arm which end to turn inward.</li>
-    <li><strong>Safe place.</strong> Put the box in a wider target. If the same placement works regardless of which end is heavier, the arm can save the cost of a lift.</li>
+    <li>
+      <span lang="en"><strong>Slide.</strong> Choose a speed that brings the box to rest in a narrow band. During a test push, the arm measures the force at its wrist and how far the box moves.</span>
+      <span lang="zh"><strong>滑动（Slide）。</strong>选一个速度，让盒子恰好停在一条狭窄的目标带内。试推时，机械臂会测量腕部受力和盒子的位移。</span>
+    </li>
+    <li>
+      <span lang="en"><strong>Overhang.</strong> Balance the box on the edge of a shelf for two seconds. The torque on the wrist during a lift tells the arm which end to turn inward.</span>
+      <span lang="zh"><strong>悬放（Overhang）。</strong>让盒子在架子边缘保持平衡两秒。试提时的腕部力矩能告诉机械臂该把哪一端转向内侧。</span>
+    </li>
+    <li>
+      <span lang="en"><strong>Safe place.</strong> Put the box in a wider target. If the same placement works regardless of which end is heavier, the arm can save the cost of a lift.</span>
+      <span lang="zh"><strong>安全放置（Safe place）。</strong>把盒子放到一个更宽的目标区域。如果无论哪一端更重，同一种摆法都能放稳，就可以省去试提的代价。</span>
+    </li>
   </ul>
-  <p>We score each episode by <strong>net utility</strong>. A success earns one point. We subtract the cost of each probe, even if the task fails. <strong>We never reset the box after a probe.</strong> If the test push moves it toward the target, the final push has less distance to cover.</p>
+  <p>
+    <span lang="en">We score each episode by <strong>net utility</strong>. A success earns one point. We subtract the cost of each probe, even if the task fails. <strong>We never reset the box after a probe.</strong> If the test push moves it toward the target, the final push has less distance to cover.</span>
+    <span lang="zh">我们用<strong>净效用</strong>给每个回合打分。成功得一分，无论成败都要扣除每次探测的代价。<strong>探测后，盒子不会复位。</strong>如果试推让盒子靠近了目标，最后一推要走的距离就短了。</span>
+  </p>
 
   <figure id="method">
     <a href="/blog/in-context-physics/method.webp">
       <picture>
         <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/method.webp" width="1480" height="2940">
-        <img src="/blog/in-context-physics/method.webp" width="3040" height="1910" loading="lazy" alt="The controller chooses a probe, reads the resulting motion and wrist force, ranks possible push speeds, then acts from the new position.">
+        <img src="/blog/in-context-physics/method.webp" width="3040" height="1910" loading="lazy" alt="The controller chooses a probe, reads the resulting motion and wrist force, ranks possible push speeds, then acts from the new position." data-zh="控制器选择探测动作，读取盒子的位移和腕部受力，给各个候选速度排序，再从盒子的新位置开始推。">
       </picture>
     </a>
-    <figcaption><b>How a slide works.</b> This schematic uses a shortened instruction and recorded sensor readings from a Gen2 OOD slide. The rankings are illustrative. We tested the dashed path through the compiled physics bank separately.</figcaption>
+    <figcaption>
+      <span lang="en"><b>How a slide works.</b> This schematic uses a shortened instruction and recorded sensor readings from a Gen2 OOD slide. The rankings are illustrative. We tested the dashed path through the compiled physics bank separately.</span>
+      <span lang="zh"><b>滑动任务的流程。</b>这张示意图简化了任务指令，传感器读数来自 Gen2 的一次 OOD 滑动实验。候选动作的排序仅作示意。虚线表示经过物理计算模块的路径，我们对这条路径单独做了测试。</span>
+    </figcaption>
   </figure>
 
-  <p>We fitted low-rank adapters (LoRA) to language models including Qwen, Llama and OLMo. The text models read the displacement and wrist measurements as numbers in the prompt. That’s the “in-context” part. The weights stay fixed as the model finds out about the particular box in front of it. We also tested a <a href="#vla">vision-language model</a> with rendered images.</p>
-  <p>We pre-registered four test sets. Core ID uses familiar conditions. Anti-Shortcut varies the cost or tolerance so the task name alone can mislead. The out-of-distribution (OOD) tests cover held-out physical values (OOD Physics) and a mix of changes (OOD Mixed). We added a fifth set, Hard Anti-Routing, after the fact to test expensive probes and wide tolerances.</p>
+  <p>
+    <span lang="en">We fitted low-rank adapters (LoRA) to language models including Qwen, Llama and OLMo. The text models read the displacement and wrist measurements as numbers in the prompt. That’s the “in-context” part. The weights stay fixed as the model finds out about the particular box in front of it. We also tested a <a href="#vla">vision-language model</a> with rendered images.</span>
+    <span lang="zh">我们用低秩适配（LoRA）微调了 Qwen、Llama、OLMo 等语言模型。对于纯文本模型，我们把位移和腕部读数作为数字写进提示词。这就是标题里“上下文”的含义。模型靠这些读数了解眼前这个盒子，过程中权重保持不变。我们还用仿真渲染的图像测试了<a href="#vla">视觉语言模型</a>。</span>
+  </p>
+  <p>
+    <span lang="en">We pre-registered four test sets. Core ID uses familiar conditions. Anti-Shortcut varies the cost or tolerance so the task name alone can mislead. The out-of-distribution (OOD) tests cover held-out physical values (OOD Physics) and a mix of changes (OOD Mixed). We added a fifth set, Hard Anti-Routing, after the fact to test expensive probes and wide tolerances.</span>
+    <span lang="zh">我们预注册了四个测试集。Core ID 沿用训练时常见的条件。Anti-Shortcut 改变探测代价或任务容差，单凭任务名称做选择就可能出错。分布外（OOD）测试分别考察训练时未见过的物理参数取值（OOD Physics）和多种变化的组合（OOD Mixed）。我们事后又加了第五个测试集 Hard Anti-Routing，考察探测代价高、任务容差大的情况。</span>
+  </p>
 </section>
 
 <section id="probing">
-  <h2>Which measurement would change the decision?</h2>
-  <p>Our system identification (SysID) baseline chooses the probe expected to reduce uncertainty about the box the most. The Bayesian planner uses the <strong>value of information</strong> (VOI). It estimates how much a reading would improve its chance of success. If even the best probe costs more than it’s worth, the planner skips it.</p>
+  <h2><span lang="en">Which measurement would change the decision?</span><span lang="zh">测什么才会改变决策？</span></h2>
+  <p>
+    <span lang="en">Our system identification (SysID) baseline chooses the probe expected to reduce uncertainty about the box the most. The Bayesian planner uses the <strong>value of information</strong> (VOI). It estimates how much a reading would improve its chance of success. If even the best probe costs more than it’s worth, the planner skips it.</span>
+    <span lang="zh">系统辨识（SysID）基线先估计每种探测能消除多少关于盒子物理参数的不确定性，再选信息增益最大的那一种。贝叶斯规划器则按<strong>信息价值</strong>（VOI）做选择。它估计每项测量能让任务成功率提高多少。如果连最有用的测量都得不偿失，就跳过探测。</span>
+  </p>
 
   <figure class="trailer" id="episodes">
     <div class="episodes">
       <div class="card">
-        <video src="/blog/in-context-physics/overhang.mp4" poster="/blog/in-context-physics/overhang-poster.jpg" width="1920" height="1080" muted autoplay loop playsinline controls preload="metadata" aria-label="Overhang replay. Without probing the box tips. SysID pushes and lifts. Bayes-VOI balances the box with just a lift."></video>
+        <video src="/blog/in-context-physics/overhang.mp4" poster="/blog/in-context-physics/overhang-poster.jpg" width="1920" height="1080" muted autoplay loop playsinline controls preload="metadata" aria-label="Overhang replay. Without probing the box tips. SysID pushes and lifts. Bayes-VOI balances the box with just a lift." data-zh="悬放回放。不探测时盒子翻落。SysID 试推又试提，Bayes-VOI 只试提一次就让盒子保持了平衡。"></video>
       </div>
       <div class="card">
-        <video src="/blog/in-context-physics/slide.mp4" poster="/blog/in-context-physics/slide-poster.jpg" width="1920" height="1080" muted autoplay loop playsinline controls preload="metadata" aria-label="Slide replay. The passive controller overshoots. SysID pushes and lifts. Bayes-VOI uses only a push to reach the target."></video>
+        <video src="/blog/in-context-physics/slide.mp4" poster="/blog/in-context-physics/slide-poster.jpg" width="1920" height="1080" muted autoplay loop playsinline controls preload="metadata" aria-label="Slide replay. The passive controller overshoots. SysID pushes and lifts. Bayes-VOI uses only a push to reach the target." data-zh="滑动回放。不探测的控制器把盒子推过了头。SysID 试推又试提，Bayes-VOI 只试推一次就能把盒子送进目标带。"></video>
       </div>
     </div>
-    <figcaption><b>Overhang and slide.</b> These MuJoCo replays show reference planners in Gen3, which also hides mass and allows two probes. In each clip the passive planner misses, SysID pushes and lifts, and Bayes-VOI succeeds with just the measurement the task calls for. The center-of-mass marker is for the viewer.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Overhang and slide.</b> These MuJoCo replays show reference planners in Gen3, which also hides mass and allows two probes. In each clip the passive planner misses, SysID pushes and lifts, and Bayes-VOI succeeds with just the measurement the task calls for. The center-of-mass marker is for the viewer.</span>
+      <span lang="zh"><b>悬放和滑动。</b>两段 MuJoCo 回放展示了参考规划器在 Gen3 上的表现。这里连质量也是未知的，允许探测两次。两段回放中，不做探测的规划器都失败了。SysID 既试推又试提，Bayes-VOI 只做了任务需要的那一次测量就成功了。质心标记只给观众看。</span>
+    </figcaption>
   </figure>
 
-  <p>Could a language model learn this trade-off from text alone? We trained 20 backbones on 2,000 Gen2 episodes each, using 192 tokens and no external physics engine in the controller. We averaged three training seeds per backbone. <strong>Every backbone earned higher net utility than SysID on every split.</strong></p>
-  <p>On the 72 OOD Physics episodes, the models scored 0.645 to 0.761 against SysID’s 0.642. Yet their combined error on center of mass and friction was <strong>37–56% higher</strong>. Getting the friction right can be enough to land a slide even if the controller never finds out which end is heavier.</p>
+  <p>
+    <span lang="en">Could a language model learn this trade-off from text alone? We trained 20 backbones on 2,000 Gen2 episodes each, using 192 tokens and no external physics engine in the controller. We averaged three training seeds per backbone. <strong>Every backbone earned higher net utility than SysID on every split.</strong></span>
+    <span lang="zh">语言模型能仅凭文本学会这种权衡吗？我们训练了 20 个骨干模型，每个模型用 2,000 个 Gen2 回合，输入长度为 192 个 token。控制器不调用外部物理引擎。每个模型的结果取三个训练随机种子的平均值。<strong>所有骨干模型在各个测试集上的平均净效用都高于 SysID。</strong></span>
+  </p>
+  <p>
+    <span lang="en">On the 72 OOD Physics episodes, the models scored 0.645 to 0.761 against SysID’s 0.642. Yet their combined error on center of mass and friction was <strong>37–56% higher</strong>. Getting the friction right can be enough to land a slide even if the controller never finds out which end is heavier.</span>
+    <span lang="zh">在 OOD Physics 的 72 个回合中，语言模型的净效用为 0.645 到 0.761，SysID 为 0.642。可语言模型对质心位置和摩擦系数的综合估计误差却<strong>高出 37–56%</strong>。要让盒子滑进目标带，有时只要估准摩擦系数就够了，哪怕控制器始终不知道哪一端更重。</span>
+  </p>
 
   <figure id="fig-voi">
     <a href="/blog/in-context-physics/fig1_voi_vs_sysid_192.webp">
       <picture>
         <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/fig1_voi_vs_sysid_192.webp" width="1480" height="2848">
-        <img src="/blog/in-context-physics/fig1_voi_vs_sysid_192.webp" width="3080" height="2952" loading="lazy" alt="Mean utility for the text models exceeds the orange SysID line on OOD Physics and Hard Anti-Routing. The Bayesian VOI planner scores higher still.">
+        <img src="/blog/in-context-physics/fig1_voi_vs_sysid_192.webp" width="3080" height="2952" loading="lazy" alt="Mean utility for the text models exceeds the orange SysID line on OOD Physics and Hard Anti-Routing. The Bayesian VOI planner scores higher still." data-zh="在 OOD Physics 和 Hard Anti-Routing 上，文本模型的平均净效用都高于橙线所示的 SysID。贝叶斯 VOI 规划器的得分更高。">
       </picture>
     </a>
-    <figcaption><b>Figure 1.</b> Each blue point is a backbone mean. The bars show 95% bootstrap intervals. On OOD Physics, normalized mean absolute error for the two hidden parameters was 0.649–0.739 for the language models and 0.475 for SysID.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Figure 1.</b> Each blue point is a backbone mean. The bars show 95% bootstrap intervals. On OOD Physics, normalized mean absolute error for the two hidden parameters was 0.649–0.739 for the language models and 0.475 for SysID.</span>
+      <span lang="zh"><b>图 1。</b>每个蓝点代表一个骨干模型的均值，误差线表示 95% bootstrap 区间。在 OOD Physics 上，两个隐藏参数的归一化平均绝对误差为 0.649–0.739（语言模型）和 0.475（SysID）。</span>
+    </figcaption>
   </figure>
 
-  <p>The OOD margins can be small. All the models’ intervals overlap SysID’s, and 6 of the 60 individual runs fell below it.</p>
-  <p>The cost of asking the wrong question is clearer on the 80 Hard Anti-Routing episodes. Bayes-VOI earned 0.762 in net utility against SysID’s 0.397. The language models fell in between at 0.616 to 0.699. Like Bayes-VOI, they spent just 0.063 per episode on probes, compared with 0.353 for SysID.</p>
+  <p>
+    <span lang="en">The OOD margins can be small. All the models’ intervals overlap SysID’s, and 6 of the 60 individual runs fell below it.</span>
+    <span lang="zh">在 OOD 上，优势有时很小。所有模型的区间都与 SysID 的区间重叠。单看 60 次训练的结果，有 6 次低于 SysID。</span>
+  </p>
+  <p>
+    <span lang="en">The cost of asking the wrong question is clearer on the 80 Hard Anti-Routing episodes. Bayes-VOI earned 0.762 in net utility against SysID’s 0.397. The language models fell in between at 0.616 to 0.699. Like Bayes-VOI, they spent just 0.063 per episode on probes, compared with 0.353 for SysID.</span>
+    <span lang="zh">在 Hard Anti-Routing 的 80 个回合中，选错测量的代价更明显。Bayes-VOI 的净效用为 0.762，SysID 为 0.397。语言模型介于两者之间，为 0.616 到 0.699。语言模型和 Bayes-VOI 每回合的平均探测开销都只有 0.063，SysID 则为 0.353。</span>
+  </p>
 </section>
 
 <section id="scoring">
-  <h2>Learning where a push will stop</h2>
-  <p>Once the arm has tested the surface, it still has to pick a speed. It can predict a speed directly. Or it can score a set of candidates and choose the one most likely to land in the band. We call this second approach model predictive control (MPC).</p>
-  <p><strong>Predicting the consequences of each action helped the scorer learn from fewer examples.</strong> To see why the distinction matters, consider a push that falls just short. A failure label tells the model that the speed was wrong. The stopping position also tells it which way to adjust.</p>
+  <h2><span lang="en">Learning where a push will stop</span><span lang="zh">学着预测盒子会停在哪里</span></h2>
+  <p>
+    <span lang="en">Once the arm has tested the surface, it still has to pick a speed. It can predict a speed directly. Or it can score a set of candidates and choose the one most likely to land in the band. We call this second approach model predictive control (MPC).</span>
+    <span lang="zh">试推过一次之后，机械臂还得决定推多快。它可以直接预测一个速度，也可以给一组候选速度打分，选出最可能让盒子停在目标带内的那个。后一种做法称为模型预测控制（MPC）。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>Predicting the consequences of each action helped the scorer learn from fewer examples.</strong> To see why the distinction matters, consider a push that falls just short. A failure label tells the model that the speed was wrong. The stopping position also tells it which way to adjust.</span>
+    <span lang="zh"><strong>训练时让模型同时预测动作的后果，它用更少的样本就能学会给动作打分。</strong>假设盒子在离目标带还差一点的地方停了下来。只给一个失败标签，模型只知道速度选错了。如果还知道盒子停在哪里，它就能判断下次该加速还是减速。</span>
+  </p>
 
   <figure id="speeds">
     <a href="/blog/in-context-physics/action-scoring.webp">
       <picture>
         <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/action-scoring.webp" width="1480" height="2360">
-        <img src="/blog/in-context-physics/action-scoring.webp" width="3040" height="2320" loading="lazy" alt="MuJoCo trajectories for candidate speeds. Slow pushes fall short, fast pushes overshoot, and the middle example stops in the target band.">
+        <img src="/blog/in-context-physics/action-scoring.webp" width="3040" height="2320" loading="lazy" alt="MuJoCo trajectories for candidate speeds. Slow pushes fall short, fast pushes overshoot, and the middle example stops in the target band." data-zh="MuJoCo 中不同候选速度对应的轨迹。推得太慢，盒子滑不到目标带。推得太快，盒子滑过头。中间的例子恰好停在目标带内。">
       </picture>
     </a>
-    <figcaption><b>One OOD slide.</b> Solid lines trace simulated paths. The dashed forecasts come from a separate Bayesian model and illustrate how to compare speeds. The Qwen3-8B logs record a miss and a hit, but omit the chosen speeds and candidate scores.</figcaption>
+    <figcaption>
+      <span lang="en"><b>One OOD slide.</b> Solid lines trace simulated paths. The dashed forecasts come from a separate Bayesian model and illustrate how to compare speeds. The Qwen3-8B logs record a miss and a hit, but omit the chosen speeds and candidate scores.</span>
+      <span lang="zh"><b>一次 OOD 滑动实验。</b>实线是仿真轨迹。虚线是另一个贝叶斯模型给出的预测，用来说明如何比较不同速度。Qwen3-8B 的日志记录了一次失败和一次成功，没有记录选中的速度和各候选动作的分数。</span>
+    </figcaption>
   </figure>
 
-  <p>We trained a baseline to score outcomes. We then added an extra prediction target, either the future observation itself or a learned representation of it. We tested these three versions on the 24 slides in OOD Physics. At our usual LoRA learning rates, MPC success rose from 14.6% to 56.0% with observation prediction and to 48.3% with latent prediction. The direct policy barely moved.</p>
+  <p>
+    <span lang="en">We trained a baseline to score outcomes. We then added an extra prediction target, either the future observation itself or a learned representation of it. We tested these three versions on the 24 slides in OOD Physics. At our usual LoRA learning rates, MPC success rose from 14.6% to 56.0% with observation prediction and to 48.3% with latent prediction. The direct policy barely moved.</span>
+    <span lang="zh">基线模型只学习给动作的结果打分。我们在此基础上分别增加了两种预测目标，一种是未来的观测值，另一种是从观测中学到的潜在表征。我们在 OOD Physics 的 24 个滑动回合上比较了这三种方法。采用常规 LoRA 学习率时，MPC 的成功率从 14.6% 提高到 56.0%（预测观测值）和 48.3%（预测潜在表征）。直接输出动作的策略几乎没有变化。</span>
+  </p>
 
   <figure id="fig-scoring">
     <a href="/blog/in-context-physics/fig2_action_scoring_pure_192.webp">
       <picture>
         <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/fig2_action_scoring_pure_192.webp" width="1480" height="2920">
-        <img src="/blog/in-context-physics/fig2_action_scoring_pure_192.webp" width="3080" height="3140" loading="lazy" alt="At standard learning rates, predicting observations improved slide MPC success by 41.4 percentage points and predicting latent states by 33.7. Direct slide success changed by only 1.0 and 0.8 points.">
+        <img src="/blog/in-context-physics/fig2_action_scoring_pure_192.webp" width="3080" height="3140" loading="lazy" alt="At standard learning rates, predicting observations improved slide MPC success by 41.4 percentage points and predicting latent states by 33.7. Direct slide success changed by only 1.0 and 0.8 points." data-zh="在常规学习率下，预测观测值和预测潜在状态分别让 MPC 滑动成功率提高了 41.4 和 33.7 个百分点。直接输出动作的策略只变化了 1.0 和 0.8 个百分点。">
       </picture>
     </a>
-    <figcaption><b>Figure 2.</b> The original comparison at learning rates of 0.00015 or 0.0002, with 2,400 training episodes and 192 tokens. We matched the three objectives across 14 backbones and three seeds each. The friction probe measures how well a linear model can read friction from the controller’s internal state.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Figure 2.</b> The original comparison at learning rates of 0.00015 or 0.0002, with 2,400 training episodes and 192 tokens. We matched the three objectives across 14 backbones and three seeds each. The friction probe measures how well a linear model can read friction from the controller’s internal state.</span>
+      <span lang="zh"><b>图 2。</b>最初的比较使用 0.00015 或 0.0002 的学习率、2,400 个训练回合和 192 个 token。我们在 14 个骨干模型上配对比较了三种训练目标，每个模型用三个随机种子。我们还用线性探针检验能否从控制器的内部状态读出摩擦系数。</span>
+    </figcaption>
   </figure>
 
-  <p>A post-hoc check showed that the baseline did much better at a learning rate of 0.0003. In a pre-registered follow-up, we compared all three methods at that same rate using all 2,400 training episodes. We matched runs across 12 backbones and three seeds each.</p>
-  <p>Predicting the next observation improved OOD slide success on <strong>8 of 12 backbones</strong>. The mean gain over the baseline was <strong>+9.49 pp</strong> [+2.43, +16.43] on slides and <strong>+4.01 pp</strong> [+0.19, +7.79] across all OOD Physics tasks. Gains are in percentage points (pp), with 95% intervals in brackets.</p>
-  <p>Tuning the baseline closed the gap to latent prediction (SIGReg). The estimated slide gain was +1.50 pp [−4.40, +7.41], consistent with no effect.</p>
-  <p>With fewer examples, could the baseline catch up if we tuned it again? In a pre-registered test, we chose the best learning rate for each method separately at each training size and on each backbone. <strong>Observation prediction still helped.</strong> At 1,200 episodes the gain was <strong>+21.0 pp</strong> [+13.67, +28.33] across 10 backbones and 25 pairs of runs.</p>
+  <p>
+    <span lang="en">A post-hoc check showed that the baseline did much better at a learning rate of 0.0003. In a pre-registered follow-up, we compared all three methods at that same rate using all 2,400 training episodes. We matched runs across 12 backbones and three seeds each.</span>
+    <span lang="zh">事后检查发现，学习率调到 0.0003 时，基线的表现好得多。我们预注册了后续实验，让三种方法都用这个学习率和全部 2,400 个训练回合，在 12 个骨干模型上做配对比较，每个模型用三个随机种子。</span>
+  </p>
+  <p>
+    <span lang="en">Predicting the next observation improved OOD slide success on <strong>8 of 12 backbones</strong>. The mean gain over the baseline was <strong>+9.49 pp</strong> [+2.43, +16.43] on slides and <strong>+4.01 pp</strong> [+0.19, +7.79] across all OOD Physics tasks. Gains are in percentage points (pp), with 95% intervals in brackets.</span>
+    <span lang="zh">预测下一次观测后，<strong>12 个骨干模型中有 8 个</strong>在 OOD 滑动任务上的成功率有所提高。相对基线，滑动任务的平均增幅为 <strong>+9.49 pp</strong> [+2.43, +16.43]，整个 OOD Physics 上的平均增幅为 <strong>+4.01 pp</strong> [+0.19, +7.79]。增幅以百分点（pp）计，方括号内为 95% 区间。</span>
+  </p>
+  <p>
+    <span lang="en">Tuning the baseline closed the gap to latent prediction (SIGReg). The estimated slide gain was +1.50 pp [−4.40, +7.41], consistent with no effect.</span>
+    <span lang="zh">调好学习率后，基线追上了预测潜在表征的方法（SIGReg）。SIGReg 在滑动任务上的增幅估计为 +1.50 pp [−4.40, +7.41]，区间包含零。</span>
+  </p>
+  <p>
+    <span lang="en">With fewer examples, could the baseline catch up if we tuned it again? In a pre-registered test, we chose the best learning rate for each method separately at each training size and on each backbone. <strong>Observation prediction still helped.</strong> At 1,200 episodes the gain was <strong>+21.0 pp</strong> [+13.67, +28.33] across 10 backbones and 25 pairs of runs.</span>
+    <span lang="zh">训练样本变少时，重新调学习率还能让基线追上来吗？在一项预注册实验中，我们针对每个训练集规模和每个骨干模型，为两种方法分别选择最佳学习率。<strong>预测观测值仍然有帮助。</strong>用 1,200 个回合训练时，10 个骨干模型、25 对实验的平均增幅为 <strong>+21.0 pp</strong> [+13.67, +28.33]。</span>
+  </p>
 
   <figure id="low-data">
-    <div class="fig-title"><h3 id="low-data-title">OOD slide gains at each method’s best learning rate</h3></div>
+    <div class="fig-title"><h3 id="low-data-title"><span lang="en">OOD slide gains at each method’s best learning rate</span><span lang="zh">各用最佳学习率时，OOD 滑动任务的成功率增幅</span></h3></div>
     <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="low-data-title">
       <thead>
-        <tr><th scope="col">Training episodes</th><th scope="col">Backbones</th><th scope="col">Pairs</th><th scope="col">Gain (pp)</th></tr>
+        <tr><th scope="col"><span lang="en">Training episodes</span><span lang="zh">训练回合数</span></th><th scope="col"><span lang="en">Backbones</span><span lang="zh">模型数</span></th><th scope="col"><span lang="en">Pairs</span><span lang="zh">配对数</span></th><th scope="col"><span lang="en">Gain (pp)</span><span lang="zh">增幅 (pp)</span></th></tr>
       </thead>
       <tbody>
         <tr><td>800</td><td>4</td><td>9</td><td class="neg">+33.3</td></tr>
@@ -355,35 +479,56 @@ figure a, .post-banner { cursor: zoom-in; }
         <tr><td>1,600</td><td>6</td><td>18</td><td class="neg">+22.5</td></tr>
       </tbody>
     </table></div></div>
-    <figcaption><b>Table 1.</b> Mean gain in MPC success from predicting the next observation over scoring actions alone. Each row compares paired runs at the best rates tested. At 1,600 episodes both methods used 0.0003 on all six backbones.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Table 1.</b> Mean gain in MPC success from predicting the next observation over scoring actions alone. Each row compares paired runs at the best rates tested. At 1,600 episodes both methods used 0.0003 on all six backbones.</span>
+      <span lang="zh"><b>表 1。</b>两种方法都给动作打分。表中列出加上观测预测后，MPC 成功率的平均增幅。每行都按两种方法各自测得的最佳学习率配对比较。训练回合数为 1,600 时，六个骨干模型上的两种方法都用了 0.0003。</span>
+    </figcaption>
   </figure>
 
-  <p>At 800 episodes the baseline (<code>no_wm</code>) stayed collapsed across all five learning rates. Even its best slide success ranged from 5.6% to 10.4%. Observation prediction helped on all four backbones. At 1,200 episodes the baseline recovered on 4 of 10 backbones, each at a narrow peak of 0.0005 or 0.0007. On the other six it stayed collapsed at every rate we tried.</p>
-  <p>Our earlier +43.8 pp estimate pooled the 1,200- and 1,600-episode runs on just two backbones, OLMo-2-7B and Llama-3.2-3B, at a fixed learning rate of 0.0003. The gains in the broader comparison are smaller. We still see <strong>Outcome B</strong>. Tuning closed much of the gap at full data, but prediction helped the scorer learn from fewer examples.</p>
+  <p>
+    <span lang="en">At 800 episodes the baseline (<code>no_wm</code>) stayed collapsed across all five learning rates. Even its best slide success ranged from 5.6% to 10.4%. Observation prediction helped on all four backbones. At 1,200 episodes the baseline recovered on 4 of 10 backbones, each at a narrow peak of 0.0005 or 0.0007. On the other six it stayed collapsed at every rate we tried.</span>
+    <span lang="zh">只有 800 个训练回合时，无论用五个学习率中的哪一个，基线（<code>no_wm</code>）的成功率都很低。各模型在滑动任务上的最高成功率也只有 5.6% 到 10.4%。预测观测值对四个模型都有帮助。训练回合数增至 1,200 后，10 个模型中有 4 个的基线成功率回升了，但峰值只出现在 0.0005 或 0.0007 附近很窄的范围内。其余六个模型的基线在所有测试过的学习率下都没能恢复。</span>
+  </p>
+  <p>
+    <span lang="en">Our earlier +43.8 pp estimate pooled the 1,200- and 1,600-episode runs on just two backbones, OLMo-2-7B and Llama-3.2-3B, at a fixed learning rate of 0.0003. The gains in the broader comparison are smaller. We still see <strong>Outcome B</strong>. Tuning closed much of the gap at full data, but prediction helped the scorer learn from fewer examples.</span>
+    <span lang="zh">之前的 +43.8 pp 来自两个骨干模型 OLMo-2-7B 和 Llama-3.2-3B。当时学习率固定为 0.0003，统计时合并了 1,200 和 1,600 个训练回合的结果。扩大比较范围后，增幅变小了，结论仍符合预注册的<strong>结果 B（Outcome B）</strong>。用足训练数据时，调学习率就能缩小大部分差距。数据少时，预测观测值能让模型用更少的样本学会给动作打分。</span>
+  </p>
 </section>
 
 <section id="truncation">
-  <h2>The 112-token mistake</h2>
-  <p>Our first headline was that compiled physics tokens raised Qwen3’s success rate by 20 percentage points on Core ID. We had written a small physics program that checks how well different combinations of friction and center of mass explain a wrist reading. We fed its answers to Qwen3 as a bank of extra tokens. Compared with giving Qwen3 the readings as text, the bank also appeared to add 18.9 points on OOD Physics.</p>
-  <p><strong>We retract that claim.</strong> When we inspected the tokens the model actually saw, we found that the text baseline was missing the measurements. Our prompt put displacement, force and torque last. The input pipeline quietly cut the text at 112 tokens. The physics program read the sensors directly, before the cutoff.</p>
+  <h2><span lang="en">The 112-token mistake</span><span lang="zh">112 个 token 的截断失误</span></h2>
+  <p>
+    <span lang="en">Our first headline was that compiled physics tokens raised Qwen3’s success rate by 20 percentage points on Core ID. We had written a small physics program that checks how well different combinations of friction and center of mass explain a wrist reading. We fed its answers to Qwen3 as a bank of extra tokens. Compared with giving Qwen3 the readings as text, the bank also appeared to add 18.9 points on OOD Physics.</span>
+    <span lang="zh">我们最初的主要结论是，把物理计算结果编码成 token，能让 Qwen3 在 Core ID 上的成功率提高 20 个百分点。我们写了一个小程序，计算不同的摩擦系数和质心位置组合与腕部读数有多吻合，再把计算结果作为一组额外的 token（物理特征库）输入 Qwen3。在 OOD Physics 上，和直接把读数作为文本输入 Qwen3 相比，物理特征库似乎也让成功率提高了 18.9 个百分点。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>We retract that claim.</strong> When we inspected the tokens the model actually saw, we found that the text baseline was missing the measurements. Our prompt put displacement, force and torque last. The input pipeline quietly cut the text at 112 tokens. The physics program read the sensors directly, before the cutoff.</span>
+    <span lang="zh"><strong>我们撤回这个结论。</strong>检查模型实际收到的 token 时，我们才发现文本基线没看到关键读数。位移、力和力矩都写在提示词末尾，输入流程在第 112 个 token 处截断了文本，没有报错。物理程序则在截断之前就直接读到了传感器数据。</span>
+  </p>
 
   <figure id="fig-truncation">
     <a href="/blog/in-context-physics/truncation.webp">
       <picture>
         <source media="(max-width: 640px)" srcset="/blog/in-context-physics/column/truncation.webp" width="1480" height="1980">
-        <img src="/blog/in-context-physics/truncation.webp" width="3040" height="1796" loading="lazy" alt="The prompt ends partway through the displacement at token 112, before the force in a push or the torque in a lift. Both readings fit at 192 tokens.">
+        <img src="/blog/in-context-physics/truncation.webp" width="3040" height="1796" loading="lazy" alt="The prompt ends partway through the displacement at token 112, before the force in a push or the torque in a lift. Both readings fit at 192 tokens." data-zh="提示词到第 112 个 token 时，位移数值只保留了一部分，后面的试推受力或试提力矩都被截掉了。长度上限为 192 个 token 时，两种读数都能完整保留。">
       </picture>
     </a>
-    <figcaption><b>Figure 3.</b> Reconstructed Qwen3-4B prompts from OOD Physics. At 112 tokens, none of the 24 pushes retained the force and none of the 24 lifts retained the torque. At 192 tokens every reading survived.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Figure 3.</b> Reconstructed Qwen3-4B prompts from OOD Physics. At 112 tokens, none of the 24 pushes retained the force and none of the 24 lifts retained the torque. At 192 tokens every reading survived.</span>
+      <span lang="zh"><b>图 3。</b>我们重建了 Qwen3-4B 在 OOD Physics 上收到的提示词。长度上限为 112 个 token 时，24 次试推的力和 24 次试提的力矩全被截掉了。上限提高到 192 个 token 后，所有读数都保留了下来。</span>
+    </figcaption>
   </figure>
 
-  <p>We disabled truncation, checked that each prompt fit and ran the comparison again. This time we included a third way to supply the measurements. We passed the raw numbers through the same linear projection as the bank, leaving out the physics calculation.</p>
+  <p>
+    <span lang="en">We disabled truncation, checked that each prompt fit and ran the comparison again. This time we included a third way to supply the measurements. We passed the raw numbers through the same linear projection as the bank, leaving out the physics calculation.</span>
+    <span lang="zh">我们关闭截断，逐条核对提示词长度，重新做了比较。这次还加了第三种输入方式，跳过物理计算，直接把原始读数送入与物理特征库相同的线性投影层。</span>
+  </p>
 
   <figure id="parity">
-    <div class="fig-title"><h3 id="parity-title">OOD Physics success with equal access to the sensors</h3></div>
+    <div class="fig-title"><h3 id="parity-title"><span lang="en">OOD Physics success with equal access to the sensors</span><span lang="zh">传感器信息相同时，各方法在 OOD Physics 上的成功率</span></h3></div>
     <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="parity-title">
       <thead>
-        <tr><th scope="col">Backbone</th><th scope="col">Full text</th><th scope="col">Physics bank</th><th scope="col">Raw sensors</th></tr>
+        <tr><th scope="col"><span lang="en">Backbone</span><span lang="zh">骨干模型</span></th><th scope="col"><span lang="en">Full text</span><span lang="zh">完整文本</span></th><th scope="col"><span lang="en">Physics bank</span><span lang="zh">物理特征库</span></th><th scope="col"><span lang="en">Raw sensors</span><span lang="zh">原始读数</span></th></tr>
       </thead>
       <tbody>
         <tr><td>Qwen3-4B</td><td>79.6%</td><td>77.3%</td><td class="neg">86.1%</td></tr>
@@ -392,37 +537,70 @@ figure a, .post-banner { cursor: zoom-in; }
         <tr><td>OLMo-2-7B</td><td>85.6%</td><td>86.6%</td><td class="neg">91.2%</td></tr>
       </tbody>
     </table></div></div>
-    <figcaption><b>Table 2.</b> The pre-registered sensor comparison at 192 tokens, with 2,000 training episodes and three seeds per backbone. Each entry is mean success on the same 72 episodes.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Table 2.</b> The pre-registered sensor comparison at 192 tokens, with 2,000 training episodes and three seeds per backbone. Each entry is mean success on the same 72 episodes.</span>
+      <span lang="zh"><b>表 2。</b>预注册的传感器输入对照实验。输入长度为 192 个 token，训练 2,000 个回合，每个骨干模型用三个随机种子。每个数值都是在同一组 72 个回合上的平均成功率。</span>
+    </figcaption>
   </figure>
 
-  <p>The large bank advantage vanished. On Qwen3-4B, full text even edged out the bank. Raw sensor projection did best on all four backbones, beating text by 5.5 to 6.5 points. Our first experiment had mostly measured whether the model could see the numbers at all. We now check that every sensor field survives tokenization for every model.</p>
+  <p>
+    <span lang="en">The large bank advantage vanished. On Qwen3-4B, full text even edged out the bank. Raw sensor projection did best on all four backbones, beating text by 5.5 to 6.5 points. Our first experiment had mostly measured whether the model could see the numbers at all. We now check that every sensor field survives tokenization for every model.</span>
+    <span lang="zh">物理特征库原先的明显优势消失了。在 Qwen3-4B 上，完整文本的表现甚至略好一些。直接投影原始读数在四个骨干模型上都表现最好，比文本高出 5.5 到 6.5 个百分点。第一次实验主要测到的其实是模型能不能看到这些数字。现在我们会逐个模型检查，确保分词后每个传感器字段都还在。</span>
+  </p>
 </section>
 
 <section id="vla">
-  <h2>VLA-lite with a camera and a wrist sensor</h2>
-  <p>How much does a camera tell us? In Phase 3A we gave Qwen2.5-VL-7B-Instruct RGB frames rendered by MuJoCo before and after the probe. We froze the vision encoder and trained LoRA adapters on the language model. We used 2,400 training episodes, a learning rate of 0.00015 and the same 72 OOD Physics tests.</p>
-  <p>With images alone (A0), the model succeeded 63.9% of the time. Adding wrist readings and displacement (A) raised success to 86.8%. That’s <strong>+22.9 percentage points for A − A0</strong>, passing our pre-registered threshold of +8 points.</p>
-  <p>Adding the physics bank on top (B) gave 86.8% again. The difference of 0.0 points passed our second pre-registered check, an absolute gap below 5 points. Just as in the text experiments, the bank gave no advantage over raw sensors.</p>
-  <p>We swapped in frames from other episodes to see how much the models used the camera. Success fell by 11.1 points for A0 and 2.1 for A. It stayed the same for B. Once the models had the sensor readings, changing the images mattered little. This was a small test, with one training seed for A0 and two each for A and B.</p>
+  <h2><span lang="en">VLA-lite with a camera and a wrist sensor</span><span lang="zh">VLA-lite 的相机和腕部传感器</span></h2>
+  <p>
+    <span lang="en">How much does a camera tell us? In Phase 3A we gave Qwen2.5-VL-7B-Instruct RGB frames rendered by MuJoCo before and after the probe. We froze the vision encoder and trained LoRA adapters on the language model. We used 2,400 training episodes, a learning rate of 0.00015 and the same 72 OOD Physics tests.</span>
+    <span lang="zh">相机能提供多少信息？在第 3A 阶段，我们把 MuJoCo 在探测前后渲染的 RGB 图像输入 Qwen2.5-VL-7B-Instruct。我们冻结视觉编码器，只训练语言模型上的 LoRA 适配器。训练共 2,400 个回合，学习率为 0.00015，测试仍用 OOD Physics 的同一组 72 个回合。</span>
+  </p>
+  <p>
+    <span lang="en">With images alone (A0), the model succeeded 63.9% of the time. Adding wrist readings and displacement (A) raised success to 86.8%. That’s <strong>+22.9 percentage points for A − A0</strong>, passing our pre-registered threshold of +8 points.</span>
+    <span lang="zh">只看图像（A0）时，模型的成功率为 63.9%。加上腕部读数和位移（A）后，成功率升至 86.8%。<strong>A − A0 为 +22.9 个百分点</strong>，超过了预注册的 +8 个百分点门槛。</span>
+  </p>
+  <p>
+    <span lang="en">Adding the physics bank on top (B) gave 86.8% again. The difference of 0.0 points passed our second pre-registered check, an absolute gap below 5 points. Just as in the text experiments, the bank gave no advantage over raw sensors.</span>
+    <span lang="zh">再加上物理特征库（B），成功率仍是 86.8%。两者相差 0.0 个百分点，符合第二项预注册判据，即差值的绝对值小于 5 个百分点。和文本实验一样，在已有原始传感器读数的基础上，物理特征库没有带来提升。</span>
+  </p>
+  <p>
+    <span lang="en">We swapped in frames from other episodes to see how much the models used the camera. Success fell by 11.1 points for A0 and 2.1 for A. It stayed the same for B. Once the models had the sensor readings, changing the images mattered little. This was a small test, with one training seed for A0 and two each for A and B.</span>
+    <span lang="zh">为了检验模型有多依赖相机，我们把图像换成了其他回合的画面。A0 的成功率下降了 11.1 个百分点，A 下降了 2.1 个百分点，B 没有变化。有了传感器读数，换图像的影响就很小。这项测试规模有限，A0 只用了一个训练随机种子，A 和 B 各用了两个。</span>
+  </p>
 </section>
 
 <section id="phase-3b">
-  <h2>Visual prediction in VLA-lite Phase 3B</h2>
-  <p>We trained the model to predict visual features with a joint embedding predictive architecture (JEPA) or to predict pixels directly. At a learning rate of 0.00015, success on the same 72 OOD Physics episodes was 88.9% for visual JEPA (C), 90.3% for the physics bank plus JEPA (D) and 83.3% for pixel prediction (P).</p>
-  <p>We used <strong>one training seed per condition</strong> and compared against that same seed for A (86.1%) and B (87.5%). C − A and D − B were each +2.78 percentage points, below our pre-registered 5-point threshold. Both estimates were noisy, with bootstrap intervals of −4.17 to +9.72 and −2.78 to +8.33 points, respectively.</p>
-  <p>Our pre-registered rule gave latent prediction credit only if C beat P. It did at 0.00015 (+5.56 points). At 0.0003, C and P tied at 87.5%, while the plain sensor model A reached 90.3%. <strong>Visual JEPA added no benefit beyond tuning the learning rate for A in this test.</strong></p>
+  <h2><span lang="en">Visual prediction in VLA-lite Phase 3B</span><span lang="zh">VLA-lite 第 3B 阶段的视觉预测</span></h2>
+  <p>
+    <span lang="en">We trained the model to predict visual features with a joint embedding predictive architecture (JEPA) or to predict pixels directly. At a learning rate of 0.00015, success on the same 72 OOD Physics episodes was 88.9% for visual JEPA (C), 90.3% for the physics bank plus JEPA (D) and 83.3% for pixel prediction (P).</span>
+    <span lang="zh">我们让模型用联合嵌入预测架构（JEPA）预测视觉特征，或直接预测像素。学习率为 0.00015 时，在同一组 72 个 OOD Physics 回合上，视觉 JEPA（C）的成功率为 88.9%，物理特征库加 JEPA（D）为 90.3%，像素预测（P）为 83.3%。</span>
+  </p>
+  <p>
+    <span lang="en">We used <strong>one training seed per condition</strong> and compared against that same seed for A (86.1%) and B (87.5%). C − A and D − B were each +2.78 percentage points, below our pre-registered 5-point threshold. Both estimates were noisy, with bootstrap intervals of −4.17 to +9.72 and −2.78 to +8.33 points, respectively.</span>
+    <span lang="zh"><strong>每种设置只用一个随机种子训练</strong>，比较时也取 A（86.1%）和 B（87.5%）在同一种子下的结果。C − A 和 D − B 都是 +2.78 个百分点，低于预注册的 5 个百分点门槛。两项估计的噪声都很大，bootstrap 区间分别为 −4.17 到 +9.72 和 −2.78 到 +8.33 个百分点。</span>
+  </p>
+  <p>
+    <span lang="en">Our pre-registered rule gave latent prediction credit only if C beat P. It did at 0.00015 (+5.56 points). At 0.0003, C and P tied at 87.5%, while the plain sensor model A reached 90.3%. <strong>Visual JEPA added no benefit beyond tuning the learning rate for A in this test.</strong></span>
+    <span lang="zh">按照预注册的判据，只有 C 优于 P，才能把收益归因于预测潜在表征。学习率为 0.00015 时，C 确实优于 P（+5.56 个百分点）。调到 0.0003 后，C 和 P 的成功率都是 87.5%，只加传感器读数的 A 达到 90.3%。<strong>在这项测试中，调好 A 的学习率后，视觉 JEPA 没有带来额外收益。</strong></span>
+  </p>
 </section>
 
 <section id="robosuite">
-  <h2>Partial transfer to robosuite Lift</h2>
-  <p>In this external pilot, the arm could nudge or tug an object before deciding whether to lift it. Mass and friction were hidden, and a tight grip could crush a fragile object. We trained four language model backbones on 800 episodes each, with three seeds per backbone.</p>
-  <p>Across the four splits, <strong>the models matched Bayes-VOI’s probe choice 90–100% of the time</strong>, including when to skip. All four backbone means beat SysID on Core ID, Anti-Shortcut and Hard Anti-Routing (Hard AR).</p>
+  <h2><span lang="en">Partial transfer to robosuite Lift</span><span lang="zh">迁移到 robosuite Lift 的效果有限</span></h2>
+  <p>
+    <span lang="en">In this external pilot, the arm could nudge or tug an object before deciding whether to lift it. Mass and friction were hidden, and a tight grip could crush a fragile object. We trained four language model backbones on 800 episodes each, with three seeds per backbone.</span>
+    <span lang="zh">在这项外部基准的初步实验中，机械臂可以先轻推或轻拉物体，再决定是否提起。物体的质量和摩擦系数未知，夹得太紧可能压坏易碎物体。我们在四个语言模型上做了实验，每个模型用 800 个回合训练，每个设置用三个随机种子。</span>
+  </p>
+  <p>
+    <span lang="en">Across the four splits, <strong>the models matched Bayes-VOI’s probe choice 90–100% of the time</strong>, including when to skip. All four backbone means beat SysID on Core ID, Anti-Shortcut and Hard Anti-Routing (Hard AR).</span>
+    <span lang="zh">在四个测试集上，<strong>模型与 Bayes-VOI 的探测决策一致率为 90–100%</strong>，其中也包括跳过探测的情况。在 Core ID、Anti-Shortcut 和 Hard Anti-Routing（Hard AR）上，四个骨干模型各自的平均净效用都高于 SysID。</span>
+  </p>
 
   <figure>
-    <div class="fig-title"><h3 id="lift-title">Mean net utility on robosuite Lift</h3></div>
+    <div class="fig-title"><h3 id="lift-title"><span lang="en">Mean net utility on robosuite Lift</span><span lang="zh">robosuite Lift 上的平均净效用</span></h3></div>
     <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="lift-title">
       <thead>
-        <tr><th scope="col">Split</th><th scope="col">Passive</th><th scope="col">SysID</th><th scope="col">Bayes-VOI</th><th scope="col">LLMs</th></tr>
+        <tr><th scope="col"><span lang="en">Split</span><span lang="zh">测试集</span></th><th scope="col"><span lang="en">Passive</span><span lang="zh">不探测</span></th><th scope="col"><span lang="en">SysID</span><span lang="zh">SysID</span></th><th scope="col"><span lang="en">Bayes-VOI</span><span lang="zh">Bayes-VOI</span></th><th scope="col"><span lang="en">LLMs</span><span lang="zh">语言模型</span></th></tr>
       </thead>
       <tbody>
         <tr><td>Core ID</td><td>0.767</td><td>0.721</td><td>0.761</td><td>0.737–0.773</td></tr>
@@ -431,23 +609,38 @@ figure a, .post-banner { cursor: zoom-in; }
         <tr><td>OOD Physics</td><td>0.633</td><td>0.804</td><td>0.774</td><td>0.534–0.555</td></tr>
       </tbody>
     </table></div></div>
-    <figcaption><b>Table 3.</b> All controllers faced the same 60 episodes per split. The last column gives the range of three-seed means for Qwen3-0.6B, Llama-3.2-3B, Qwen3-4B and OLMo-2-7B.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Table 3.</b> All controllers faced the same 60 episodes per split. The last column gives the range of three-seed means for Qwen3-0.6B, Llama-3.2-3B, Qwen3-4B and OLMo-2-7B.</span>
+      <span lang="zh"><b>表 3。</b>每个测试集上，所有控制器都在相同的 60 个回合中接受测试。最后一列列出 Qwen3-0.6B、Llama-3.2-3B、Qwen3-4B 和 OLMo-2-7B 各自用三个随机种子所得均值的范围。</span>
+    </figcaption>
   </figure>
 
-  <p>Why did all 12 runs get exactly 75% on Hard AR? Skipping every probe was Bayes-optimal. Probes cost too much on fragile objects and were unnecessary on sturdy ones. The models varied their final action with the crush limit, matching Bayes-VOI and Passive on all 60 episodes. This split tests whether the controller can abstain from costly probes.</p>
-  <p><strong>OOD Physics was the only split where probing beat Passive.</strong> Here the models matched Bayes-VOI’s probe choice 90.0–96.1% of the time, yet scored 0.25–0.27 below SysID in net utility. The failure came after the tug. Wrist forces reached −16.5 N, outside the training range of −12.5 to −6.2 N. The models failed to extrapolate from those readings. On fragile objects they probed, accuracy was 49.5–56.1%, against 83.5–86.0% for Bayes-VOI.</p>
+  <p>
+    <span lang="en">Why did all 12 runs get exactly 75% on Hard AR? Skipping every probe was Bayes-optimal. Probes cost too much on fragile objects and were unnecessary on sturdy ones. The models varied their final action with the crush limit, matching Bayes-VOI and Passive on all 60 episodes. This split tests whether the controller can abstain from costly probes.</span>
+    <span lang="zh">为什么 12 次训练在 Hard AR 上的成功率恰好都是 75%？每次都跳过探测就是贝叶斯最优策略。对易碎物体，探测代价太高。对结实的物体，探测又没有必要。模型会根据物体能承受的最大夹力调整最终动作，在全部 60 个回合中都与 Bayes-VOI 和不做探测的基线（Passive）一致。这个测试集考察的是控制器能否放弃代价高昂的探测。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>OOD Physics was the only split where probing beat Passive.</strong> Here the models matched Bayes-VOI’s probe choice 90.0–96.1% of the time, yet scored 0.25–0.27 below SysID in net utility. The failure came after the tug. Wrist forces reached −16.5 N, outside the training range of −12.5 to −6.2 N. The models failed to extrapolate from those readings. On fragile objects they probed, accuracy was 49.5–56.1%, against 83.5–86.0% for Bayes-VOI.</span>
+    <span lang="zh"><strong>只有在 OOD Physics 上，探测才能胜过 Passive。</strong>在这里，模型选择的探测动作与 Bayes-VOI 的一致率为 90.0–96.1%，净效用却比 SysID 低 0.25–0.27。问题出在轻拉之后。腕部测得的力达到 −16.5 N，超出了训练时 −12.5 到 −6.2 N 的范围。模型没能根据这些读数正确外推。在探测过的易碎物体上，模型的准确率为 49.5–56.1%，Bayes-VOI 则为 83.5–86.0%。</span>
+  </p>
 </section>
 
 <section id="extension">
-  <h2>Two probes in 3D</h2>
-  <p>In the pre-registered 3D extension, we hid mass as well as friction and center of mass. On g3v2 the controller could skip, probe once or take a second measurement. The full training set had 2,600 episodes with 256-token prompts.</p>
-  <p><strong>All 11 backbones beat SysID on Anti-Shortcut.</strong> Against Passive, 11 of 11 won on Core ID and 9 of 11 on OOD boxes. But every backbone trailed both SysID and 3D Bayes-VOI on Core ID, OOD boxes and the unseen cylinder. On the cylinder, even skipping every probe scored higher.</p>
+  <h2><span lang="en">Two probes in 3D</span><span lang="zh">3D 任务中的两次探测</span></h2>
+  <p>
+    <span lang="en">In the pre-registered 3D extension, we hid mass as well as friction and center of mass. On g3v2 the controller could skip, probe once or take a second measurement. The full training set had 2,600 episodes with 256-token prompts.</span>
+    <span lang="zh">在预注册的 3D 扩展实验中，除了摩擦系数和质心位置，质量也未知。在 g3v2 上，控制器可以不探测、探测一次，或再做第二次测量。完整训练集有 2,600 个回合，提示词长度为 256 个 token。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>All 11 backbones beat SysID on Anti-Shortcut.</strong> Against Passive, 11 of 11 won on Core ID and 9 of 11 on OOD boxes. But every backbone trailed both SysID and 3D Bayes-VOI on Core ID, OOD boxes and the unseen cylinder. On the cylinder, even skipping every probe scored higher.</span>
+    <span lang="zh"><strong>在 Anti-Shortcut 上，11 个骨干模型都胜过了 SysID。</strong>与 Passive 相比，骨干模型在 Core ID 上的胜出比例为 11/11，在 OOD 盒子上为 9/11。但在 Core ID、OOD 盒子和训练时没见过的圆柱体上，所有模型都落后于 SysID 和 3D Bayes-VOI。在圆柱体上，哪怕每次都跳过探测，得分也比这些模型高。</span>
+  </p>
 
   <figure>
-    <div class="fig-title"><h3 id="g3v2-title">Mean net utility on g3v2</h3></div>
+    <div class="fig-title"><h3 id="g3v2-title"><span lang="en">Mean net utility on g3v2</span><span lang="zh">g3v2 上的平均净效用</span></h3></div>
     <div class="card tbl"><div class="tablewrap"><table class="data" aria-labelledby="g3v2-title">
       <thead>
-        <tr><th scope="col">Split</th><th scope="col">Passive</th><th scope="col">SysID</th><th scope="col">3D Bayes-VOI</th><th scope="col">LLMs</th></tr>
+        <tr><th scope="col"><span lang="en">Split</span><span lang="zh">测试集</span></th><th scope="col"><span lang="en">Passive</span><span lang="zh">不探测</span></th><th scope="col"><span lang="en">SysID</span><span lang="zh">SysID</span></th><th scope="col"><span lang="en">3D Bayes-VOI</span><span lang="zh">3D Bayes-VOI</span></th><th scope="col"><span lang="en">LLMs</span><span lang="zh">语言模型</span></th></tr>
       </thead>
       <tbody>
         <tr><td>Core ID</td><td>0.325</td><td>0.763</td><td>0.785</td><td>0.646</td></tr>
@@ -456,32 +649,50 @@ figure a, .post-banner { cursor: zoom-in; }
         <tr><td>Zero-shot cylinder</td><td>0.417</td><td>0.373</td><td>0.571</td><td>0.324</td></tr>
       </tbody>
     </table></div></div>
-    <figcaption><b>Table 4.</b> Always-2Probe-SysID takes both measurements. The LLM column averages 11 backbones with three seeds each, trained on boxes with observation prediction at the standard learning rates.</figcaption>
+    <figcaption>
+      <span lang="en"><b>Table 4.</b> Always-2Probe-SysID takes both measurements. The LLM column averages 11 backbones with three seeds each, trained on boxes with observation prediction at the standard learning rates.</span>
+      <span lang="zh"><b>表 4。</b>Always-2Probe-SysID 每次都做两项测量。语言模型一列是 11 个骨干模型的平均值，每个模型用三个随机种子。训练时只用盒子，采用常规学习率，并要求模型预测观测值。</span>
+    </figcaption>
   </figure>
 
-  <p>With all 2,600 episodes, observation prediction gave action scoring a small lift at standard learning rates. Across 33 pairs, the change in success was +2.88 pp [−0.30, +5.91] on boxes and +3.38 pp [+0.50, +6.21] on cylinders.</p>
-  <p>At a matched learning rate of 0.0003 (five backbones, 13 pairs), neither prediction target showed a clear benefit. Observation prediction changed success by +2.18 points on boxes and −2.44 on cylinders. SIGReg changed it by −1.54 and +0.38 points, respectively. All four intervals included zero.</p>
-  <p><strong>With 1,200 episodes, observation prediction helped on g3v2.</strong> In the pre-registered low-data test, we let each method use its best learning rate among 0.0003, 0.0005 and 0.0007. Across three backbones and six pairs of runs, success rose by <strong>+13.6 pp</strong> [+2.77, +24.72] on boxes and <strong>+10.6 pp</strong> [+3.05, +18.61] on cylinders.</p>
-  <p>On gen4, the arm had to clamp and then drop objects of different shapes. With 2,600 episodes, results were null or negative at both learning rates. On boxes, observation prediction changed success by −1.81 points at standard rates (12 pairs) and −5.00 points at 0.0003 (six pairs). Both intervals included zero.</p>
-  <p><strong>3D reinforces Outcome B and exposes a real two-probe OOD generalization gap.</strong></p>
+  <p>
+    <span lang="en">With all 2,600 episodes, observation prediction gave action scoring a small lift at standard learning rates. Across 33 pairs, the change in success was +2.88 pp [−0.30, +5.91] on boxes and +3.38 pp [+0.50, +6.21] on cylinders.</span>
+    <span lang="zh">用全部 2,600 个回合和常规学习率训练时，预测观测值略微提高了动作评分的成功率。按 33 对实验统计，盒子上的成功率变化为 +2.88 pp [−0.30, +5.91]，圆柱体上为 +3.38 pp [+0.50, +6.21]。</span>
+  </p>
+  <p>
+    <span lang="en">At a matched learning rate of 0.0003 (five backbones, 13 pairs), neither prediction target showed a clear benefit. Observation prediction changed success by +2.18 points on boxes and −2.44 on cylinders. SIGReg changed it by −1.54 and +0.38 points, respectively. All four intervals included zero.</span>
+    <span lang="zh">学习率统一为 0.0003 后（五个骨干模型，13 对实验），两种预测目标都没有显示出明确收益。预测观测值时，盒子和圆柱体上的成功率变化分别为 +2.18 和 −2.44 个百分点。用 SIGReg 时，变化分别为 −1.54 和 +0.38 个百分点。四个区间都包含零。</span>
+  </p>
+  <p>
+    <span lang="en"><strong>With 1,200 episodes, observation prediction helped on g3v2.</strong> In the pre-registered low-data test, we let each method use its best learning rate among 0.0003, 0.0005 and 0.0007. Across three backbones and six pairs of runs, success rose by <strong>+13.6 pp</strong> [+2.77, +24.72] on boxes and <strong>+10.6 pp</strong> [+3.05, +18.61] on cylinders.</span>
+    <span lang="zh"><strong>只用 1,200 个回合训练时，预测观测值对 g3v2 有帮助。</strong>在预注册的小样本实验中，我们让每种方法从 0.0003、0.0005 和 0.0007 中选用各自的最佳学习率。按三个骨干模型、六对实验统计，盒子上的成功率增幅为 <strong>+13.6 pp</strong> [+2.77, +24.72]，圆柱体上为 <strong>+10.6 pp</strong> [+3.05, +18.61]。</span>
+  </p>
+  <p>
+    <span lang="en">On gen4, the arm had to clamp and then drop objects of different shapes. With 2,600 episodes, results were null or negative at both learning rates. On boxes, observation prediction changed success by −1.81 points at standard rates (12 pairs) and −5.00 points at 0.0003 (six pairs). Both intervals included zero.</span>
+    <span lang="zh">在 gen4 上，机械臂要先夹住不同形状的物体，再松开让它们落下。训练 2,600 个回合后，两种学习率设置下都没有明确收益，有些结果还更差。以盒子为例，加入观测预测后，常规学习率下的成功率变化为 −1.81 个百分点（12 对实验），学习率为 0.0003 时为 −5.00 个百分点（六对实验）。两个区间都包含零。</span>
+  </p>
+  <p><span lang="en"><strong>3D reinforces Outcome B and exposes a real two-probe OOD generalization gap.</strong></span><span lang="zh"><strong>3D 实验进一步支持了结果 B（Outcome B），也表明在允许两次探测时，模型的 OOD 泛化能力仍有明显差距。</strong></span></p>
 </section>
 
 <section id="limits">
-  <h2>Limitations</h2>
-  <p>These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot, and the low-data comparison in 3D covers only three backbones.</p>
+  <h2><span lang="en">Limitations</span><span lang="zh">局限</span></h2>
+  <p>
+    <span lang="en">These are simulated tabletop tasks with a small menu of probes. We designed the box so a push and a lift reveal different things. We don’t know how much selective probing helps when one contact reveals several properties at once. We haven’t tested a physical robot, and the low-data comparison in 3D covers only three backbones.</span>
+    <span lang="zh">这些都是仿真的桌面操作任务，可选的探测动作很少。我们特意让试推和试提能测出盒子的不同属性。如果接触一次就能同时了解多种属性，有选择地探测还能带来多大收益，我们还不清楚。我们尚未在真实机器人上测试，3D 小样本比较也只覆盖了三个骨干模型。</span>
+  </p>
 </section>
 
 <section id="next">
-  <h2>What’s next</h2>
-  <p>Does the low-data gain on g3v2 carry over to the two-step placement task in gen4?</p>
+  <h2><span lang="en">What’s next</span><span lang="zh">下一步</span></h2>
+  <p><span lang="en">Does the low-data gain on g3v2 carry over to the two-step placement task in gen4?</span><span lang="zh">训练样本少时在 g3v2 上看到的收益，能否延续到 gen4 的两步放置任务中？</span></p>
   <aside class="pending" id="demo">
-    <div class="k">Coming soon</div>
-    <h3>Interactive demo</h3>
-    <p>Choose a push speed and see where the box stops. The interactive replay and its results are pending.</p>
+    <div class="k"><span lang="en">Coming soon</span><span lang="zh">即将上线</span></div>
+    <h3><span lang="en">Interactive demo</span><span lang="zh">交互演示</span></h3>
+    <p><span lang="en">Choose a push speed and see where the box stops. The interactive replay and its results are pending.</span><span lang="zh">你可以自己决定推多快，看看盒子会停在哪里。交互回放和实验结果尚待公布。</span></p>
   </aside>
 </section>
 
-<footer class="foot"><a href="#top">Back to top ↑</a></footer>
+<footer class="foot"><a href="#top"><span lang="en">Back to top ↑</span><span lang="zh">回到顶部 ↑</span></a></footer>
 </div>
 </main>
 
@@ -505,9 +716,38 @@ figure a, .post-banner { cursor: zoom-in; }
       });
       ol.style.setProperty('--p0', links[at].offsetTop + 'px'); ol.style.setProperty('--p1', links[at].offsetHeight + 'px');
     };
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('.langsw button');
+    // Keep a single copy of each image, video and landmark in the document.
+    const labels = [...document.querySelectorAll('[data-zh]')].map(el => {
+      const attr = el.matches('img') ? 'alt' : el.matches('meta') ? 'content' : 'aria-label';
+      return { el, attr, en: el.getAttribute(attr), zh: el.dataset.zh };
+    });
+    function setLang(lang) {
+      root.dataset.lang = lang;
+      root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = document.querySelector('h1 [lang="' + lang + '"]').textContent;
+      labels.forEach(label => label.el.setAttribute(label.attr, label[lang]));
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.setLang === lang)));
+      mark();
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const lang = button.dataset.setLang;
+      setLang(lang);
+      try {
+        localStorage.setItem('lang', lang);
+        localStorage.setItem('lil-lang', lang);
+      } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', lang);
+      history.replaceState(null, '', url);
+    }));
+    setLang(root.dataset.lang);
+    document.fonts.ready.then(mark);
+
     let pending = false;
     addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; mark(); }); } }, { passive: true });
-    addEventListener('resize', mark); addEventListener('load', mark); mark();
+    addEventListener('resize', mark); addEventListener('load', mark);
   })();
 
   // Keep the poster and playback controls available to readers who prefer reduced motion.
