@@ -243,6 +243,7 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
     <div class="toc-h"><span lang="en">Contents</span><span lang="zh">目录</span></div>
     <ol>
       <li><a href="#overview"><span lang="en">TL;DR</span><span lang="zh">要点</span></a></li>
+      <li><a href="#kernel"><span lang="en">Where the physics kernel went</span><span lang="zh">物理内核去哪了</span></a></li>
       <li><a href="#setup"><span lang="en">The box</span><span lang="zh">盒子和任务</span></a></li>
       <li><a href="#probing"><span lang="en">What to measure</span><span lang="zh">该测什么</span></a></li>
       <li><a href="#scoring"><span lang="en">Which push to make</span><span lang="zh">该推多快</span></a></li>
@@ -297,6 +298,18 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
       <div class="ts"><span lang="en">Qwen3-4B on OOD Physics with our original 112-token limit.</span><span lang="zh">Qwen3-4B 在 OOD Physics 上的结果。最初的输入上限是 112 个 token。</span></div>
     </a>
   </div>
+</section>
+
+<section id="kernel">
+  <h2><span lang="en">Where the physics kernel went</span><span lang="zh">物理内核去哪了</span></h2>
+  <p>
+    <span lang="en">In <a href="/mujoco-in-qwen/">In-Weight Physics</a>, we hand-wrote 3D physics rules into a block of Qwen3 weights. We didn’t test that approach here. Could a model infer <em>this</em> box’s hidden properties from a few probes in context? MuJoCo generated every episode and sensor reading. In the physics bank, <strong>the kernel supplied computed tokens</strong>. Outside the network, a physics model calibrated on in-distribution MuJoCo data computed 14 features per hypothesis (4 center-of-mass positions × 4 friction values). A projection network with linear layers mapped the rows to 16 hypothesis tokens, interleaved at layer 9 in Qwen3-4B.</span>
+    <span lang="zh">在<a href="/mujoco-in-qwen/">《权重里的物理》</a>中，我们把 3D 物理规则手写进了 Qwen3 的一小块权重。这次没有测试这种做法。我们想知道，模型能否根据上下文里的几次探测读数，推断出<em>眼前这个盒子</em>的物理属性。所有回合和传感器读数都来自 MuJoCo 仿真。在物理特征库方案中，<strong>内核的计算结果以 token 的形式进入模型</strong>。我们用分布内的 MuJoCo 数据校准了一个物理模型。它在网络外为每种假设（4 个质心位置 × 4 个摩擦系数）算出一行 14 维特征。含线性层的投影网络把这些特征映射成 16 个假设 token。在 Qwen3-4B 中，我们把它们插入第 9 层的 token 序列。</span>
+  </p>
+  <p>
+    <span lang="en">With equal sensor access at 192 tokens, projecting raw readings beat the bank on all four backbones in <a href="#parity">Table 2</a>. In <a href="#vla">VLA-lite</a>, adding the bank changed success by 0.0 pp (B − A). <a href="#phase-3b">Visual JEPA</a> added no benefit beyond tuning the sensor model’s learning rate. <strong>Our data do not support the idea that using the MuJoCo kernel as an encoder makes the LLM a natural JEPA.</strong> The <a href="#truncation">truncation analysis</a> explains why the bank initially looked better.</span>
+    <span lang="zh">输入上限为 192 个 token 时，各种方法都能看到相同的传感器读数。对<a href="#parity">表 2</a> 中的四个骨干模型，直接投影原始读数都比使用物理特征库效果好。在 <a href="#vla">VLA-lite</a> 中，加入物理特征库后，成功率的变化为 0.0 pp（B − A）。调好传感器模型的学习率后，<a href="#phase-3b">视觉 JEPA</a> 也没有带来额外收益。<strong>我们的数据不支持“用 MuJoCo 内核做编码器，语言模型就自然成了 JEPA”这一设想。</strong>物理特征库起初为什么看起来更好，详见<a href="#truncation">截断问题分析</a>。</span>
+  </p>
 </section>
 
 <section id="setup">
@@ -520,8 +533,8 @@ html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { li
   </figure>
 
   <p>
-    <span lang="en">We disabled truncation, checked that each prompt fit and ran the comparison again. This time we included a third way to supply the measurements. We passed the raw numbers through the same linear projection as the bank, leaving out the physics calculation.</span>
-    <span lang="zh">我们关闭截断，逐条核对提示词长度，重新做了比较。这次还加了第三种输入方式，跳过物理计算，直接把原始读数送入与物理特征库相同的线性投影层。</span>
+    <span lang="en">We disabled truncation, checked that each prompt fit and ran the comparison again. This time we included a third way to supply the measurements. We passed the raw numbers through the same projection network as the bank, leaving out the physics calculation.</span>
+    <span lang="zh">我们关闭截断，逐条核对提示词长度，重新做了比较。这次还加了第三种输入方式，跳过物理计算，直接把原始读数送入与物理特征库相同的投影网络。</span>
   </p>
 
   <figure id="parity">
