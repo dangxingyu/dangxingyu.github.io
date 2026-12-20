@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>In-Weight Physics</title>
-<meta name="description" content="We wrote a 3D physics engine into an LLM by hand. It works with zero examples, breaks when trained, and hits 100% of 3D trick shots once fixed.">
+<meta name="description" content="A hand-built 3D physics module cut mean prediction error by 76% across nine worlds. We tested joint training and action optimization separately.">
 <link rel="canonical" href="https://dangxingyu.github.io/mujoco-in-qwen/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Xingyu Dang">
 <meta property="og:title" content="In-Weight Physics">
-<meta property="og:description" content="We wrote a 3D physics engine into an LLM by hand. It works with zero examples, breaks when trained, and hits 100% of 3D trick shots once fixed.">
+<meta property="og:description" content="A hand-built 3D physics module cut mean prediction error by 76% across nine worlds. We tested joint training and action optimization separately.">
 <meta property="og:url" content="https://dangxingyu.github.io/mujoco-in-qwen/">
 <meta property="og:image" content="https://dangxingyu.github.io/covers/og-mujoco-in-qwen.jpg">
 <meta property="og:image:width" content="1200">
@@ -267,7 +267,7 @@ table.data .sub { display: block; color: var(--muted); font-size: 12px; font-wei
 .s2r-right { padding: 14px 16px; background: #fafbfc; }
 .lm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .lm-row:last-child { border-bottom: 0; }
-.lm-pill { font: 700 11.5px/1 var(--mono); padding: 3px 7px; border-radius: 5px; }
+.lm-pill { white-space: nowrap; font: 700 11.5px/1 var(--mono); padding: 3px 7px; border-radius: 5px; }
 .lm-pill.ok { background: var(--wash-o); color: var(--O); }
 .lm-pill.bad { background: var(--wash-e); color: var(--err); }
 
@@ -327,29 +327,29 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
   <div class="langsw"><div class="tray" role="group" aria-label="Language"><button type="button" data-set="en">EN</button><button type="button" data-set="zh">中文</button></div></div>
   <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
   <h1><span lang="en">In-Weight Physics</span><span lang="zh">权重里的物理</span></h1>
-  <p lang="en" class="lead-hook">We wrote a 3D physics engine into an LLM by hand. It works with <b>zero training examples</b>, breaks the moment you train it, and—once fixed—hits <b>100%</b> of 3D trick shots.</p>
-  <p lang="zh" class="lead-hook">我们亲手把三维物理引擎写进了大模型权重里。<b>零条物理训练数据</b>就能准确推演，但一训练就会炸；修好之后，它能做到 <b>100%</b> 三维连环台球命中。</p>
+  <p lang="en" class="lead-hook">We built a 3D physics module by hand and plugged it into Qwen3. With <b>zero physics training trajectories</b>, it cut mean absolute error (MAE) by 76% across nine worlds. In separate experiments, v5 passed 15/15 joint training runs and hit 80/80 OOD targets per tuned billiards run after 20 action updates.</p>
+  <p lang="zh" class="lead-hook">我们手写了一个 3D 物理模块，接入 Qwen3。训练时<b>没用过一条物理轨迹</b>，在九个世界上的平均绝对误差（MAE）就降低了 76%。另外两项实验中，v5 通过了 15/15 次联合训练测试，台球实验调好学习率后，每次运行都在 20 步动作更新后命中了 80/80 个 OOD 目标。</p>
   <div class="pills">
-    <span class="tpill o"><span lang="en">4× fewer mistakes, zero examples</span><span lang="zh">零示例，误差少 4 倍</span></span>
-    <span class="tpill p"><span lang="en">42% → 100% survive training</span><span lang="zh">联合训练存活率 42% → 100%</span></span>
-    <span class="tpill"><span lang="en">100% 3D trick shots</span><span lang="zh">100% 三维连环击球</span></span>
+    <span class="tpill o"><span lang="en">Prediction MAE down 76%</span><span lang="zh">预测 MAE 降低 76%</span></span>
+    <span class="tpill p"><span lang="en">v5 joint training · 15/15 passed</span><span lang="zh">v5 联合训练 · 15/15 通过</span></span>
+    <span class="tpill"><span lang="en">Tuned billiards · 80/80 after 20 updates</span><span lang="zh">台球调参后 · 更新 20 步命中 80/80</span></span>
   </div>
   <p class="byline"><span lang="en"><b>Xingyu Dang</b> · Dec 12, 2026 · Built on Qwen3 &amp; MuJoCo</span><span lang="zh"><b>党星宇</b> · 2026 年 12 月 12 日 · 基于 Qwen3 与 MuJoCo</span></p>
 </header>
 
 <div style="margin:26px auto 10px;max-width:var(--wide)">
-  <img class="cover-plate" src="/covers/blog-mujoco-in-qwen.webp" alt="权衡 — steelyard and swinging counterweight in ink wash" width="1600" height="900">
+  <img class="cover-plate" src="/covers/blog-mujoco-in-qwen.webp" alt="出格 · Cubes tumbling out of a grid in ink wash" width="1600" height="900">
 </div>
 
 <nav class="toc" aria-label="Contents">
   <div class="toc-h"><span lang="en">6 Ideas</span><span lang="zh">六个核心</span></div>
   <ol>
     <li><a href="#s1"><span lang="en">1. Physics in the model</span><span lang="zh">1. 把物理写进模型</span></a></li>
-    <li><a href="#s2"><span lang="en">2. Zero examples, 4× better</span><span lang="zh">2. 零示例，误差少四倍</span></a></li>
-    <li><a href="#s3"><span lang="en">3. Exact math crashes</span><span lang="zh">3. 手写的数一训就崩</span></a></li>
-    <li><a href="#s4"><span lang="en">4. Bumps cut gradients</span><span lang="zh">4. 碰撞切断学习信号</span></a></li>
-    <li><a href="#s5"><span lang="en">5. Practice in its head</span><span lang="zh">5. 先在脑中演练</span></a></li>
-    <li><a href="#s6"><span lang="en">6. New world, same voice</span><span lang="zh">6. 换个世界，照样说话</span></a></li>
+    <li><a href="#s2"><span lang="en">2. Prediction without trajectories</span><span lang="zh">2. 不用轨迹做预测</span></a></li>
+    <li><a href="#s3"><span lang="en">3. Joint training</span><span lang="zh">3. 联合训练</span></a></li>
+    <li><a href="#s4"><span lang="en">4. Gradients at contact</span><span lang="zh">4. 接触时的梯度</span></a></li>
+    <li><a href="#s5"><span lang="en">5. Optimizing actions</span><span lang="zh">5. 优化动作</span></a></li>
+    <li><a href="#s6"><span lang="en">6. Adaptation and language tests</span><span lang="zh">6. 环境适应与语言测试</span></a></li>
     <li><a href="#limits"><span lang="en">Not solved yet</span><span lang="zh">还没解决的</span></a></li>
   </ol>
 </nav>
@@ -359,31 +359,32 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
 <!-- ==================== SECTION 1 ==================== -->
 <section id="s1">
   <h2><span class="sec-num">1</span><span lang="en">Physics, written into the model</span><span lang="zh">把物理写进模型</span></h2>
-  <p lang="en">We did not teach Qwen3 physics from video clips or training examples. We typed the rules of 3D motion—swinging, spinning, bouncing, colliding—straight into a small block of weights and plugged it into Qwen3.</p>
-  <p lang="zh">我们没有用海量视频或轨迹去教 Qwen3 物理，而是直接把三维运动规则（摆动、旋转、弹跳、碰撞）写成一小块权重，插进 Qwen3 的网络层中间。</p>
+  <p lang="en">We wrote the rules of motion into the weights of a typed 3D simulator. It combines analytical weights, tensor operations and iterative solvers. We insert the module between Qwen3 layers so later layers can read the simulated state.</p>
+  <p lang="zh">我们把运动定律写进带有明确类型定义的 3D 模拟器。它结合了解析构造的权重、张量运算和迭代求解器。我们把这个模块插在 Qwen3 的两层之间，让后续层读取模拟得到的状态。</p>
   <div class="pills">
-    <span class="tpill o"><span lang="en">Normal LLM guesses → drifts</span><span lang="zh">普通 LLM 靠猜 → 逐渐漂移</span></span>
-    <span class="tpill"><span lang="en">Built-in physics → exact bounce</span><span lang="zh">内嵌物理块 → 精确回弹</span></span>
-    <span class="tpill p"><span lang="en">Plug it in ¼ of the way up</span><span lang="zh">插在约 1/4 深度效果最好</span></span>
+    <span class="tpill o"><span lang="en">Scripted drift</span><span lang="zh">预设漂移</span></span>
+    <span class="tpill"><span lang="en">Scripted bounce</span><span lang="zh">预设反弹</span></span>
+    <span class="tpill p"><span lang="en">Illustration · after layer 7</span><span lang="zh">示意图 · 第 7 层之后</span></span>
   </div>
 
   <figure id="fig-concept">
     <div class="fig-title">
-      <h4><span lang="en">Demo 1A · Normal LLM vs. LLM with built-in physics</span><span lang="zh">演示 1A · 普通大模型 vs 内嵌物理块的大模型</span></h4>
+      <h4><span lang="en">Demo 1A · Where the physics module fits</span><span lang="zh">演示 1A · 物理模块插在哪里</span></h4>
     </div>
     <div id="demo-normal-vs-spliced"></div>
-    <figcaption><span lang="en"><b>Play with it.</b> Press Play or switch toys: a normal LLM guesses the next frame and drifts through the floor, while the spliced model hands the numbers to its built-in physics calculator at layer 7.</span><span lang="zh"><b>点一下看看。</b>点击播放或切换物体：普通大模型靠猜，物体会慢慢漂移穿地；内嵌物理块在第 7 层算出精确运动，再交回给后面的层。</span></figcaption>
+    <figcaption><span lang="en">Press Play to see a 28-layer layout with the module after layer 7. Both animations follow a script. Neither shows a measured model prediction.</span><span lang="zh">点击播放，查看在 28 层模型的第 7 层之后插入模块的示意图。漂移和反弹都是预设动画，不能代表模型的实测预测。</span></figcaption>
   </figure>
 
-  <p lang="en">Where should the physics block go? <b>Near the bottom (15–25% depth)</b>—leaving most of Qwen3 <em>above</em> it to read the answer. Moving it near the top makes errors <b>3.5× worse</b>.</p>
-  <p lang="zh">物理块应该插在哪一层？<b>越靠前越好（15–25% 深度）</b>，把大部分层留在后面用来读懂结果。插到靠后位置，误差会直接恶化 <b>3.5 倍</b>。</p>
+  <p lang="en">We tested shallow insertions (15–25% depth) as part of a <b>frozen-core</b> Qwen3-0.6B v5 sweep. Standard OOD MAE was lowest at 15% depth (0.222) and rose to 0.785 at 85% (three runs each). We used <b>50% depth</b> for joint training below.</p>
+  <p lang="zh">我们在 Qwen3-0.6B 上<b>冻结 v5 物理核</b>，测试了包括浅层（深度 15–25%）在内的多个插入位置。深度为 15% 时，标准 OOD MAE 最低（0.222），到 85% 时升至 0.785（各跑三次）。下文的联合训练用的是 <b>50% 深度</b>。</p>
 
   <figure id="fig-depth">
     <div class="fig-title">
-      <h4><span lang="en">Demo 1B · Click a layer to move the physics block</span><span lang="zh">演示 1B · 点击任意层，移动物理块位置</span></h4>
+      <h4><span lang="en">Demo 1B · Choose a tested insertion depth</span><span lang="zh">演示 1B · 选择实测的插入深度</span></h4>
       <div class="key">
-        <span><i class="ln" style="background:var(--O)"></i><span lang="en">Built-in physics</span><span lang="zh">内嵌物理块</span></span>
-        <span><i class="ln" style="background:var(--I)"></i><span lang="en">Normal Qwen3</span><span lang="zh">普通 Qwen3</span></span>
+        <span><i class="ln" style="background:var(--O)"></i><span lang="en">Frozen v5 core</span><span lang="zh">冻结 v5 物理核</span></span>
+        <span><i class="ln" style="background:var(--I)"></i><span lang="en">Learned Qwen3</span><span lang="zh">学习式 Qwen3</span></span>
+        <span><i class="ln" style="background:var(--peer)"></i><span lang="en">Subspace transformer</span><span lang="zh">子空间 Transformer</span></span>
       </div>
     </div>
     <div class="wbox">
@@ -401,26 +402,27 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           <svg id="depth-col-svg" viewBox="0 0 190 278"></svg>
         </div>
         <div class="depth-chart">
-          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:6px"><span lang="en">Prediction error on new test cases (lower is better)</span><span lang="zh">新场景测试误差（越低越好）</span></div>
+          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:6px"><span lang="en">Standard OOD MAE · lower is better</span><span lang="zh">标准 OOD MAE · 越低越好</span></div>
           <svg id="depth-curve-svg" viewBox="0 0 560 264"></svg>
         </div>
       </div>
     </div>
+    <figcaption><span lang="en">Dots mark tested depths. Lines interpolate between them. Bars show one standard deviation. The subspace transformer is a separate construction.</span><span lang="zh">圆点标出实测深度，连线表示插值，误差棒表示一个标准差。子空间 Transformer 是另一种构造。</span></figcaption>
   </figure>
 
   <figure id="fig-hero">
     <div class="fig-title">
-      <h4><span lang="en">Demo 1C · Real 3D rollouts from the built-in block (drag to rotate)</span><span lang="zh">演示 1C · 物理块的真实 3D 推演（可鼠标拖拽旋转视角）</span></h4>
+      <h4><span lang="en">Demo 1C · Core-only 3D rollouts (drag to rotate)</span><span lang="zh">演示 1C · 单独运行 3D 物理核（拖动旋转）</span></h4>
       <div class="key">
         <span><i class="ln" style="background:var(--ink)"></i><span lang="en">Real MuJoCo simulator</span><span lang="zh">真实 MuJoCo 引擎</span></span>
-        <span><i class="ln" style="background:var(--O)"></i><span lang="en">Our built-in weights</span><span lang="zh">权重里的物理块</span></span>
+        <span><i class="ln" style="background:var(--O)"></i><span lang="en">FP32 v5 core</span><span lang="zh">FP32 v5 物理核</span></span>
       </div>
     </div>
     <div class="wbox">
       <div class="wbar-dark">
         <div>
-          <div class="wtitle"><span lang="en">Exact 3D Match Inside Weights</span><span lang="zh">权重里的 3D 精确推演</span></div>
-          <div class="wsub"><span lang="en">Blue dashed wireframe = our weights · Black = MuJoCo truth</span><span lang="zh">蓝色虚线 = 权重内物理块 · 黑色实线 = MuJoCo 真值</span></div>
+          <div class="wtitle"><span lang="en">Two rollouts from the same state</span><span lang="zh">从同一状态出发的两条轨迹</span></div>
+          <div class="wsub"><span lang="en">Dashed blue · FP32 v5 core &nbsp; Black · MuJoCo</span><span lang="zh">蓝色虚线 · FP32 v5 物理核 &nbsp; 黑色 · MuJoCo</span></div>
         </div>
         <div class="wseg" id="hero-env-tabs">
           <button type="button" class="wbtn" data-env="tumbling_box_3d_8corner_6dof" aria-pressed="true"><span lang="en">Tumbling Cube</span><span lang="zh">翻滚立方体</span></button>
@@ -440,26 +442,27 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         <span class="wstat" id="hero-stat"></span>
       </div>
     </div>
+    <figcaption><span lang="en">We ran the FP32 v5 core alone and MuJoCo from identical states. The billiards replay has a mean per-step position-coordinate MAE of 0.0005. We use MuJoCo forward kinematics for display.</span><span lang="zh">我们从相同状态出发，分别运行独立的 FP32 v5 物理核和 MuJoCo。这段台球回放中，逐步计算的位置坐标 MAE 平均为 0.0005。画面用 MuJoCo 正向运动学绘制。</span></figcaption>
   </figure>
 </section>
 
 <!-- ==================== SECTION 2 ==================== -->
 <section id="s2">
-  <h2><span class="sec-num">2</span><span lang="en">Zero examples, 4× fewer mistakes</span><span lang="zh">零示例，误差少四倍</span></h2>
-  <p lang="en">We only align the input/output wires using random numbers—<b>zero physics examples</b>. Across nine 3D worlds, it gets <b>4× lower error</b> than a normal Qwen3 trained on <b>2,304 real examples</b>, and even generalizes zero-shot to a 4-legged robot it never saw.</p>
-  <p lang="zh">我们只用随机数字把输入输出接口对齐，<b>完全不给一条物理轨迹</b>。在九个三维世界里，它的误差比用 <b>2,304 条真实轨迹</b>训练的普通 Qwen3 还要低 <b>4 倍</b>，甚至直接泛化到从未见过的四足机器人。</p>
+  <h2><span class="sec-num">2</span><span lang="en">Nine worlds, zero physics training trajectories</span><span lang="zh">九个世界，零条物理训练轨迹</span></h2>
+  <p lang="en">We calibrated the input and output interfaces of Qwen3-0.6B with v5 on random numbers for 3,000 steps each. Across nine worlds, mean OOD MAE was <b>0.094 vs 0.387</b> for a learned Qwen3-0.6B predictor trained on 256 simulator trajectories per world (three seeds each). We compared complete systems. Insertion depth differed (0.20 vs the default 0.50), as did the training budgets for the interfaces.</p>
+  <p lang="zh">我们用随机数校准接入 v5 的 Qwen3-0.6B，输入端和输出端各训练 3,000 步。九个世界的平均 OOD MAE 为 <b>0.094</b>，而每个世界用 256 条模拟轨迹训练的 Qwen3-0.6B 预测器为 <b>0.387</b>（各用三个随机种子）。这里比较的是整套系统。插入深度不同（0.20 和默认的 0.50），接口的训练预算也不同。</p>
   <div class="pills">
-    <span class="tpill o"><span lang="en">Ours (0 examples): 0.094 error</span><span lang="zh">我们的模型（0 示例）：误差 0.094</span></span>
-    <span class="tpill i"><span lang="en">Normal Qwen3 (2,304 examples): 0.387</span><span lang="zh">普通 Qwen3（2,304 示例）：误差 0.387</span></span>
-    <span class="tpill p"><span lang="en">Never-seen 4-legged robot: 13× better</span><span lang="zh">从未见过的四足机器人：好 13 倍</span></span>
+    <span class="tpill o"><span lang="en">v5 · 0 trajectories · 0.094</span><span lang="zh">v5 · 0 条轨迹 · 0.094</span></span>
+    <span class="tpill i"><span lang="en">Learned · 256 per world · 0.387</span><span lang="zh">学习式预测器 · 每个世界 256 条 · 0.387</span></span>
+    <span class="tpill p"><span lang="en">Quadruped OOD MAE · 0.065 vs 0.352</span><span lang="zh">四足机器人 OOD MAE · 0.065 对 0.352</span></span>
   </div>
 
   <figure id="fig-nine">
     <div class="fig-title">
-      <h4><span lang="en">Demo 2 · Nine 3D worlds, zero physics training data</span><span lang="zh">演示 2 · 九个三维世界，零条物理训练数据</span></h4>
+      <h4><span lang="en">Demo 2 · Fixed core replays and calibration results</span><span lang="zh">演示 2 · 物理核的固定回放与校准结果</span></h4>
       <div class="key">
-        <span><i class="ln" style="background:var(--O)"></i><span lang="en">Ours (0 physics examples)</span><span lang="zh">内嵌物理块（0 条物理数据）</span></span>
-        <span><i class="band" style="background:rgba(200,102,26,.22)"></i><span lang="en">Normal Qwen3 trained on 144–2,304 examples</span><span lang="zh">普通 Qwen3 有监督（144–2,304 条数据）</span></span>
+        <span><i class="ln" style="background:var(--O)"></i><span lang="en">v5 · random calibration</span><span lang="zh">v5 · 随机数校准</span></span>
+        <span><i class="band" style="background:rgba(200,102,26,.22)"></i><span lang="en">Learned · 16–256 trajectories per world</span><span lang="zh">学习式预测器 · 每个世界 16–256 条轨迹</span></span>
       </div>
     </div>
     <div class="wbox">
@@ -469,12 +472,12 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           <button type="button" class="wbtn" data-m="4b" aria-pressed="false">Qwen3-4B</button>
           <button type="button" class="wbtn" data-m="4b_inst" aria-pressed="false">4B-Instruct</button>
         </div>
-        <button type="button" class="wbtn-sm" id="nine-play"><span lang="en">Pause 3×3</span><span lang="zh">暂停动画</span></button>
+        <button type="button" class="wbtn-sm" id="nine-play"><span lang="en">Pause 3×3</span><span lang="zh">暂停 3×3</span></button>
       </div>
       <div class="nine-grid" id="nine-grid"></div>
       <div class="nine-bottom">
         <div>
-          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:4px"><span lang="en">Error drops below Normal Qwen3 using only random alignment steps</span><span lang="zh">仅用随机数字校准，误差就大幅低于有监督纯模型</span></div>
+          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:4px"><span lang="en">Mean OOD MAE across nine worlds</span><span lang="zh">九个世界的平均 OOD MAE</span></div>
           <svg id="nine-curve-svg" viewBox="0 0 460 205"></svg>
         </div>
         <div>
@@ -483,50 +486,52 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         </div>
       </div>
       <div class="wctrl">
-        <label><span lang="en">Random alignment steps</span><span lang="zh">随机对齐步数</span>
+        <label><span lang="en">Calibration steps per interface</span><span lang="zh">每个接口的校准步数</span>
           <input type="range" id="nine-c-slider" min="0" max="4" step="1" value="4">
           <span id="nine-c-val">3000</span>
         </label>
         <span class="wstat" id="nine-stat"></span>
       </div>
     </div>
-    <figcaption><span lang="en"><b>Drag the slider.</b> Eight of nine worlds drop to tiny errors without seeing a single real trajectory. The two <b>NEW</b> tiles (billiards &amp; 4-legged robot) also work zero-shot even when held out from training.</span><span lang="zh"><b>拖动下方滑块。</b>九个世界里八个不用看任何真实轨迹就做到极低误差；标有 <b>NEW</b> 的台球与四足即便完全不参与训练，也能直接零样本泛化。</span></figcaption>
+    <figcaption><span lang="en">The slider changes the errors shown alongside fixed replays. For 4B-Instruct we have only 3,000 steps and use Qwen3-4B as the learned reference. In a separate 0.6B test at default depth, withholding billiards and quadruped during supervised training gave quadruped OOD MAE of 0.192 vs 1.456 (three seeds).</span><span lang="zh">滑块改变显示的误差，回放保持不变。4B-Instruct 只有 3,000 步的结果，学习式预测器用 Qwen3-4B 作参考。另一项 0.6B 实验采用默认深度，监督训练时留出台球和四足机器人，四足机器人的 OOD MAE 为 0.192 对 1.456（三个随机种子）。</span></figcaption>
   </figure>
 </section>
 
 <!-- ==================== SECTION 3 ==================== -->
 <section id="s3">
-  <h2><span class="sec-num">3</span><span lang="en">Hand-written numbers crash in training</span><span lang="zh">手写的数，一训练就崩</span></h2>
-  <p lang="en">Everything above kept the physics weights frozen. The moment we unfreeze them for normal training, <b>more than half crash to NaN within 10 steps</b>—because exact hand-written formulas rely on huge and tiny numbers cancelling out.</p>
-  <p lang="zh">前面都把物理权重冻住了。一旦解冻一起训练，<b>超过一半会在 10 步内直接炸成 NaN</b>——因为手工凑出的精确公式依赖极大数与极小数的抵消。</p>
+  <h2><span class="sec-num">3</span><span lang="en">What survives joint training?</span><span lang="zh">联合训练时，哪些方案能通过测试？</span></h2>
+  <p lang="en">With ordinary AdamW updates to the full physics core, <b>16 of 38 runs passed</b>. Of the rest, 13 stopped by step 10, 4 stopped later and 5 failed only at evaluation. We still don’t know what caused each failure. In a separate CPU reproduction, a large relative change in tiny positive reciprocal coefficients pushed Newton iteration outside its convergence range.</p>
+  <p lang="zh">用普通 AdamW 更新整个物理核时，<b>38 次运行中有 16 次通过</b>。其中 13 次在第 10 步或之前中止，4 次之后中止，5 次只在评估时失败。各次失败的原因尚不明确。我们在 CPU 上另行复现了一次故障，发现几个很小的正倒数系数相对变化过大，导致牛顿迭代超出收敛范围。</p>
   <div class="pills">
-    <span class="tpill e"><span lang="en">As-is weights: 16/38 survive (42%)</span><span lang="zh">原始权重：仅 16/38 存活（42%）</span></span>
-    <span class="tpill o"><span lang="en">Fix 1 · Balanced block: 15/15 survive (100%)</span><span lang="zh">解法 1 · 重新平衡权重尺度：15/15 存活（100%）</span></span>
-    <span class="tpill p"><span lang="en">Fix 2 · Scale each step: 69/72 survive (96%)</span><span lang="zh">解法 2 · 按权重大小缩放步长：69/72 存活（96%）</span></span>
+    <span class="tpill e"><span lang="en">Full core · 16/38 passed</span><span lang="zh">全量更新物理核 · 16/38 通过</span></span>
+    <span class="tpill o"><span lang="en">v5 package · 15/15 passed</span><span lang="zh">v5 整套方案 · 15/15 通过</span></span>
+    <span class="tpill p"><span lang="en">Hybrid J · 69/72 passed</span><span lang="zh">混合预条件器 J · 69/72 通过</span></span>
   </div>
+  <p lang="en"><b>v5</b> keeps the analytical backbone fixed, learns bounded corrections and changes how the solver and contact handle backpropagation. The 15/15 result applies to the package as a whole. On non-v5 cores, 69/72 runs passed with the <b>hybrid J preconditioner</b>. It damps each AdamW update with a fixed per-weight multiplier computed from the initial weight magnitude and calibration-loss gradients. The initial forward pass stays the same. Later weights and outputs can differ.</p>
+  <p lang="zh"><b>v5</b> 固定解析主干，学习有界的修正量，同时改变求解器和接触计算的反向传播规则。15/15 是整套方案的结果。非 v5 物理核使用<b>混合预条件器 J</b> 时有 69/72 次通过。J 根据各权重的初始绝对值和校准损失的梯度，为每个权重算出固定系数，缩小 AdamW 的更新量。初始前向计算保持不变，后续的权重和输出可以不同。</p>
 
   <figure id="fig-explode-toy">
     <div class="fig-title">
-      <h4><span lang="en">Demo 3A · Why one Adam step blows up exact math weights</span><span lang="zh">演示 3A · 为什么一步普通 Adam 更新就能把精确权重炸飞</span></h4>
+      <h4><span lang="en">Demo 3A · A toy product with unequal factors</span><span lang="zh">演示 3A · 两个因子相差很大时，乘积怎么变</span></h4>
     </div>
     <div id="demo-why-explode"></div>
-    <figcaption><span lang="en"><b>Click "Take 1 Adam Step".</b> Moving a <code>10,000</code> weight and a <code>0.0001</code> weight by the same <code>0.001</code> breaks their balance immediately (11× jump in one step). Toggle either fix to keep it rock-steady.</span><span lang="zh"><b>点一下「走 1 步 Adam」。</b>给 <code>10,000</code> 和 <code>0.0001</code> 加上相同的 <code>0.001</code>，一步就放大 11 倍直接崩盘。切换任意一种解法，数值立刻稳如泰山。</span></figcaption>
+    <figcaption><span lang="en"><b>Add a fixed increment.</b> Adding 0.001 to both 10,000 and 0.0001 takes their product from 1 to about 11. The roughly 11× change is in the toy product. We did not measure training error here.</span><span lang="zh"><b>试着加上固定增量。</b>给 10,000 和 0.0001 各加 0.001，乘积就从 1 变成约 11。约 11 倍说的是这个例子中的乘积。这里没有测量训练误差。</span></figcaption>
   </figure>
 
   <figure id="fig-jac">
     <div class="fig-title">
-      <h4><span lang="en">Demo 3B · Real training survival across 6 physics blocks × 5 learning rates</span><span lang="zh">演示 3B · 真实联合训练存活矩阵（6 种物理块 × 5 个学习率）</span></h4>
+      <h4><span lang="en">Demo 3B · Joint training by core and learning rate</span><span lang="zh">演示 3B · 不同物理核和学习率下的联合训练结果</span></h4>
       <div class="key">
-        <span><i style="background:var(--O)"></i><span lang="en">Balanced block (100% alive)</span><span lang="zh">平衡尺度块（100% 存活）</span></span>
-        <span><i style="background:var(--peer)"></i><span lang="en">Rescued by scaled steps</span><span lang="zh">按尺度缩放步长救活</span></span>
-        <span><i style="background:var(--err)"></i><span lang="en">Crashed (NaN)</span><span lang="zh">训练崩溃 (NaN)</span></span>
+        <span><i style="background:var(--O)"></i><span lang="en">Passed · AdamW</span><span lang="zh">通过 · AdamW</span></span>
+        <span><i style="background:var(--peer)"></i><span lang="en">Passed · AdamW with J</span><span lang="zh">通过 · AdamW 加 J</span></span>
+        <span><i style="background:var(--err)"></i><span lang="en">Failed</span><span lang="zh">未通过</span></span>
       </div>
     </div>
     <div class="wbox">
       <div class="wbar">
         <div class="wseg" id="jac-mode-tabs">
           <button type="button" class="wbtn" data-mode="raw" aria-pressed="true"><span lang="en">Normal AdamW</span><span lang="zh">普通 AdamW</span></button>
-          <button type="button" class="wbtn" data-mode="jpre" aria-pressed="false"><span lang="en">Fix: Scaled Steps</span><span lang="zh">解法：按权重缩放步长</span></button>
+          <button type="button" class="wbtn" data-mode="jpre" aria-pressed="false"><span lang="en">AdamW with J</span><span lang="zh">AdamW 加 J</span></button>
         </div>
         <div class="wseg" id="jac-model-tabs">
           <button type="button" class="wbtn" data-m="0.6b" aria-pressed="true">0.6B</button>
@@ -536,18 +541,18 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       <div class="jac-grid">
         <div class="jac-left">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
-            <span style="font:600 12px/1.2 var(--sans);color:var(--muted);white-space:nowrap"><span lang="en">Weight sizes (log scale)</span><span lang="zh">权重大小跨度（对数轴）</span></span>
+            <span style="font:600 12px/1.2 var(--sans);color:var(--muted);white-space:normal"><span lang="en">Nonzero FP32 parameters (log scale)</span><span lang="zh">非零 FP32 参数（对数轴）</span></span>
             <select id="jac-hist-sel" style="font:600 11.5px var(--mono);border:1px solid var(--rule-2);border-radius:6px;padding:3px 6px;background:#fff;color:var(--ink)">
-              <option value="dense_3d">As-is dense (10 decades)</option>
-              <option value="equiv_3d">As-is tiny (9.7 decades)</option>
-              <option value="lowrank_3d">As-is low-rank (10 decades)</option>
-              <option value="cheb_3d">As-is fast (10 decades)</option>
+              <option value="dense_3d">dense_3d</option>
+              <option value="equiv_3d">equiv_3d</option>
+              <option value="lowrank_3d">lowrank_3d</option>
+              <option value="cheb_3d">cheb_3d</option>
             </select>
           </div>
           <svg id="jac-hist-svg" viewBox="0 0 380 218"></svg>
         </div>
         <div class="jac-right">
-          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:8px"><span lang="en">Click any cell to see its real training curve</span><span lang="zh">点击任意格子查看真实训练曲线</span></div>
+          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:8px"><span lang="en">Passed / observed · select a cell for the training loss</span><span lang="zh">通过次数 / 运行次数 · 点击格子查看训练损失</span></div>
           <div id="jac-matrix"></div>
         </div>
       </div>
@@ -556,56 +561,59 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         <svg id="jac-spark-svg" viewBox="0 0 840 120"></svg>
       </div>
     </div>
-    <figcaption><span lang="en"><b>Flip the top-left switch.</b> The forward math does not change by a single bit—yet scaling each update to its weight size flips almost the entire crimson wall of crashes into calm survival.</span><span lang="zh"><b>切换左上角按钮。</b>前向物理一字未改，仅仅按权重大小缩放更新步长，整片红色崩溃区瞬间全部转为存活。</span></figcaption>
+    <figcaption><span lang="en">A run passes if training finishes and Pert-OOD MAE is below 50. A dash marks an untested setting. Select a cell to see a representative seed and the mean MAE of passing runs only. Both views use plain AdamW for v5. The histogram excludes buffers.</span><span lang="zh">训练完成且 Pert-OOD MAE 低于 50 才算通过。横线表示没有测试。点选格子可查看一个代表性种子的曲线，平均 MAE 只统计通过的运行。两个视图中 v5 都用普通 AdamW。直方图不含缓冲区。</span></figcaption>
   </figure>
 </section>
 
 <!-- ==================== SECTION 4 ==================== -->
 <section id="s4">
-  <h2><span class="sec-num">4</span><span lang="en">Bumps cut the learning signal</span><span lang="zh">碰撞切断学习信号</span></h2>
-  <p lang="en">A collision is all-or-nothing: miss a ball by a hair and the real physics gives <b>zero hint</b> on which way to aim; touch it and the gradient spikes <b>67,000×</b>. Our 1-line fix keeps the real bounce crisp, while making only the learning hint smooth.</p>
-  <p lang="zh">碰撞是非零即一的：差一丝没撞上，真实物理给出的学习信号就是<b>完全为零</b>（不知道往哪瞄）；刚好碰上的瞬间梯度又炸出 <b>67,000 倍</b>尖峰。我们的解法让真实碰撞依然干脆，只把反向学习提示变平滑。</p>
+  <h2><span class="sec-num">4</span><span lang="en">What changes at contact?</span><span lang="zh">接触时，梯度怎么变？</span></h2>
+  <p lang="en">The v4 contact gate has zero distance derivative outside a narrow transition. Inside, the slope magnitude is <b>16,384</b>. In v5 we keep the hard forward value and use a sigmoid surrogate with β = 12 in backpropagation. This caps the gate’s slope magnitude at <b>3</b>. The total policy gradient also depends on other paths.</p>
+  <p lang="zh">v4 接触门对距离的导数在狭窄的过渡区外为零，区内的斜率绝对值为 <b>16,384</b>。v5 保留硬门的前向值，反向传播用 β = 12 的 sigmoid 近似，把门的斜率绝对值限制在 <b>3</b> 以内。策略的总梯度还取决于其他路径。</p>
   <div class="pills">
-    <span class="tpill e"><span lang="en">Hard hint: 3.8% billiards hits</span><span lang="zh">原始硬梯度：台球命中率 3.8%</span></span>
-    <span class="tpill o"><span lang="en">Smooth hint: 65% → 100% hits</span><span lang="zh">平滑反向提示：65% → 100% 命中</span></span>
+    <span class="tpill e"><span lang="en">Dense · 3.75% → 55%</span><span lang="zh">Dense · 3.75% → 55%</span></span>
+    <span class="tpill o"><span lang="en">v5 · 65% → 100%</span><span lang="zh">v5 · 65% → 100%</span></span>
   </div>
+  <p lang="en">These billiards scores compare two systems with different trained policies on 0.6B, at action LR 0.08 and seed 0, before and after 20 action updates. Isolating the effect of smoothing would require identical starting actions and the same forward model, changing only the backward rule.</p>
+  <p lang="zh">这两组台球成绩来自不同的系统，各自训练了策略。两者都用 0.6B、动作学习率 0.08、种子 0，比较更新动作 20 步前后的成功率。要单独测出平滑处理的作用，需要固定初始动作和前向模型，只改变反向传播规则。</p>
 
   <figure id="fig-contact-visual">
     <div class="fig-title">
-      <h4><span lang="en">Demo 4 · Drag Ball 1 toward Ball 2 to feel the gradient cliff</span><span lang="zh">演示 4 · 拖动球 1 靠近球 2，亲身感受碰撞梯度悬崖</span></h4>
+      <h4><span lang="en">Demo 4 · Drag the ball to explore a toy contact rule</span><span lang="zh">演示 4 · 拖动小球，观察简化的接触规则</span></h4>
     </div>
     <div id="demo-contact-visual"></div>
-    <figcaption><span lang="en"><b>Drag Ball 1</b> just short of Ball 2. In Raw mode the AI is blind in the gap (hint = 0) and explodes at contact; in Smooth Backward mode the real bounce is unchanged, while a calm blue hint guides the aim across the gap.</span><span lang="zh"><b>把球 1 拖到球 2 附近。</b>原始模式下，差一点没撞上时提示为 0（AI 完全盲人摸象），撞上瞬间爆表；开启平滑反向后，真实碰撞丝毫不变，一道温和的蓝色提示会跨过间隙指引瞄准方向。</span></figcaption>
+    <figcaption><span lang="en">The toy uses a ramp, max(0, −g), for gap g. Its slope is undefined at contact. The plot compares the slope magnitude with a smooth surrogate. The billiards results come from the separate policy runs above.</span><span lang="zh">这里用斜坡函数 max(0, −g) 演示，g 是球间距。恰好接触时导数不存在。图中对比了斜率绝对值和平滑近似。台球成绩来自上文独立的策略实验。</span></figcaption>
   </figure>
 </section>
 
 <!-- ==================== SECTION 5 ==================== -->
 <section id="s5">
-  <h2><span class="sec-num">5</span><span lang="en">Practice in its head, then act</span><span lang="zh">先在脑中演练，再出手</span></h2>
-  <p lang="en">Nobody shows the model the right move—it checks its own guesses against its built-in physics before acting. Taking <b>20 silent practice steps</b> inside the weights lifts 3-ball trick shots to <b>100%</b>, while a learned neural physics guesser stalls because optimization exploits its mistakes.</p>
-  <p lang="zh">没人教模型正确答案——它在真正出手前，先用权重里的物理块在脑中反复推演纠偏。在权重里静默演练 <b>20 步</b>，三球连环台球命中率升至 <b>100%</b>；而用普通神经网络猜物理时，越优化反而越容易钻误差空子、停滞不前。</p>
+  <h2><span class="sec-num">5</span><span lang="en">Optimizing the action before execution</span><span lang="zh">先优化动作，再执行</span></h2>
+  <p lang="en">A trained policy proposes an action. We then take <b>20 Adam steps on the action</b>, keeping model weights fixed. In all 12 tuned v5 billiards runs (action LR 0.04–0.08), ball 3 finished within 8 cm of the target in XY at step 28 on <b>80/80 OOD trials per run</b>. Runs reuse scenes. Ball 2 contributes an auxiliary loss. Success requires no particular chain of contacts.</p>
+  <p lang="zh">策略先给出初始动作。我们固定模型权重，用 Adam <b>更新动作 20 步</b>。调好学习率后，v5 的 12 次台球实验（动作学习率 0.04–0.08）每次都命中 <b>80/80 个 OOD 目标</b>。命中只看第 28 步时 3 号球与目标在 XY 平面上的距离是否在 8 厘米内。不同运行会重复使用场景。2 号球只参与辅助损失，评分不要求特定的碰撞顺序。</p>
   <div class="pills">
-    <span class="tpill o"><span lang="en">3-Ball Billiards: 100% (12/12 runs)</span><span lang="zh">三球台球：100%（12/12 组全满）</span></span>
-    <span class="tpill o"><span lang="en">Robot Arm: 10% → 98–100%</span><span lang="zh">机械臂：10% → 98–100%</span></span>
-    <span class="tpill o"><span lang="en">4-Legged Robot: 60% → 90%</span><span lang="zh">四足机器人：60% → 90%</span></span>
-    <span class="tpill i"><span lang="en">Neural guesser: stuck at 9–46%</span><span lang="zh">纯神经网络猜物理：卡在 9–46%</span></span>
+    <span class="tpill o"><span lang="en">v5 billiards · LR 0.25 · 66.25–77.5%</span><span lang="zh">v5 台球 · 学习率 0.25 · 66.25–77.5%</span></span>
+    <span class="tpill o"><span lang="en">4B v5 arm · LR 0.12 · 10% → 100%</span><span lang="zh">4B v5 机械臂 · 学习率 0.12 · 10% → 100%</span></span>
+    <span class="tpill o"><span lang="en">4B v5 quadruped · LR 0.25 · 60.4% → 90.4%</span><span lang="zh">4B v5 四足机器人 · 学习率 0.25 · 60.4% → 90.4%</span></span>
   </div>
+  <p lang="en">The learning rate matters. At LR 0.25, the nine v5 billiards runs reached 66.25–77.5%. In a separate check, a <b>straight shot that ignores the target</b> (speed 3.6, zero spin) already scored 54–69% across three OOD sets. We used the current scene generator and can’t verify that the episodes were identical to the original ones. The strongest evidence here is for the gain from optimizing actions.</p>
+  <p lang="zh">学习率很关键。学习率为 0.25 时，九次 v5 台球实验的成功率为 66.25–77.5%。我们另外测了一个基线，<b>完全不看目标，直接打直球</b>（速度 3.6，无旋转），在三组 OOD 场景中就能达到 54–69%。这次用的是当前的场景生成器，无法确认每个场景都与原实验一致。这里证据最充分的是优化动作带来的收益。</p>
 
   <figure id="fig-billiards-full">
     <div class="fig-title">
-      <h4><span lang="en">Demo 5A · Full 3D Spinning Billiards Lab (Real MuJoCo + Playable Sandbox)</span><span lang="zh">演示 5A · 完整 3D 旋转台球实验室（真实 MuJoCo 对比 + 自由瞄准/实时求解沙盒）</span></h4>
+      <h4><span lang="en">Demo 5A · MuJoCo replays and a JavaScript sandbox</span><span lang="zh">演示 5A · MuJoCo 回放与 JavaScript 沙盒</span></h4>
     </div>
     <div id="demo-billiards-full"></div>
-    <figcaption><span lang="en"><b>Two full modes.</b> In <em>Real MuJoCo Verified</em>, inspect 5 real OOD 3-ball spinning shots with 3D/Top-Down cameras, slow-mo, spin stripes, and K = 0 → 20 optimization. Switch to <em>Playable Sandbox</em> to drag the target ring anywhere, aim the cue yourself, or watch our live in-weight gradient solver solve your custom shot in 20 steps (and compare Smooth vs. Hard hint!).</span><span lang="zh"><b>双模式完整体验。</b>在「真实 MuJoCo 验证」里可切换 5 组真实三球旋转球局、3D/俯视双视角、慢动作、真实自旋球纹与 K = 0 → 20 脑内思考过程；切到「自由沙盒」可任意拖动蓝色目标圈、手拉球杆自己试打，或点一下看 AI 用 20 步平滑梯度在权重里实时解出你摆的任意刁钻球局（还可切换平滑提示 vs 硬提示现场对比）。</span></figcaption>
+    <figcaption><span lang="en"><b>Five selected MuJoCo replays.</b> The replay exporter perturbs reference actions and filters shots by error. We can’t verify the starts of these clips. The chart shows the separate policy-initialized benchmark. In the sandbox a JavaScript simulation uses multiple starts and finite-difference Gauss–Newton search. It can miss.</span><span lang="zh"><b>这里选了五段 MuJoCo 回放。</b>导出程序会扰动参考动作，按误差筛选击球。这几段的初始动作来源无法核实。图表来自另做的基准实验，初始动作由策略给出。沙盒用独立的 JavaScript 模拟，从多个起点出发，用有限差分估计导数，做 Gauss–Newton 搜索，也可能打偏。</span></figcaption>
   </figure>
 
   <figure id="fig-tto">
     <div class="fig-title">
-      <h4><span lang="en">Demo 5B · Same test-time scaling on Robot Arm &amp; 4-Legged Robot</span><span lang="zh">演示 5B · 同样的脑内演练扩展规律：机械臂与四足机器人</span></h4>
+      <h4><span lang="en">Demo 5B · Success as we update the action</span><span lang="zh">演示 5B · 更新动作时的成功率变化</span></h4>
       <div class="key">
-        <span><i class="ln" style="background:var(--O)"></i><span lang="en">Our balanced physics block</span><span lang="zh">我们的平衡物理块</span></span>
-        <span><i class="ln" style="background:var(--peer)"></i><span lang="en">As-is physics (no smooth hint)</span><span lang="zh">原始物理块（无平滑提示）</span></span>
-        <span><i class="ln" style="background:var(--I)"></i><span lang="en">Learned neural guesser</span><span lang="zh">纯神经网络猜物理</span></span>
+        <span><i class="ln" style="background:var(--O)"></i><span lang="en">v5 package</span><span lang="zh">v5 整套方案</span></span>
+        <span><i class="ln" style="background:var(--peer)"></i><span lang="en">Dense</span><span lang="zh">Dense</span></span>
+        <span><i class="ln" style="background:var(--I)"></i><span lang="en">Neural surrogate</span><span lang="zh">神经网络代理模型</span></span>
       </div>
     </div>
     <div class="wbox">
@@ -629,12 +637,13 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           <canvas id="tto-cv"></canvas>
         </div>
         <div class="tto-right">
-          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:6px"><span lang="en">Real MuJoCo success rate (%) vs. practice steps K</span><span lang="zh">真实 MuJoCo 命中率（%）随脑内演练步数 K 变化</span></div>
+          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:6px"><span lang="en">OOD success (%) vs. action updates K</span><span lang="zh">OOD 成功率（%）随动作更新步数 K 的变化</span></div>
           <svg id="tto-curve-svg" viewBox="0 0 460 248"></svg>
+          <div class="wstat" id="tto-rates"></div>
         </div>
       </div>
       <div class="wctrl">
-        <label><span lang="en">Practice steps K</span><span lang="zh">演练步数 K</span>
+        <label><span lang="en">Action updates K</span><span lang="zh">动作更新步数 K</span>
           <input type="range" id="tto-k-slider" min="0" max="4" step="1" value="4">
           <span id="tto-k-val">K = 20</span>
         </label>
@@ -647,30 +656,32 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
 
 <!-- ==================== SECTION 6 ==================== -->
 <section id="s6">
-  <h2><span class="sec-num">6</span><span lang="en">New world, same voice</span><span lang="zh">换个世界，照样说话</span></h2>
-  <p lang="en">Change gravity, tilt the table, or make the floor slippery: from just <b>16 examples</b>, our balanced block adapts cleanly (<b>71% → 90%</b>) while still answering factual questions like <code>"Paris"</code>. The unconditioned block crashes both its physics and its language.</p>
-  <p lang="zh">把重力改大、把台球桌放斜、把地面变滑：只需 <b>16 条新世界轨迹</b>，平衡物理块就能稳定适应（<b>71% → 90%</b>），同时照常答对 <code>"Paris"</code> 等常识；未调尺度的原始块则会把物理和语言一起训坏。</p>
+  <h2><span class="sec-num">6</span><span lang="en">Adapting to a new world and checking language</span><span lang="zh">适应新环境与语言能力测试</span></h2>
+  <p lang="en">In one Qwen3-4B arm run, we used 16 trajectories with wind and drag, then trained the policy further. OOD success rose for v5 and fell for dense. The contact experiments used 64 trajectories each. In 4B billiards, v5 went from 50% to 48.75%. Dense adaptation failed, so the plot assigns it zero by convention.</p>
+  <p lang="zh">在一次 Qwen3-4B 机械臂实验中，我们用了 16 条有风和阻力的轨迹，随后继续训练策略。v5 的 OOD 成功率上升，Dense 下降。接触任务另用 64 条轨迹。在 4B 台球实验中，v5 从 50% 降至 48.75%。Dense 适应失败，图中按约定记为零。</p>
   <div class="pills">
-    <span class="tpill o"><span lang="en">Balanced block: 71% → 90%</span><span lang="zh">平衡物理块：71% → 90%</span></span>
-    <span class="tpill e"><span lang="en">As-is block: 88% → 57% (0% on billiards)</span><span lang="zh">原始块：88% → 57%（台球直接 0% NaN）</span></span>
-    <span class="tpill p"><span lang="en">Facts kept: 75% → 75% (vs 0% as-is)</span><span lang="zh">常识保留：75% → 75%（原始块跌到 0%）</span></span>
+    <span class="tpill o"><span lang="en">4B arm · v5 · 70.83% → 89.58%</span><span lang="zh">4B 机械臂 · v5 · 70.83% → 89.58%</span></span>
+    <span class="tpill e"><span lang="en">4B arm · Dense · 87.50% → 57.29%</span><span lang="zh">4B 机械臂 · Dense · 87.50% → 57.29%</span></span>
+    <span class="tpill p"><span lang="en">4B-Instruct · v5 and Dense · 3/4 facts each</span><span lang="zh">4B-Instruct · v5 和 Dense 各答对 3/4</span></span>
   </div>
+  <p lang="en">We tested next-token prediction <b>separately</b>. On 4B-Instruct, v5 retained 3/4 facts. Dense also retained 3/4 when its physics training stopped at step 4. The dense run with 0/4 used a different checkpoint, Qwen3-4B. On that checkpoint v5 results also varied widely across seeds.</p>
+  <p lang="zh">我们<b>另行测试了下一个 token 的预测</b>。在 4B-Instruct 上，v5 仍能答对 3/4 道事实题。Dense 的物理训练在第 4 步中止，当时也能答对 3/4。Dense 得分为 0/4 的那次用的是另一个检查点 Qwen3-4B。换用这个检查点，v5 在不同种子下的表现也差异很大。</p>
 
   <figure id="fig-s2r">
     <div class="fig-title">
-      <h4><span lang="en">Demo 6 · Adapting to a changed world without forgetting language</span><span lang="zh">演示 6 · 适应改变了的世界，同时保住语言能力</span></h4>
+      <h4><span lang="en">Demo 6 · Two separate tests</span><span lang="zh">演示 6 · 两项独立的测试</span></h4>
       <div class="key">
-        <span><i class="ln" style="background:var(--O)"></i><span lang="en">Balanced block</span><span lang="zh">平衡物理块</span></span>
-        <span><i class="ln" style="background:var(--peer)"></i><span lang="en">As-is block</span><span lang="zh">原始物理块</span></span>
-        <span><i class="ln" style="background:var(--I)"></i><span lang="en">Neural guesser</span><span lang="zh">纯神经网络猜物理</span></span>
+        <span><i class="ln" style="background:var(--O)"></i><span lang="en">v5 package</span><span lang="zh">v5 整套方案</span></span>
+        <span><i class="ln" style="background:var(--peer)"></i><span lang="en">Dense</span><span lang="zh">Dense</span></span>
+        <span><i class="ln" style="background:var(--I)"></i><span lang="en">Neural surrogate</span><span lang="zh">神经网络代理模型</span></span>
       </div>
     </div>
     <div class="wbox">
       <div class="wbar">
         <div class="wseg" id="s2r-task-tabs">
-          <button type="button" class="wbtn" data-t="arm_n16" aria-pressed="true"><span lang="en">Arm (16 examples)</span><span lang="zh">机械臂 (16 条)</span></button>
-          <button type="button" class="wbtn" data-t="bil" aria-pressed="false"><span lang="en">Tilted Billiards</span><span lang="zh">倾斜台球</span></button>
-          <button type="button" class="wbtn" data-t="quad" aria-pressed="false"><span lang="en">Slippery Robot</span><span lang="zh">湿滑四足</span></button>
+          <button type="button" class="wbtn" data-t="arm_n16" aria-pressed="true"><span lang="en">Arm (16 trajectories)</span><span lang="zh">机械臂（16 条轨迹）</span></button>
+          <button type="button" class="wbtn" data-t="bil" aria-pressed="false"><span lang="en">Tilted billiards (64)</span><span lang="zh">倾斜台球（64 条）</span></button>
+          <button type="button" class="wbtn" data-t="quad" aria-pressed="false"><span lang="en">Slippery floor (64)</span><span lang="zh">湿滑地面（64 条）</span></button>
         </div>
         <div class="wseg" id="s2r-model-tabs">
           <button type="button" class="wbtn" data-m="0.6b" aria-pressed="false">0.6B</button>
@@ -679,11 +690,11 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       </div>
       <div class="s2r-grid">
         <div class="s2r-left">
-          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:6px"><span lang="en">Before → After adapting to the changed world</span><span lang="zh">新世界成功率：适应前 → 适应后</span></div>
+          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:6px"><span lang="en">OOD success before and after adaptation</span><span lang="zh">适应前后的 OOD 成功率</span></div>
           <svg id="s2r-slope-svg" viewBox="0 0 430 230"></svg>
         </div>
         <div class="s2r-right">
-          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:8px"><span lang="en">Language check after full physics training</span><span lang="zh">物理全量训练后的语言能力体检</span></div>
+          <div style="font:600 12px/1.3 var(--sans);color:var(--muted);margin-bottom:8px"><span lang="en">Separate next-token audit · fixed checkpoints</span><span lang="zh">独立的下一 token 测试 · 固定展示的检查点</span></div>
           <div id="s2r-lm-panel"></div>
         </div>
       </div>
@@ -695,21 +706,29 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
 <section id="limits">
   <h2><span lang="en">Not solved yet</span><span lang="zh">还没完全解决</span></h2>
   <div class="pills">
-    <span class="tpill i"><span lang="en">Long 75-step replays still drift (2.38 vs 2.89)</span><span lang="zh">75 步超长闭环回放仍会漂移</span></span>
-    <span class="tpill i"><span lang="en">Robot arm is the hardest zero-example world (0.31)</span><span lang="zh">四自由度机械臂仍是零样本最难项</span></span>
-    <span class="tpill"><span lang="en">Slightly less fluent after unfreezing (+28% perplexity)</span><span lang="zh">解冻训练后语言流畅度小幅下降（PPL +28%）</span></span>
+    <span class="tpill i"><span lang="en">H75 · 0.6B OOD MAE · v5 2.38 vs learned 2.89 (three seeds)</span><span lang="zh">H75 · 0.6B OOD MAE · v5 为 2.38，学习式预测器为 2.89（三个种子）</span></span>
+    <span class="tpill i"><span lang="en">Mean OOD MAE · 0.094 overall, 0.336 on the arm</span><span lang="zh">平均 OOD MAE · 九个世界 0.094，机械臂 0.336</span></span>
+    <span class="tpill"><span lang="en">PPL +28.2% · one 4B-Instruct v5 run · 12 snippets</span><span lang="zh">PPL +28.2% · 一次 4B-Instruct v5 实验 · 12 段文本</span></span>
   </div>
+  <p lang="en">Across passing joint runs, the median increase in perplexity (PPL) on a four-sentence test was <b>36.4% with J, 39.6% with v5 and 42.5% with plain full-core updates</b>. The physics pass criterion says nothing about language quality.</p>
+  <p lang="zh">在通过物理测试的联合训练中，用四句话测得的困惑度（PPL）增幅中位数分别为 <b>J 方案 36.4%、v5 方案 39.6%、普通全量更新物理核 42.5%</b>。物理测试的通过标准没有衡量语言质量。</p>
 
   <details class="soft">
-    <summary><span lang="en">See real text outputs from Qwen3-4B-Instruct (88.5% vs 67.7% accuracy, chat intact)</span><span lang="zh">展开查看 Qwen3-4B-Instruct 真实自然语言输出（准确率 88.5% vs 67.7%，对话能力完好）</span></summary>
+    <summary><span lang="en">4B-Instruct billiards verdicts · perturbed OOD · seed 0 · 88.54% vs 67.71% accuracy</span><span lang="zh">4B-Instruct 台球判定 · 扰动 OOD · 种子 0 · 准确率 88.54% 对 67.71%</span></summary>
     <div class="txt-card" id="txt3d-card" style="margin-top:12px">
       <div class="txt-head">
-        <span><b lang="en">72-Ray Changed-World Billiards · Real Generated Text</b><b lang="zh">扰动三球台球 · 真实自回归生成文本</b></span>
+        <span><span lang="en">Generated billiards verdicts · 72 rays</span><span lang="zh">模型生成的台球判定 · 72 条射线</span></span>
         <span id="txt3d-meta"></span>
       </div>
       <div id="txt3d-rows"></div>
     </div>
   </details>
+</section>
+
+<section id="corrections">
+  <h2><span lang="en">Corrections (Dec 20, 2026)</span><span lang="zh">更正（2026 年 12 月 20 日）</span></h2>
+  <p lang="en">We separated the frozen depth sweep, joint training and action tests. We corrected the v5 and J descriptions, removed unsupported ratios and clarified the adaptation and language results. We also labeled the toy examples, replays and JavaScript sandbox, and added the billiards scoring rule, learning rates and straight-shot baseline.</p>
+  <p lang="zh">我们区分了冻结物理核的深度实验、联合训练和动作优化，修正了 v5 和 J 的说明，删去了证据不足的倍数，并澄清了环境适应和语言测试的结果。我们还标明了简化示例、回放和 JavaScript 沙盒，补充了台球评分规则、学习率和直球基线。</p>
 </section>
 
 <section id="cite">
@@ -1060,18 +1079,18 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       step.innerHTML = icon('M4 4l9 6-9 6z M16 4v12') + t('Step', '单步');
       sides.forEach(({ el }, i) => {
         el.querySelector('.iw-title').textContent = i
-          ? t('LLM with Built-in Physics', '内置物理的语言模型')
-          : t('Normal LLM', '普通语言模型');
+          ? t('Scripted bounce', '预设反弹')
+          : t('Scripted drift', '预设漂移');
         el.querySelector('.iw-input').textContent = t('Input state → Qwen3', '输入状态 → Qwen3');
         el.querySelector('.iw-layers').innerHTML = i
-          ? `<span>1–6</span><span>${t('Layer 7', '第 7 层')}</span><span>8–28</span>`
+          ? `<span>1–7</span><span>${t('Physics', '物理模块')}</span><span>8–28</span>`
           : `<span>${t('Layers 1–28', '第 1–28 层')}</span>`;
         el.querySelector('.iw-result').innerHTML = i
-          ? t('Built-in Physics Calculator', '内置物理计算器') +
+          ? t('Physics after layer 7', '第 7 层之后插入物理模块') +
             '<span>' +
-            t('Layers 8–28 read the exact answer', '第 8–28 层读取精确结果') +
+            t('Layers 8–28 read the state', '第 8–28 层读取状态') +
             '</span>'
-          : t('Guesses the next pose', '猜测下一个姿态');
+          : t('Illustrative trajectory', '示意轨迹');
         el.querySelector('.iw-verdict').innerHTML =
           icon(i ? 'M3 10l5 5 9-10' : 'M5 5l10 10M15 5L5 15') + t(...toys[toy][i + 1]);
       });
@@ -1365,13 +1384,12 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
   }
 
   // This is a fixed-update illustration, not a simulation of AdamW's moments.
-  // Fix 2 uses 0.1% of each starting weight, capped at 0.01 per update.
   const modes = [
-    { title: ['Raw Compiled Weights', '原始编译权重'], sub: ['AdamW', 'AdamW'], color: orange, label: '#a24d0c' },
-    { title: ['Fix 1: Rescaled Core', '方案 1：重缩放物理核'], sub: ['(v5)', '(v5)'], color: blue, label: blue },
+    { title: ['Unequal factors', '大小悬殊的因子'], sub: ['+0.001', '+0.001'], color: orange, label: '#a24d0c' },
+    { title: ['Equal factors', '相等的因子'], sub: ['+0.001', '+0.001'], color: blue, label: blue },
     {
-      title: ['Fix 2: Scaled Steps', '方案 2：缩放步长'],
-      sub: ['(--jac-precond)', '(--jac-precond)'],
+      title: ['Relative increments', '按比例增加'],
+      sub: ['0.1% capped', '0.1% 有上限'],
       color: teal,
       label: teal,
     },
@@ -1433,7 +1451,6 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       const m = modes[mode];
       const pair = weights(mode, n);
       const product = pair[0].value * pair[1].value;
-      const burst = raw && n >= 3;
       root.style.setProperty('--tone', m.color);
       root.style.setProperty('--label', m.label);
       root.style.setProperty('--signal', raw && n ? red : m.label);
@@ -1444,40 +1461,35 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       });
       bars.forEach((bar, i) => {
         const { value, delta } = pair[i];
-        bar.querySelector('.iw-name span').textContent = t('Weight ', '权重 ') + (i ? 'B' : 'A');
+        bar.querySelector('.iw-name span').textContent = t('Factor ', '因子 ') + (i ? 'B' : 'A');
         bar.querySelector('.iw-add').textContent = '+' + number(delta);
         bar.querySelector('.iw-value').textContent = number(value, mode === 1 ? 1 : 0);
         // Shared log scale with a small visible minimum for the tiniest weight.
         const length = Math.max(0.04, Math.min(1, (Math.log10(value) + 4) / 8));
         bar.querySelector('.iw-fill').style.transform = `scaleX(${length})`;
       });
-      root.querySelector('.iw-equals').textContent = t('= Output', '= 输出');
+      root.querySelector('.iw-equals').textContent = t('= Product', '= 乘积');
       const digits = raw && n ? 2 : 3;
       answer.textContent = number(product, digits, digits);
-      badge.textContent =
-        raw && n
-          ? number(product, 0, 0) + '× ' + (burst ? t('EXPLOSION', '爆炸') : t('jump!', '跃升！'))
-          : raw
-            ? t('1× baseline', '初始值 1×')
-            : t('✓ OK', '✓ 稳定');
+      badge.textContent = number(product, 0, 2) + t('× initial product', ' 倍初始乘积');
       root.querySelector('.iw-meter .iw-fill').style.transform = `scaleX(${Math.min(product / 33, 1)})`;
       root.querySelector('.iw-ticks span:last-child').textContent = product > 33 ? '31×+' : '31×';
       root.querySelector('.iw-note').textContent = [
         t(
-          'Adding 0.001 barely changes A. For B, that same step adds ten times its starting value.',
+          'Adding 0.001 barely changes A. For B, that same step adds 10 times its starting value.',
           '加上 0.001，A 几乎不变。对 B 来说，这一步的增量就是初始值的 10 倍。'
         ),
         t(
-          'Both weights start at 1. Each step adds just 0.1% of their starting value.',
-          '两个权重都从 1 开始，每步只增加初始值的 0.1%。'
+          'Both factors start at 1. Each step adds just 0.1% of their starting value.',
+          '两个因子都从 1 开始，每步只增加初始值的 0.1%。'
         ),
         t(
-          'Keep the original weights. Add 0.1% of each starting value per step, capped at 0.01.',
-          '保留原始权重。每步增加各自初始值的 0.1%，增量上限为 0.01。'
+          'Keep the original factors. Add 0.1% of each starting value per step, capped at 0.01.',
+          '保留原始因子。每步增加各自初始值的 0.1%，增量上限为 0.01。'
         ),
       ][mode];
       root.querySelector('.iw-count').textContent = t('Step ', '第 ') + n + t('', ' 步');
-      take.textContent = t('Take 1 Adam Step (+0.001)', '走 1 步 Adam（+0.001）');
+      take.textContent = t('Add fixed increment', '加上固定增量');
       reset.innerHTML = icon('M3 3v6h6 M3 9a7 7 0 1 1 1 5') + t('Reset', '重置');
     }
 
@@ -1525,7 +1537,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
 })();
 
 // Standalone. Auto-mounts in #demo-contact-visual, or call
-// window.mountCollisionExplainer(id, data.contact_ste) and keep the returned cleanup function.
+// window.mountCollisionExplainer(id, data) and keep the returned cleanup function.
 (function () {
   'use strict';
 
@@ -1537,28 +1549,14 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
   const mono = '"JetBrains Mono", ui-monospace, Menlo, monospace';
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const signed = g => (g > 0 ? '+' : '') + g.toFixed(2);
-  const percent = n => n.toFixed(1) + '%';
+  const percent = n => n + '%';
 
-  // Accept the contact_ste export, its points array, or the full blog export.
-  // The beta sweep has no raw or 20-step rows. Those come from the TTO runs.
   function results(data) {
-    const sweep = data?.contact_ste ?? data;
-    const points = Array.isArray(sweep) ? sweep : sweep?.points;
-    const valid = n => Number.isFinite(n) && n >= 0 && n <= 100;
-    const point = Array.isArray(points) && points.find(p =>
-      p?.task === 'bil' && p.model === '4b' && p.beta === 12 && p.ph === 4 && valid(p.ood_succ));
-    const curves = data?.tto?.curves ?? {};
-    const raw = curves.tto_bil_4b_dense_3d?.succ?.tto_0?.mean;
-    const runs = Object.entries(curves)
-      .filter(([name]) => name.startsWith('ttolr_bil_') && name.includes('_jac_v5_3d_'))
-      .flatMap(([, curve]) => curve?.succ?.tto_20?.vals ?? []).filter(valid);
-    return {
-      raw: valid(raw) ? raw : 3.8,
-      smooth: point ? point.ood_succ : 65,
-      final: runs.length ? runs.reduce((a, b) => a + b, 0) / runs.length : 100,
-      perfect: runs.length ? runs.filter(n => n === 100).length : 12,
-      total: runs.length || 12
-    };
+    // Same host, seed and action LR for both policies.
+    return ['dense_3d', 'jac_v5_3d'].map(key => {
+      const curve = data.tto.curves['ttolr_bil_0.6b_' + key + '_lr008'].succ;
+      return [curve.tto_0.mean, curve.tto_20.mean];
+    });
   }
 
   const template = `
@@ -1653,12 +1651,12 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       <div class="ce-code-note"></div>
     </details>`;
 
-  function mountCollisionExplainer(containerId = 'demo-contact-visual', steData = window.__IWP_DATA__) {
+  function mountCollisionExplainer(containerId = 'demo-contact-visual', data = window.__IWP_DATA__) {
     const host = document.getElementById(containerId.replace(/^#/, ''));
     if (!host) return;
     mounts.get(host)?.();
 
-    const scores = results(steData);
+    const scores = results(data);
     const root = document.createElement('div');
     root.className = 'ce-demo';
     root.innerHTML = template;
@@ -1668,9 +1666,8 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     const gapInput = find('.ce-gap'), betaInput = find('.ce-beta');
     const rawButton = find('.ce-raw'), smoothButton = find('.ce-smooth');
     const curve = find('.ce-curve'), bars = find('.ce-bars');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let zh, gap = 0.20, beta = 12, raw = false;
-    let drag = null, frame = 0, flashing = false;
+    let drag = null;
     const t = (en, cn) => zh ? cn : en;
     const signal = g => 1 / (1 + Math.exp(beta * g));
     const bounce = g => Math.max(0, -g);
@@ -1733,7 +1730,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       label(number, x, y + 1, ink, '700 ' + Math.max(14, r * .6) + 'px ' + sans);
     }
 
-    function arena(flash = 0) {
+    function arena() {
       const { w, r, x1, x2, y, goal, rest } = geometry();
       if (!w) return;
       const h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
@@ -1781,12 +1778,12 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         line(tip - 8, 47, tip, 54, blue, 2.5);
         line(tip - 8, 61, tip, 54, blue, 2.5);
         ctx.restore();
-        label(gap > 0 ? t('Aim right', '向右瞄准') : t('AI hint', 'AI 提示'),
+        label(t('Surrogate', '平滑近似'),
           Math.min((x1 + tip) / 2, goal - 58), 30, blue);
       }
 
       if (gap < 0) {
-        // Speed lines show the actual motion, independently of the AI hint.
+        // Speed lines show the actual motion, independently of the backward rule.
         const start = Math.max(x1 + r + 4, x2 - r - 40);
         if (x2 - r - start > 5) {
           line(start, y - 4, x2 - r - 4, y - 4, teal, 2);
@@ -1798,25 +1795,6 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       if (x1 - r > 82) {
         label(t('Drag', '拖动'), x1 - r - 37, y, muted);
         line(x1 - r - 17, y, x1 - r - 6, y, '#9ba7b7');
-      }
-
-      if (raw && gap === 0) {
-        const x = x1 + r;
-        ctx.save();
-        ctx.shadowBlur = (6 + 17 * flash) * dpr;
-        ctx.shadowColor = red;
-        ctx.beginPath();
-        ctx.moveTo(x - 30, 68);
-        ctx.lineTo(x - 8, 68);
-        ctx.lineTo(x, 27 - 14 * flash);
-        ctx.lineTo(x + 7, 76);
-        ctx.lineTo(x + 12, 68);
-        ctx.lineTo(x + 30, 68);
-        ctx.strokeStyle = red;
-        ctx.lineWidth = 2.5 + flash;
-        ctx.stroke();
-        ctx.restore();
-        line(x, 80, x, y, red, 2);
       }
 
       // Measure edge to edge until touch. Afterwards mark ball 2's travel
@@ -1840,16 +1818,16 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       const y = v => 162 - 48 * v;
       const color = raw ? red : blue;
       const hint = raw ? (gap < 0 ? 1 : 0) : signal(gap);
-      const reading = raw && gap === 0 ? '67,000×'
+      const reading = raw && gap === 0 ? t('kink', '折点')
         : !raw && hint < .001 ? '<0.001' : hint.toFixed(3);
       let smooth = '';
       for (let i = -120; i <= 160; i++) {
         const g = i / 200;
         smooth += (smooth ? 'L' : 'M') + x(g).toFixed(2) + ' ' + y(signal(g)).toFixed(2);
       }
-      const forward = t('Hard forward bounce', '真实反弹（硬前向）');
-      const backward = t('Smooth hint', '平滑反向提示');
-      const cliff = t('Raw cliff', '原始反向突变');
+      const forward = t('Ramp output', '斜坡函数值');
+      const backward = t('Surrogate', '平滑近似');
+      const cliff = t('Raw slope', '原始斜率');
       curve.setAttribute('aria-label', forward + ' ' + bounce(gap).toFixed(2) + ', ' +
         (raw ? cliff : backward) + ' ' + reading);
       curve.innerHTML = `
@@ -1864,13 +1842,13 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           <path d="M${left} 30H${right} M${left} 74H${right} M${left} 114H${right} M${left} 162H${right}" stroke="${rule}"/>
           <path d="M${zero} 25V79 M${zero} 107V169" stroke="#bdc5d1" stroke-dasharray="3 3"/>
           <path d="M${left} 30L${zero} 74H${right}" stroke="${ink}" stroke-width="2.3"/>
-          <path d="M${left} 114H${zero - 4}L${zero} 104V162H${right}" stroke="${red}" stroke-width="${raw ? 2.5 : 1.6}" stroke-dasharray="${raw ? 'none' : '5 4'}"/>
+          <path d="M${left} 114H${zero} M${zero} 162H${right}" stroke="${red}" stroke-width="${raw ? 2.5 : 1.6}" stroke-dasharray="${raw ? 'none' : '5 4'}"/>
           <path d="${smooth}" stroke="${blue}" stroke-width="2.4" opacity="${raw ? .32 : 1}"/>
           <path d="M${cursor} 25V79 M${cursor} 107V169" stroke="${muted}" stroke-width="1.2"/>
         </g>
         <g stroke="white" stroke-width="1.5">
           <circle cx="${cursor}" cy="${74 - bounce(gap) / .6 * 44}" r="4.8" fill="${ink}"/>
-          <circle cx="${cursor}" cy="${raw && gap === 0 ? 104 : y(hint)}" r="5" fill="${color}"/>
+          <circle cx="${cursor}" cy="${y(hint)}" opacity="${raw && gap === 0 ? 0 : 1}" r="5" fill="${color}"/>
         </g>
         <g fill="${muted}">
           <text x="0" y="186">${t('After hit', '碰撞后')}</text>
@@ -1882,20 +1860,14 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     function comparison() {
       const w = bars.clientWidth;
       if (!w) return;
-      const { raw, smooth, final, perfect, total } = scores;
-      const rows = [
-        [red, raw, t('Raw dense_3d (no STE)', '原始 dense_3d（无 STE）'),
-          t('Gradients explode/vanish', '梯度爆炸或消失')],
-        [blue, smooth, t('Smooth Backward v5', '平滑反向 v5'),
-          t('β = 12 · 0 thinking steps', 'β = 12 · 思考 0 步')],
-        [deep, final, t('Smooth Backward v5', '平滑反向 v5'),
-          t(`β = 12 · 20 thinking steps · ${perfect}/${total} perfect runs`,
-            `β = 12 · 思考 20 步 · ${perfect}/${total} 组全部命中`)]
-      ];
+      const rows = scores.map(([start, end], i) => [
+        i ? blue : red, end, i ? 'v5' : 'Dense',
+        `K = 0 → 20  ·  ${percent(start)} → ${percent(end)}`
+      ]);
       bars.setAttribute('aria-label', rows.map(([, n, title, note]) =>
         [title, note, percent(n)].join(' ')).join(', '));
       bars.innerHTML = rows.map(([color, n, title, note], i) => `
-        <g transform="translate(0 ${i * 66})">
+        <g transform="translate(0 ${i * 86 + 12})">
           <text y="17" fill="${ink}" font-weight="600">${title}</text>
           <text x="${w}" y="17" fill="${color}" text-anchor="end" class="ce-numbers">${percent(n)}</text>
           <rect y="26" width="${w}" height="10" rx="2" fill="#eff2f6"/>
@@ -1905,35 +1877,19 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     }
 
     function explain() {
-      if (raw && gap > 0) return [
-        t('Gradient = 0 (AI is blind!)', '梯度为 0（AI 看不见了！）'),
-        t('A near miss and a wide miss both leave ball 2 still. The AI can’t tell which shot was closer.',
-          '差一点碰到和差很远，2 号球都纹丝不动。AI 分不出哪一杆更接近目标。')
-      ];
-      if (raw && gap === 0) return [
-        t('67,000× gradient spike!', '梯度飙升 67,000 倍！'),
-        t('A tiny change flips a miss into a hit. In our three-ball test, the AI got a huge jolt at that instant.',
-          '只差一点点，没碰到就变成了碰到。在三球实验中，AI 在这一瞬间收到的信号突然暴涨。')
-      ];
-      if (raw) return [
-        t('The hint arrives after contact.', '碰到后才有提示。'),
-        t('Ball 2 is moving. Drag ball 1 left past first touch and the AI loses its hint again.',
-          '2 号球已经动了。把 1 号球向左拖到两球分开，AI 的提示又会消失。')
-      ];
-      if (gap > 0) return [
-        t('Ball 2 stays still.', '2 号球保持静止。'),
-        t('The blue arrow is the gradient, a hint to aim farther right. The closer the miss, the stronger the hint.',
-          '蓝色箭头就是梯度，提示 AI 再向右瞄一点。两球越接近，提示越强。')
+      if (!raw) return [
+        t('Smooth backward slope', '平滑的反向斜率'),
+        t('The slope magnitude follows a sigmoid. Changing β leaves the forward ramp unchanged.',
+          '反向斜率的绝对值沿 sigmoid 曲线变化。调整 β 不影响前向的斜坡函数。')
       ];
       if (gap === 0) return [
-        t('First touch, no spike.', '刚好接触，梯度没有突增。'),
-        t('The hint grows gradually across contact. Switch to raw to see the sudden jump.',
-          '接触前后，提示逐渐增强。切换到原始模式，看看信号怎样突然跳升。')
+        t('A kink at contact', '接触点是折点'),
+        t('The left and right slopes differ. The derivative here is undefined.',
+          '左右斜率不同，这一点的导数不存在。')
       ];
       return [
-        t('Same bounce in both modes.', '两种模式的反弹完全一样。'),
-        t('Switch modes and watch ball 2. The one-line fix changes only the hint the AI learns from.',
-          '切换模式，观察 2 号球。只改一行代码，就能单独调整 AI 学习时收到的提示。')
+        gap > 0 ? t('Local slope = 0', '局部斜率为 0') : t('Local slope = −1', '局部斜率为 −1'),
+        t('The plot shows the magnitude of the ramp’s local slope.', '图中显示斜坡函数局部斜率的绝对值。')
       ];
     }
 
@@ -1943,7 +1899,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       root.style.setProperty('--ce-color', color);
       rawButton.setAttribute('aria-pressed', raw);
       smoothButton.setAttribute('aria-pressed', !raw);
-      smoothButton.textContent = t(`Smooth Backward (v5, β = ${beta})`, `平滑反向（v5，β = ${beta}）`);
+      smoothButton.textContent = t(`Smooth Backward (β = ${beta})`, `平滑反向（β = ${beta}）`);
       gapInput.value = gap;
       betaInput.value = raw ? betas.length - 1 : betas.indexOf(beta);
       betaInput.setAttribute('aria-valuetext', betaText);
@@ -1957,21 +1913,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       canvas.setAttribute('aria-label', t('Drag ball 1 or use the gap slider. ', '拖动 1 号球或调整间距滑块。') + status + ' ' + why);
       plot();
 
-      const spike = raw && gap === 0;
-      if (spike && !flashing && !reduced.matches) {
-        const start = performance.now();
-        const pulse = now => {
-          const remaining = clamp(1 - (now - start) / 480, 0, 1);
-          arena(remaining);
-          frame = remaining ? requestAnimationFrame(pulse) : 0;
-        };
-        frame = requestAnimationFrame(pulse);
-      }
-      flashing = spike;
-      if (!spike && frame) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      }
+
       arena();
     }
 
@@ -1980,21 +1922,21 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       root.lang = zh ? 'zh-CN' : 'en';
       find('.ce-title').textContent = t('Two-ball collision', '两球碰撞');
       find('.ce-modes').setAttribute('aria-label', t('Learning mode', '学习模式'));
-      rawButton.textContent = t('Raw Physics (No STE)', '原始物理（无 STE）');
+      rawButton.textContent = t('Ramp derivative', '斜坡函数导数');
       const gapLabel = t('Gap g · drag ball 1', '间距 g · 拖动 1 号球');
-      const betaLabel = t('β · higher means a shorter hint', 'β · 越大，提示范围越小');
+      const betaLabel = t('β · higher gives a steeper curve', 'β · 越大，曲线越陡');
       gapInput.setAttribute('aria-label', gapLabel);
       betaInput.setAttribute('aria-label', betaLabel);
       find('.ce-gap-label').textContent = gapLabel;
       find('.ce-beta-label').textContent = betaLabel;
       find('.ce-end').textContent = t('Raw', '原始');
       find('.ce-touch').textContent = t('0 · Touch', '0 · 接触');
-      find('.ce-left').textContent = t('What happens vs. what the AI learns', '实际反弹与 AI 收到的提示');
-      find('.ce-right').textContent = t('Billiards success on new shots (OOD)', '陌生球局的台球成功率（OOD）');
-      find('summary').textContent = t('See the one-line Smooth Contact STE fix', '查看平滑接触 STE 的一行代码');
+      find('.ce-left').textContent = t('Toy output and slope magnitude', '示例函数值与斜率绝对值');
+      find('.ce-right').textContent = t('OOD · 0.6B · LR 0.08 · seed 0', 'OOD · 0.6B · 学习率 0.08 · 种子 0');
+      find('summary').textContent = t('How the backward rule works', '反向传播规则');
       find('.ce-code-note').textContent = t(
-        'The correction in parentheses gives the balls their exact bounce. detach() tells the AI to ignore that correction when it learns, so it follows the smooth hint.',
-        '括号里的修正让球按真实物理反弹。detach() 让 AI 在学习时忽略这项修正，只沿着平滑提示调整瞄准方向。');
+        'The forward pass uses the hard value. detach() leaves only the smooth term in the backward pass.',
+        '前向计算使用硬门的值。通过 detach()，反向传播只对平滑项求导。');
       comparison();
       update();
     }
@@ -2060,7 +2002,6 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       size.disconnect();
       window.removeEventListener('resize', resize);
       document.fonts?.removeEventListener('loadingdone', resize);
-      cancelAnimationFrame(frame);
       root.remove();
       mounts.delete(host);
     }
@@ -2190,7 +2131,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     return {end,chain,err_m,hit:chain && err_m<tolerance,frames,impacts,u};
   }
 
-  // Two trainable weights map a constant input to cue angle and launch speed.
+  // The JavaScript solver searches over cue angle and launch speed.
   // Smooth the terminal map by a box filter in each weight. Its derivative
   // is the difference of the two boundary samples divided by the box width.
   // Wide angular support sees across a missed contact, then contracts as
@@ -2587,7 +2528,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           </svg>
           <div><div class="title">${txt('Spinning billiards','旋转台球')}</div><div class="sub"></div></div>
         </div>
-        <div class="seg">${button('real','Real MuJoCo shots','MuJoCo 实测')}${button('sandbox','Playable sandbox','自由沙盒')}</div>
+        <div class="seg">${button('real','MuJoCo replays','MuJoCo 回放')}${button('sandbox','Playable sandbox','自由沙盒')}</div>
       </div>
       <div class="bar row spread">
         <label class="picker row" data-real><span class="tag"></span><select></select></label>
@@ -2609,18 +2550,18 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       </div>
       <section class="practice bar" data-real>
         <div class="row training">
-          <div><strong>${txt('Practice steps','练习步数')}</strong><div class="num" style="color:${blue}" data-k></div></div>
+          <div><strong>${txt('Replay step','回放步数')}</strong><div class="num" style="color:${blue}" data-k></div></div>
           <div class="steps"><input class="k" type="range" min="0" max="4" value="0">
           ${steps.map((k,i)=>`<i style="left:${i*25}%"></i><button type="button" style="left:${i*25}%" data-step="${i}">${k}</button>`).join('')}</div>
-          ${button('watch','Watch AI practice · K 0 → 20','观看 AI 练习 · K 0 → 20','primary','run')}
+          ${button('watch','Replay K 0 → 20','回放 K 0 → 20','primary','run')}
         </div>
         <div class="compare">
           <label><input type="checkbox" class="zero"><i></i><span class="zeroLabel"></span><b class="zeroErr"></b></label>
-          <label><input type="checkbox" class="raw"><i style="border-top-style:dotted"></i>${txt('Show Raw / No-STE · K 20','显示原始方法 / 无 STE · K 20')}<b class="rawErr"></b></label>
+          <label><input type="checkbox" class="raw"><i style="border-top-style:dotted"></i>${txt('Comparison shot · K 20','对照击球 · K 20')}<b class="rawErr"></b></label>
         </div>
       </section>
       <section class="chart" data-real>
-        <div class="row spread"><strong>${txt('MuJoCo success on unseen shots','MuJoCo 陌生球局成功率')} · OOD</strong>
+        <div class="row spread"><strong>${txt('Policy benchmark','策略基准测试')} · OOD</strong>
           <div class="seg">${button('large','4B','4B')}${button('small','0.6B','0.6B')}</div>
         </div>
         <div class="charts row"><div class="legend"></div><div class="graph"></div></div>
@@ -2636,8 +2577,8 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       </section>
       <section class="solver" data-sand>
         <div class="row spread">
-          <div class="seg hints">${button('smooth','Smooth Hint (v5)','平滑提示 (v5)')}${button('hard','Hard Hint (Raw)','硬提示 (原始)')}</div>
-          ${button('solve','Let AI solve in weights · 20 steps','让 AI 在权重中求解 · 20 步','primary','solve')}
+          <div class="seg hints">${button('smooth','Shrinking interval','逐步缩小差分间隔')}${button('hard','Local interval','局部差分')}</div>
+          ${button('solve','Run JS solver · 20 steps','运行 JS 求解器 · 20 步','primary','solve')}
         </div>
         <div class="progress">${'<i></i>'.repeat(20)}</div>
         <div class="row spread"><strong class="num status"></strong><span class="fine hint"></span></div>
@@ -2649,18 +2590,17 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     const graph=root.querySelector('.graph'), w=graph.clientWidth;
     if (!w) return;
     const h=134, x=i=>44+(w-62)*i/4, y=n=>13+(100-n)*.91;
-    const pct=n=>n.toFixed(1)+'%';
+    const pct=n=>n.toFixed(2)+'%';
     const series=[
-      ['jac_v5_3d','006',blue,t('Balanced Physics v5','平衡物理 v5')],
-      ['dense_3d','008',red,t('Raw / No-STE','原始 / 无 STE')],
-      ['pure_surrogate','006',orange,t('Neural Guesser','神经网络猜测器')]
+      ['jac_v5_3d','008',blue,'v5'],
+      ['dense_3d','008',red,'Dense'],
+      ['pure_surrogate','008',orange,t('Neural surrogate','神经网络代理模型')]
     ];
     let content=`<rect x="${x(active)-14}" y="1" width="28" height="132" rx="6" fill="#ebf2fc"/>`;
     for(const n of [0,50,100]) content+=`<path d="M36 ${y(n)}H${w-4}" stroke="${rule}"/><text x="31" y="${y(n)+4}" text-anchor="end">${n}%</text>`;
     let legend='';
     for(const [key,lr,color,label] of series) {
-      const data=curves['ttolr_bil_'+model+'_'+key+'_lr'+lr] ??
-                 curves['ttolr_bil_'+model+'_'+key+'_lr008'] ?? curves['tto_bil_'+model+'_'+key];
+      const data=curves['ttolr_bil_'+model+'_'+key+'_lr'+lr];
       if (!data) continue;
       const points=steps.map(k=>data.succ['tto_'+k]);
       const coords=points.map((row,i)=>x(i)+','+y(row.mean));
@@ -2674,15 +2614,14 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       legend+=`<div style="color:${color}"><i></i>${label}<b>${pct(points[active].mean)}</b></div>`;
     }
     steps.forEach((k,i)=>{content+=`<text x="${x(i)}" y="126" text-anchor="middle" fill="${active===i?blue:muted}" font-weight="${active===i?700:400}">${k}</text>`;});
-    graph.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${t('Success by practice step','各练习步数对应的成功率')}" style='font:11px ${mono};fill:${muted}'><text x="17" y="126">K</text>${content}</svg>`;
+    graph.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${t('Success by action update','各动作更新步数对应的成功率')}" style='font:11px ${mono};fill:${muted}'><text x="17" y="126">K</text>${content}</svg>`;
     root.querySelector('.legend').innerHTML=`<span class="tag">K = ${steps[active]} · ${t('Success rate','成功率')}</span>`+legend;
     const runs=Object.entries(curves).filter(([name])=>/^ttolr_bil_.*_jac_v5_3d_lr/.test(name))
       .flatMap(([,v])=>v.succ.tto_20.vals || [v.succ.tto_20.mean]);
     const count=runs.filter(v=>v===100).length+'/'+runs.length;
-    root.querySelector('.stats').textContent=(runs.length ? t(
-      `Across all models and learning rates, v5 reached 100% at K = 20 in ${count} runs. `,
-      `汇总所有模型与学习率，v5 在 K = 20 时有 ${count} 组达到 100%。`) : '') +
-      t('Faint dots show individual seeds.','浅色圆点代表各随机种子的结果。');
+    root.querySelector('.stats').textContent=t(
+      `All curves use action LR 0.08 and one seed each. Across tuned v5 runs (LR 0.04–0.08), ${count} reached 80/80 at K = 20.`,
+      `各曲线的动作学习率均为 0.08，各用一个种子。调参后的 v5 实验（学习率 0.04–0.08）中，${count} 次在 K = 20 时命中 80/80。`);
   }
 
   function mountFullBilliardsDemo(containerId='demo-billiards-full', fullBilliardsData, ttoCurvesData) {
@@ -2914,9 +2853,9 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     function solverStatus() {
       fields.status.textContent='K = '+iteration+' / 20';
       fields.hint.textContent=solve?t('Optimizing aim and power…','正在优化角度与力度…'):
-        iteration===20?(!preview.chain?t('No chain contact. Ball 3 stayed put.','未形成连击，3 号球停在原位。'):preview.hit?t('Inside the ring','落在目标圈内'):t('Outside the ring','落在目标圈外')):
-        (smooth?t('Smooth gradients can guide a near miss toward contact.','平滑梯度能引导擦边失误逐渐变成碰撞。'):
-          t('Same initial shot. A hard miss gives zero gradient.','起始击球相同。未碰撞时，硬提示梯度为零。'));
+        iteration===20?(!preview.chain?t('No contact chain.','未形成连击。'):preview.hit?t('Inside the ring','落在目标圈内'):t('Outside the ring','落在目标圈外')):
+        (smooth?t('The finite-difference interval shrinks with each step.','差分间隔逐步缩小。'):
+          t('Use a small fixed interval to estimate the slope.','使用固定的小间隔估计斜率。'));
       all('.progress i').forEach((el,i)=>el.style.background=i<iteration?(smooth?blue:red):'');
     }
     function sync() {
@@ -2926,9 +2865,9 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       pressed('.smooth',smooth); pressed('.hard',!smooth);
       const label=(q,title,symbol)=>{$(q).innerHTML=icon(symbol)+'<span>'+title+'</span>';};
       label('.play',playing?t('Pause','暂停'):frame>=current().frames.length-1?t('Replay','重播'):t('Play','播放'),playing?'pause':'play');
-      label('.watch',practicing?t('Stop practice','停止练习'):t('Watch AI practice · K 0 → 20','观看 AI 练习 · K 0 → 20'),practicing?'pause':'run');
-      label('.solve',solve?t('Stop solver','停止求解'):t('Let AI solve in weights · 20 steps','让 AI 在权重中求解 · 20 步'),solve?'pause':'solve');
-      $('.sub').textContent=sand?t('Live browser physics','浏览器实时物理模拟'):t('Real MuJoCo 4.1.0 verified','MuJoCo 4.1.0 实测验证');
+      label('.watch',practicing?t('Stop replay','停止回放'):t('Replay K 0 → 20','回放 K 0 → 20'),practicing?'pause':'run');
+      label('.solve',solve?t('Stop solver','停止求解'):t('Run JS solver · 20 steps','运行 JS 求解器 · 20 步'),solve?'pause':'solve');
+      $('.sub').textContent=sand?t('Separate JavaScript simulation','独立的 JavaScript 模拟'):t('Selected MuJoCo replay','精选 MuJoCo 回放');
       canvas.style.touchAction=sand?'none':'pan-y';
       canvas.style.cursor=sand?'crosshair':'default';
       if(sand) { knobs(); solverStatus(); }
@@ -2952,7 +2891,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       select.replaceChildren(...scenarios.map(s=>new Option(zh?s.zh:s.en,s.id)));
       select.setAttribute('aria-label',t('Scenario','选择球局'));
       frameInput.setAttribute('aria-label',t('Playback frame','播放帧'));
-      kInput.setAttribute('aria-label',t('Practice steps','练习步数'));
+      kInput.setAttribute('aria-label',t('Replay step','回放步数'));
       canvas.setAttribute('aria-label',t('Spinning billiards table','旋转台球桌'));
       $('.guide').textContent=t('Pull back from ball 1 and release to shoot. Drag the blue ring to set a target.',
         '从 1 号球向后拖动，松手击球。拖动蓝圈设置目标。');
@@ -3229,7 +3168,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     // Mount Codex-built visual explainers if present
     try { if (window.mountConceptExplainer) window.mountConceptExplainer('demo-normal-vs-spliced'); } catch (e) { console.error(e); }
     try { if (window.mountExplosionExplainer) window.mountExplosionExplainer('demo-why-explode'); } catch (e) { console.error(e); }
-    try { if (window.mountCollisionExplainer) window.mountCollisionExplainer('demo-contact-visual', DATA.contact_ste); } catch (e) { console.error(e); }
+    try { if (window.mountCollisionExplainer) window.mountCollisionExplainer('demo-contact-visual', DATA); } catch (e) { console.error(e); }
     try { if (window.mountFullBilliardsDemo) window.mountFullBilliardsDemo('demo-billiards-full', DATA.billiards_full, DATA.tto); } catch (e) { console.error(e); }
 
     // Left-rail ToC scroll progress
@@ -3508,7 +3447,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       hud.innerHTML =
         '<b>' + env.replace(/_/g, ' ') + '</b><br>' +
         'nq=' + roll.nq + ' · nv=' + roll.nv + ' · ' + T('rays=', '射线=') + roll.n_rays + ' · dt=' + roll.dt + 's';
-      stat.innerHTML = T('Compiled vs MuJoCo MAE: ', '编译核 vs MuJoCo 误差: ') + '<b>' + roll.mean_step_mae.toFixed(4) + '</b>';
+      stat.innerHTML = T('FP32 v5 vs MuJoCo · MAE ', 'FP32 v5 对 MuJoCo · MAE ') + '<b>' + roll.mean_step_mae.toFixed(4) + '</b>';
       playBtn.innerHTML = playing ? T('Pause', '暂停') : T('Play', '播放');
     }
 
@@ -3649,11 +3588,8 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       });
 
       var curV = md[selFrac] ? md[selFrac].ood.mean : null;
-      var lateV = md['0.85'] ? md['0.85'].ood.mean : null;
-      if (curV != null) {
-        var ratio = lateV ? (lateV / curV).toFixed(2) : '';
-        stat.innerHTML = 'L' + spliceIdx + '/' + L + ' (' + Math.round(parseFloat(selFrac)*100) + '%) · OOD: <b>' + curV.toFixed(3) + '</b>' + (selFrac !== '0.85' && lateV ? ' (' + ratio + '× ' + T('vs 85%', '优于 85%') + ')' : '');
-      }
+      stat.innerHTML = 'L' + spliceIdx + '/' + L + ' (' + Math.round(parseFloat(selFrac)*100) +
+        '%) · OOD MAE <b>' + curV.toFixed(3) + '</b> · n = ' + md[selFrac].ood.n;
     }
 
     tabs.forEach(function (b) {
@@ -3723,13 +3659,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     var barsTitle = document.getElementById('nine-bars-title');
 
     function getPerEnvMap(mod, cStr) {
-      var per = (DATA.zero_data.cal_per_env[mod] || {})[cStr];
-      if (!per) {
-        // Fallback for 4b_inst which has c=3000
-        var avail = Object.keys(DATA.zero_data.cal_per_env[mod] || {});
-        if (avail.length) per = DATA.zero_data.cal_per_env[mod][avail[avail.length - 1]];
-      }
-      return per || {};
+      return (DATA.zero_data.cal_per_env[mod] || {})[cStr] || {};
     }
 
     function renderTiles() {
@@ -3738,8 +3668,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       DATA.zero_data.env_order.forEach(function (env, idx) {
         var t = tiles[env];
         var m = ENV_META[env];
-        var isNew = (env === 'billiards_3d_3ball_18dof' || env === 'quadruped_3d_14dof');
-        t.title.innerHTML = T(m.en, m.zh) + (isNew ? '<span class="nine-new">' + T('NEW', '未见') + '</span>' : '');
+        t.title.textContent = T(m.en, m.zh);
         var val = per[env] ? per[env].mean : null;
         t.badge.textContent = val != null ? val.toFixed(3) : '—';
         t.badge.className = (val != null && val > 0.25) ? 'warn' : '';
@@ -3752,16 +3681,13 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       var cStr = C_STEPS[cIdx];
       cValEl.textContent = cStr;
       var cc = DATA.zero_data.cal_curve[model] || {};
-      var availCs = Object.keys(cc).sort(function (a, b) { return (+a) - (+b); });
-      var activeC = cc[cStr] ? cStr : availCs[availCs.length - 1];
+      var activeC = cStr;
       var curAll9 = cc[activeC] ? cc[activeC].mean : null;
 
-      // Pure supervised bands for selected model (fallback to 0.6b if 4b_inst)
+      // The 4B-Instruct panel explicitly labels its Qwen3-4B reference.
       var pureMod = model === '4b_inst' ? '4b' : model;
-      var p16 = (DATA.zero_data.f9se['f9se_' + pureMod + '_n16_pure'] || {}).ood;
-      var p64 = (DATA.zero_data.f9se['f9se_' + pureMod + '_n64_pure'] || {}).ood;
-      var p256 = (DATA.zero_data.f9se['f9se_' + pureMod + '_n256_pure'] || {}).ood;
-      var v16 = p16 ? p16.mean : 0.517, v64 = p64 ? p64.mean : 0.408, v256 = p256 ? p256.mean : 0.387;
+      var v16 = DATA.zero_data.f9se['f9se_' + pureMod + '_n16_pure'].ood.mean;
+      var v256 = DATA.zero_data.f9se['f9se_' + pureMod + '_n256_pure'].ood.mean;
 
       // Left SVG: All-9 OOD curve vs c
       var W = 460, H = 205, ml = 42, mr = 30, mt = 14, mb = 32;
@@ -3779,7 +3705,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       // Shaded Pure supervised band (n=16..256)
       o.push('<rect x="' + ml + '" y="' + sy(v16).toFixed(1) + '" width="' + pw + '" height="' + Math.max(4, sy(v256) - sy(v16)).toFixed(1) + '" fill="' + C.I + '" opacity="0.13"/>');
       o.push('<line x1="' + ml + '" y1="' + sy(v256).toFixed(1) + '" x2="' + (W - mr) + '" y2="' + sy(v256).toFixed(1) + '" stroke="' + C.I + '" stroke-width="1.5" stroke-dasharray="4 3"/>');
-      o.push('<text x="' + (W - mr - 4) + '" y="' + (sy(v256) - 5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="600" font-family="' + SANS + '" fill="' + C.I + '">' + T('Pure n=256/env: ', '纯模型 n=256/环境: ') + v256.toFixed(3) + '</text>');
+      o.push('<text x="' + (W - mr - 4) + '" y="' + (sy(v256) - 5).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="600" font-family="' + SANS + '" fill="' + C.I + '">' + 'Qwen3-' + pureMod.toUpperCase() + T(' 256/world · ', ' 每个世界 256 条 · ') + v256.toFixed(3) + '</text>');
 
       // Zero-data curve
       var pts = [];
@@ -3805,7 +3731,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       crvSvg.innerHTML = o.join('');
 
       // Right SVG: Per-environment horizontal bars at activeC
-      barsTitle.textContent = T('Per-env zero-data OOD MAE at c=' + activeC, 'c=' + activeC + ' 时各环境零数据 OOD MAE');
+      barsTitle.textContent = T('Per-world OOD MAE at c=' + activeC, 'c=' + activeC + ' 时各环境的 OOD MAE');
       var per = getPerEnvMap(model, activeC);
       var bW = 360, bH = 205, bml = 112, bmr = 44, bmt = 6, rowH = 21;
       var maxB = 0.55;
@@ -3824,14 +3750,19 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       barSvg.innerHTML = bo.join('');
 
       if (curAll9 != null) {
-        stat.innerHTML = T('0-data OOD: ', '零数据 OOD: ') + '<b>' + curAll9.toFixed(3) + '</b> · ' + (v256 / curAll9).toFixed(1) + '× ' + T('vs Pure(n=256)', '优于纯模型(n=256)');
+        stat.innerHTML = 'v5 OOD MAE <b>' + curAll9.toFixed(3) + '</b> · Qwen3-' + pureMod.toUpperCase() + ' ' + v256.toFixed(3);
       }
-      playBtn.innerHTML = playing ? T('Pause 3×3', '暂停动画') : T('Play 3×3', '播放动画');
+      playBtn.innerHTML = playing ? T('Pause 3×3', '暂停 3×3') : T('Play 3×3', '播放 3×3');
     }
 
     mTabs.forEach(function (b) {
       b.addEventListener('click', function () {
         model = b.dataset.m;
+        cSlider.disabled = model === '4b_inst';
+        if (cSlider.disabled) {
+          cIdx = C_STEPS.indexOf('3000');
+          cSlider.value = cIdx;
+        }
         mTabs.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         renderTiles(); renderCharts();
       });
@@ -3911,9 +3842,9 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       html.push('</tr></thead><tbody>');
 
       var CORE_LABELS = {
-        jac_v5_3d: [T('Balanced block', '平衡尺度块'), true],
+        jac_v5_3d: [T('v5 package', 'v5 整套方案'), true],
         dense_3d: [T('As-is dense', '原始稠密块'), false],
-        equiv_3d: [T('As-is tiny (272p)', '原始极简块'), false],
+        equiv_3d: [T('Equivariant', '等变核'), false],
         lowrank_3d: [T('As-is low-rank', '原始低秩块'), false],
         cheb_3d: [T('As-is fast', '原始加速块'), false],
         subspace_3d: [T('108L transformer', '108层纯权重'), false]
@@ -3927,19 +3858,12 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           var key = model + '|' + core + '|' + useMode + '|' + lr;
           var cell = grid[key];
           if (!cell) {
-            html.push('<td><div class="surv-cell na">·</div></td>');
+            html.push('<td><div class="surv-cell na">—</div></td>');
             return;
           }
-          var cls = 'ok', txt = cell.pert_ood != null ? cell.pert_ood.toFixed(2) : 'OK';
-          if (cell.survived === 0) {
-            cls = 'fail';
-            txt = '✕ ' + (cell.nan_step != null ? 's' + cell.nan_step : 'NaN');
-          } else if (cell.survived < cell.total) {
-            cls = 'partial';
-            txt = cell.survived + '/' + cell.total;
-          } else if (useMode === 'jpre') {
-            cls = 'ok-peer';
-          }
+          var cls = cell.survived === 0 ? 'fail' : cell.survived < cell.total ? 'partial' :
+            useMode === 'jpre' ? 'ok-peer' : 'ok';
+          var txt = cell.survived + '/' + cell.total;
           var act = key === selKey ? ' active' : '';
           html.push('<td><div class="surv-cell ' + cls + act + '" data-k="' + key + '">' + txt + '</div></td>');
         });
@@ -3974,11 +3898,20 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       }
       if (!cell) return;
       var parts = selKey.split('|');
-      var statusBadge = cell.survived === 0
-        ? '<span style="color:var(--err);font-weight:700">✕ NaN @ step ' + (cell.nan_step || '?') + '</span>'
-        : '<span style="color:' + (parts[2] === 'jpre' ? 'var(--peer)' : 'var(--O)') + ';font-weight:700">✓ ' + T('Survived', '存活') + ' (' + cell.survived + '/' + cell.total + ') · Pert-OOD ' + (cell.pert_ood != null ? cell.pert_ood.toFixed(3) : '—') + '</span>';
-      var jrTxt = cell.jac_ratio != null ? (' · Jac ratio: <b>' + cell.jac_ratio.toExponential(1) + '</b>') : '';
-      sparkHead.innerHTML = '<span><code>' + parts[0] + ' · ' + parts[1] + ' · ' + (parts[2] === 'jpre' ? '--jac-precond' : 'raw AdamW') + ' · lr=' + parts[3] + '</code>' + jrTxt + '</span>' + statusBadge;
+      // All displayed curves are seed 0. The only mixed cells are dense_3d
+      // at LR 1e-3. Seed 0 passed on 0.6B and stopped on 4B.
+      var stopped = cell.nan_step != null;
+      var outcome = stopped ? T('training stopped at step ', '训练中止于第 ') + cell.nan_step + T('', ' 步')
+        : !cell.survived ? T('NaN at evaluation only', '仅评估时出现 NaN')
+        : T('passed', '通过');
+      if (cell.survived && cell.survived < cell.total && !stopped) {
+        outcome += T(' · seed 2 had NaN at evaluation only', ' · 种子 2 仅评估时出现 NaN');
+      }
+      var mae = cell.pert_ood == null ? '' : T(' · passing runs only, Pert-OOD MAE ', ' · 仅通过的运行，Pert-OOD MAE ') + cell.pert_ood.toFixed(3);
+      sparkHead.innerHTML = '<code>' + parts[0] + ' · ' + parts[1] + ' · ' +
+        (parts[2] === 'jpre' ? 'AdamW + J' : 'AdamW') + ' · LR ' + parts[3] + '</code>' +
+        '<span>' + T('Seed 0 · ', '种子 0 · ') + outcome + '</span><span>' +
+        cell.survived + '/' + cell.total + T(' passed', ' 通过') + mae + '</span>';
 
       var curve = cell.curve || [];
       var W = 840, H = 120, ml = 46, mr = 24, mt = 14, mb = 24;
@@ -3995,15 +3928,16 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         o.push('<line x1="' + ml + '" y1="' + y.toFixed(1) + '" x2="' + (W - mr) + '" y2="' + y.toFixed(1) + '" stroke="' + C.rule + '"/>');
         o.push('<text x="' + (ml - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" font-family="' + MONO + '" fill="' + C.muted + '">' + yv.toFixed(1) + '</text>');
       });
-      if (valid.length > 1) {
-        var col = cell.survived === 0 ? C.err : (parts[2] === 'jpre' ? C.peer : C.O);
+      if (valid.length) {
+        var col = stopped || cell.survived === 0 ? C.err : (parts[2] === 'jpre' ? C.peer : C.O);
         var d = valid.map(function (p, i) { return (i ? 'L' : 'M') + sx(p.s).toFixed(1) + ',' + sy(p.l).toFixed(1); }).join(' ');
         o.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.2"/>');
+        if (valid.length === 1) o.push('<circle cx="' + sx(valid[0].s) + '" cy="' + sy(valid[0].l) + '" r="3" fill="' + col + '"/>');
       }
       if (cell.nan_step != null) {
         var nx = sx(cell.nan_step), ny = valid.length ? sy(valid[valid.length - 1].l) : mt + ph * 0.3;
         o.push('<line x1="' + nx.toFixed(1) + '" y1="' + mt + '" x2="' + nx.toFixed(1) + '" y2="' + (H - mb) + '" stroke="' + C.err + '" stroke-dasharray="3 3"/>');
-        o.push('<text x="' + (nx + 6).toFixed(1) + '" y="' + (Math.max(26, ny)).toFixed(1) + '" font-size="11.5" font-weight="700" font-family="' + MONO + '" fill="' + C.err + '">✕ NaN (step ' + cell.nan_step + ')</text>');
+        o.push('<text x="' + (nx + 6).toFixed(1) + '" y="' + (Math.max(26, ny)).toFixed(1) + '" font-size="11.5" font-weight="700" font-family="' + MONO + '" fill="' + C.err + '">' + T('Stop ', '中止 ') + cell.nan_step + '</text>');
       }
       [0, 50, 100, 150, 200, 250].forEach(function (st) {
         if (st > maxStep) return;
@@ -4035,129 +3969,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
   })();
 
   // =========================================================================
-  // FIGURE 5: A Gradient for Contact (1-D STE Toy + Real ste_* Scatter)
-  // =========================================================================
-  (function initSTE() {
-    var toySvg = document.getElementById('ste-toy-svg');
-    var scSvg = document.getElementById('ste-scatter-svg');
-    if (!toySvg || !scSvg) return;
-    var BETAS = [4, 8, 12, 30, 100, 1000, 'raw'];
-    var bIdx = 2, gap = 0.12, task = 'bil';
-    var bSlider = document.getElementById('ste-beta-slider');
-    var bVal = document.getElementById('ste-beta-val');
-    var gSlider = document.getElementById('ste-gap-slider');
-    var gVal = document.getElementById('ste-gap-val');
-    var stat = document.getElementById('ste-stat');
-
-    function sig(x) { return x > 30 ? 1 : (x < -30 ? 0 : 1 / (1 + Math.exp(-x))); }
-
-    function render() {
-      var beta = BETAS[bIdx];
-      bVal.textContent = beta === 'raw' ? T('raw (no STE)', '原始 (无STE)') : ('β = ' + beta);
-      gVal.textContent = (gap >= 0 ? '+' : '') + gap.toFixed(2);
-
-      // Left SVG: 1-D toy
-      var W = 400, H = 220, ml = 38, mr = 16, mt = 18, mb = 32;
-      var pw = W - ml - mr, ph = H - mt - mb;
-      var sx = function (g) { return ml + ((g + 1) / 2) * pw; };
-      var sy = function (v) { return mt + (1 - Math.min(1.15, v) / 1.15) * ph; };
-
-      var o = [];
-      o.push('<line x1="' + sx(0).toFixed(1) + '" y1="' + mt + '" x2="' + sx(0).toFixed(1) + '" y2="' + (H - mb) + '" stroke="' + C.rule2 + '" stroke-dasharray="3 3"/>');
-      o.push('<line x1="' + ml + '" y1="' + sy(0).toFixed(1) + '" x2="' + (W - mr) + '" y2="' + sy(0).toFixed(1) + '" stroke="' + C.rule + '"/>');
-      o.push('<line x1="' + ml + '" y1="' + sy(1).toFixed(1) + '" x2="' + (W - mr) + '" y2="' + sy(1).toFixed(1) + '" stroke="' + C.rule + '"/>');
-      o.push('<text x="' + (ml - 6) + '" y="' + (sy(1) + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" font-family="' + MONO + '" fill="' + C.muted + '">1.0</text>');
-      o.push('<text x="' + (ml - 6) + '" y="' + (sy(0) + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" font-family="' + MONO + '" fill="' + C.muted + '">0.0</text>');
-
-      // Exact hard forward impulse max(0, -g) — invariant across ALL betas!
-      o.push('<path d="M' + sx(-1) + ',' + sy(1) + ' L' + sx(0) + ',' + sy(0) + ' L' + sx(1) + ',' + sy(0) + '" fill="none" stroke="' + C.ink + '" stroke-width="2.2"/>');
-
-      // Backward derivative
-      if (beta === 'raw') {
-        o.push('<path d="M' + sx(-1) + ',' + sy(1) + ' L' + sx(-0.01) + ',' + sy(1) + ' L' + sx(0) + ',' + sy(1.14) + ' L' + sx(0.01) + ',' + sy(0) + ' L' + sx(1) + ',' + sy(0) + '" fill="none" stroke="' + C.err + '" stroke-width="2.2"/>');
-        o.push('<text x="' + (sx(0) + 6) + '" y="' + (mt + 12) + '" font-size="10" font-weight="700" font-family="' + MONO + '" fill="' + C.err + '">↑ 6.7×10⁴ spike</text>');
-      } else {
-        var pts = [];
-        for (var i = 0; i <= 100; i++) {
-          var g = -1 + (i / 100) * 2;
-          pts.push((i ? 'L' : 'M') + sx(g).toFixed(1) + ',' + sy(sig(-beta * g)).toFixed(1));
-        }
-        o.push('<path d="' + pts.join(' ') + '" fill="none" stroke="' + C.O + '" stroke-width="2.3"/>');
-      }
-
-      // Vertical gap probe
-      var gx = sx(gap);
-      var fwdV = Math.max(0, -gap);
-      var bwdV = beta === 'raw' ? (gap <= 0 ? 1.0 : 0.0) : sig(-beta * gap);
-      o.push('<line x1="' + gx.toFixed(1) + '" y1="' + mt + '" x2="' + gx.toFixed(1) + '" y2="' + (H - mb) + '" stroke="' + C.muted + '" stroke-width="1" stroke-dasharray="2 2"/>');
-      o.push('<circle cx="' + gx.toFixed(1) + '" cy="' + sy(fwdV).toFixed(1) + '" r="4" fill="' + C.ink + '"/>');
-      o.push('<circle cx="' + gx.toFixed(1) + '" cy="' + sy(bwdV).toFixed(1) + '" r="4.5" fill="' + (beta === 'raw' ? C.err : C.O) + '" stroke="#fff" stroke-width="1.2"/>');
-
-      o.push('<text x="' + sx(-0.55) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" font-family="' + SANS + '" fill="' + C.muted + '">' + T('Penetration (g < 0)', '接触穿透 (g < 0)') + '</text>');
-      o.push('<text x="' + sx(0.55) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" font-family="' + SANS + '" fill="' + C.muted + '">' + T('Separated (g > 0)', '分离间隙 (g > 0)') + '</text>');
-      toySvg.innerHTML = o.join('');
-
-      // Right SVG: Real ste_* scatter (OOD success vs max grad norm, log x-axis)
-      var ptsData = DATA.contact_ste.points.filter(function (p) { return p.task === task; });
-      var sW = 420, sH = 220, sml = 42, smr = 16, smt = 16, smb = 34;
-      var spw = sW - sml - smr, sph = sH - smt - smb;
-      var lxMin = 0.2, lxMax = 5.1; // log10(max_gn) from ~1.6 up to 10^5 (raw spike)
-      var lsx = function (gn) { return sml + ((Math.log10(Math.max(1.6, gn)) - lxMin) / (lxMax - lxMin)) * spw; };
-      var lsy = function (pct) { return smt + (1 - pct / 82) * sph; };
-
-      var so = [];
-      [0, 20, 40, 60, 80].forEach(function (yv) {
-        var y = lsy(yv);
-        so.push('<line x1="' + sml + '" y1="' + y.toFixed(1) + '" x2="' + (sW - smr) + '" y2="' + y.toFixed(1) + '" stroke="' + C.rule + '"/>');
-        so.push('<text x="' + (sml - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" font-family="' + MONO + '" fill="' + C.muted + '">' + yv + '%</text>');
-      });
-      [1, 2, 3, 4, 5].forEach(function (dec) {
-        var x = lsx(Math.pow(10, dec));
-        so.push('<line x1="' + x.toFixed(1) + '" y1="' + smt + '" x2="' + x.toFixed(1) + '" y2="' + (sH - smb) + '" stroke="' + C.rule + '"/>');
-        so.push('<text x="' + x.toFixed(1) + '" y="' + (sH - smb + 14) + '" text-anchor="middle" font-size="9.5" font-family="' + MONO + '" fill="' + C.muted + '">10' + '⁰¹²³⁴⁵'[dec] + '</text>');
-      });
-
-      // Raw dense_3d (no STE) reference point on billiards
-      if (task === 'bil') {
-        var rx = lsx(67000), ry = lsy(3.8);
-        if (beta === 'raw') so.push('<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="10" fill="' + C.err + '" opacity="0.2"/>');
-        so.push('<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="5" fill="' + C.err + '"/>');
-        so.push('<text x="' + (rx - 7).toFixed(1) + '" y="' + (ry - 6).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="700" font-family="' + SANS + '" fill="' + C.err + '">' + T('raw dense (3.8%)', '无 STE (3.8%)') + '</text>');
-      }
-
-      ptsData.forEach(function (p) {
-        var x = lsx(p.max_gn || 10), y = lsy(p.ood_succ);
-        var match = p.beta === beta;
-        if (match) so.push('<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9.5" fill="' + C.O + '" opacity="0.18"/>');
-        so.push('<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (match ? 5.2 : 3.8) + '" fill="' + (match ? C.O : (p.model === '4b' ? C.peer : '#6b8cc7')) + '" stroke="#fff" stroke-width="1"/>');
-        if (match && p.ph === 4 && p.model === '0.6b') {
-          var callX = Math.max(sml + 95, x + 55);
-          var callY = smt + 11;
-          so.push('<line x1="' + x.toFixed(1) + '" y1="' + (y - 6).toFixed(1) + '" x2="' + (callX - 28).toFixed(1) + '" y2="' + (callY + 2).toFixed(1) + '" stroke="' + C.O + '" stroke-width="1" stroke-dasharray="2 2"/>');
-          so.push('<text x="' + callX.toFixed(1) + '" y="' + callY.toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" font-family="' + MONO + '" fill="' + C.O + '">β=' + p.beta + ' · ' + p.ood_succ.toFixed(1) + '%</text>');
-        }
-      });
-      so.push('<text x="' + (sml + spw / 2) + '" y="' + (sH - 4) + '" text-anchor="middle" font-size="10" font-family="' + SANS + '" fill="' + C.muted + '">' + T('Max backward gradient norm (log scale)', '最大反向梯度范数（对数轴）') + '</text>');
-      scSvg.innerHTML = so.join('');
-
-      stat.innerHTML = 'fwd=' + fwdV.toFixed(2) + ' · ∂/∂g=<b>' + bwdV.toFixed(3) + '</b>';
-    }
-
-    bSlider.addEventListener('input', function () { bIdx = +bSlider.value; render(); });
-    gSlider.addEventListener('input', function () { gap = (+gSlider.value) / 100; render(); });
-    document.querySelectorAll('#ste-task-tabs .wbtn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        task = b.dataset.t;
-        document.querySelectorAll('#ste-task-tabs .wbtn').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        render();
-      });
-    });
-    onLangChange(render);
-    render();
-  })();
-
-  // =========================================================================
-  // FIGURE 6: Thinking in the Weights (Live Billiards TTO + Multi-Seed Scaling)
+  // FIGURE 6: Action optimization and recorded replays
   // =========================================================================
   (function initTTO() {
     var cv = document.getElementById('tto-cv');
@@ -4176,9 +3988,9 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     function getCurveSet(t, m) {
       var crvs = DATA.tto.curves;
       if (t === 'bil') {
-        var v5 = crvs['ttolr_bil_' + m + '_jac_v5_3d_lr006'] || crvs['ttolr_bil_' + m + '_jac_v5_3d_lr008'];
-        var dn = crvs['ttolr_bil_' + m + '_dense_3d_lr008'] || crvs['tto_bil_' + m + '_dense_3d'];
-        var pu = crvs['ttolr_bil_' + m + '_pure_surrogate_lr006'] || crvs['ttolr_bil_' + m + '_pure_surrogate_lr008'];
+        var v5 = crvs['ttolr_bil_' + m + '_jac_v5_3d_lr008'];
+        var dn = crvs['ttolr_bil_' + m + '_dense_3d_lr008'];
+        var pu = crvs['ttolr_bil_' + m + '_pure_surrogate_lr008'];
         return { v5: v5, dn: dn, pu: pu };
       } else if (t === 'arm') {
         return {
@@ -4202,7 +4014,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       var K = KS[kIdx];
 
       if (task === 'bil' && DATA.tto.live_billiards_tto) {
-        leftTitle.textContent = T('Live 3-ball chain shot in real MuJoCo 4.1.0', '真实 MuJoCo 4.1.0 三球连环击球回放');
+        leftTitle.textContent = T('Selected MuJoCo replay', '精选 MuJoCo 回放');
         var demo = DATA.tto.live_billiards_tto;
         var snap = demo.snapshots[String(K)];
         shotErr.textContent = 'err = ' + (snap.err_m * 100).toFixed(1) + ' cm ' + (snap.hit ? '✓' : '✕');
@@ -4283,11 +4095,11 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         }
         ctx.textAlign = 'left';
       } else {
-        // Real 3D system kinematics + real TTO terminal error gauge for Arm / Quadruped
+        // Fixed core replays with benchmark errors shown separately
         var envKey = task === 'arm' ? 'robot_arm_3d_4dof' : 'quadruped_3d_14dof';
         leftTitle.textContent = task === 'arm'
-          ? T('4-DoF 3D Arm · Real terminal error vs K', '四自由度机械臂 · 真实终点误差随 K 收缩')
-          : T('14-DoF 16-Ray Quadruped · Real cost vs K', '14 自由度四足 · 真实稳定代价随 K 收缩');
+          ? T('Arm · fixed core replay', '机械臂 · 物理核固定回放')
+          : T('Quadruped · fixed core replay', '四足机器人 · 物理核固定回放');
         var set = getCurveSet(task, model);
         var eV5 = set.v5 && set.v5.err['tto_' + K] ? set.v5.err['tto_' + K].mean : 0;
         var ePu = set.pu && set.pu.err['tto_' + K] ? set.pu.err['tto_' + K].mean : 0;
@@ -4301,6 +4113,10 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       var K = KS[kIdx];
       kVal.textContent = 'K = ' + K;
       var set = getCurveSet(task, model);
+      var rate = {bil: '0.08', arm: '0.12', quad: '0.25'}[task];
+      document.getElementById('tto-rates').textContent = T('Action LR ', '动作学习率 ') + rate +
+        T(' · seeds per curve', ' · 各曲线种子数') + ' · v5 ' + set.v5.succ.tto_0.n +
+        ' · Dense ' + set.dn.succ.tto_0.n + T(' · Neural ', ' · 神经网络 ') + set.pu.succ.tto_0.n;
       var W = 460, H = 248, ml = 42, mr = 18, mt = 16, mb = 34;
       var pw = W - ml - mr, ph = H - mt - mb;
       var sx = function (i) { return ml + (i / 4) * pw; };
@@ -4332,9 +4148,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
           });
           var act = p.i === kIdx;
           o.push('<circle cx="' + sx(p.i).toFixed(1) + '" cy="' + sy(p.v).toFixed(1) + '" r="' + (act ? 5 : 3.5) + '" fill="' + (act ? col : '#fff') + '" stroke="' + col + '" stroke-width="2"/>');
-          if (act) {
-            o.push('<text x="' + sx(p.i).toFixed(1) + '" y="' + (sy(p.v) - 9).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" font-family="' + MONO + '" fill="' + col + '">' + p.v.toFixed(1) + '%</text>');
-          }
+
         });
       }
       plotSeries(set.pu, C.I, 2.0);
@@ -4346,11 +4160,9 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       });
       crvSvg.innerHTML = o.join('');
 
-      var v5s = set.v5 && set.v5.succ['tto_' + K] ? set.v5.succ['tto_' + K].mean : null;
-      var pus = set.pu && set.pu.succ['tto_' + K] ? set.pu.succ['tto_' + K].mean : null;
-      if (v5s != null && pus != null) {
-        stat.innerHTML = 'v5: <b>' + v5s.toFixed(1) + '%</b> vs ' + T('surr', '代理') + ': ' + pus.toFixed(1) + '%';
-      }
+      stat.innerHTML = 'v5 <b>' + set.v5.succ['tto_' + K].mean.toFixed(2) + '%</b> · Dense ' +
+        set.dn.succ['tto_' + K].mean.toFixed(2) + T('% · Neural ', '% · 神经网络 ') +
+        set.pu.succ['tto_' + K].mean.toFixed(2) + '%';
     }
 
     document.querySelectorAll('#tto-task-tabs .wbtn').forEach(function (b) {
@@ -4393,7 +4205,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
   })();
 
   // =========================================================================
-  // FIGURE 7: Adapting Without Breaking (Slope Chart + 5-Domain LM Audit)
+  // FIGURE 7: Adaptation and separate language audit
   // =========================================================================
   (function initS2R() {
     var slopeSvg = document.getElementById('s2r-slope-svg');
@@ -4421,7 +4233,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         };
       } else if (t === 'bil') {
         return {
-          note: T('Raw dense_3d hits step-2 NaN on 6/6 runs', '原始 dense_3d 在 6/6 组实验第 2 步全部 NaN'),
+          note: T('Dense adaptation failed · assigned 0%', 'Dense 适应失败 · 按约定记为 0%'),
           v5: s2r['cs2r_bil_' + m + '_jac_v5_3d'],
           dn: s2r['cs2r_bil_' + m + '_dense_3d'],
           pu: s2r['cs2r_bil_' + m + '_pure_surrogate']
@@ -4449,8 +4261,8 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       });
       o.push('<line x1="' + x0 + '" y1="' + mt + '" x2="' + x0 + '" y2="' + (H - mb) + '" stroke="' + C.rule2 + '"/>');
       o.push('<line x1="' + x1 + '" y1="' + mt + '" x2="' + x1 + '" y2="' + (H - mb) + '" stroke="' + C.rule2 + '"/>');
-      o.push('<text x="' + x0 + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" font-weight="600" font-family="' + SANS + '" fill="' + C.muted + '">' + T('Zero-Shot Real', '扰动零样本') + '</text>');
-      o.push('<text x="' + x1 + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" font-weight="600" font-family="' + SANS + '" fill="' + C.muted + '">' + T('After Co-Training', '联合适应后') + '</text>');
+      o.push('<text x="' + x0 + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" font-weight="600" font-family="' + SANS + '" fill="' + C.muted + '">' + T('Before adaptation', '适应前') + '</text>');
+      o.push('<text x="' + x1 + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" font-weight="600" font-family="' + SANS + '" fill="' + C.muted + '">' + T('After adaptation', '适应后') + '</text>');
 
       var series = [
         { k: 'pu', obj: res.pu, col: C.I, lbl: T('Surrogate', '纯代理') },
@@ -4480,7 +4292,7 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
         o.push('<circle cx="' + x0 + '" cy="' + y0.toFixed(1) + '" r="4.5" fill="' + col + '"/>');
         o.push('<circle cx="' + x1 + '" cy="' + y1.toFixed(1) + '" r="4.5" fill="' + col + '"/>');
         o.push('<text x="' + (x0 - 8) + '" y="' + (lyMap[si] + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="600" font-family="' + MONO + '" fill="' + col + '">' + s.obj.zs.mean.toFixed(1) + '%</text>');
-        var rTxt = crashed ? ('0.0% (NaN)') : (s.obj.ad.mean.toFixed(1) + '% · ' + s.lbl);
+        var rTxt = crashed ? T('Dense · failed', 'Dense · 失败') : (s.obj.ad.mean.toFixed(1) + '% · ' + s.lbl);
         o.push('<text x="' + (x1 + 8) + '" y="' + (ryMap[si] + 3.5).toFixed(1) + '" font-size="10.5" font-weight="700" font-family="' + MONO + '" fill="' + col + '">' + rTxt + '</text>');
       });
       if (res.note) {
@@ -4491,22 +4303,30 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
       // Right Panel: Real 5-domain LM preservation audit (`lmaud_*`)
       var lm = DATA.sim2real_lm.lm_audit;
       var rows = [
-        { k: 'lmaud_4b_inst_jacv5_full', name: '4B-Instruct · v5 full' },
-        { k: 'lmaud_4b_think_jacv5_full', name: '4B-Thinking · v5 full' },
-        { k: 'lmaud_1.7b_jacv5_full', name: '1.7B-Base · v5 full' },
-        { k: 'lmaud_4b_dense_raw', name: '4B-Base · dense raw' }
+        { k: 'lmaud_4b_inst_jacv5_full', name: '4B-Instruct · v5' },
+        { k: 'lmaud_4b_inst_dense_raw', name: '4B-Instruct · Dense' + T(' (stopped at step 4)', '（第 4 步中止）') },
+        { k: 'lmaud_4b_dense_raw', name: 'Qwen3-4B · Dense' + T(' (stopped at step 16)', '（第 16 步中止）') }
       ];
+      lm.lmaud_4b_jacv5_full.ppl_after.vals.forEach(function (_, seed) {
+        rows.push({ k: 'lmaud_4b_jacv5_full', seed: seed, name: 'Qwen3-4B · v5' + T(' · seed ', ' · 种子 ') + seed });
+      });
+      rows.push(
+        { k: 'lmaud_4b_think_jacv5_full', name: '4B-Thinking · v5' },
+        { k: 'lmaud_1.7b_jacv5_full', name: '1.7B-Base · v5' }
+      );
       var html = [];
       rows.forEach(function (r) {
         var d = lm[r.k];
         if (!d) return;
-        var ok = d.surv > 0;
-        var p0 = d.ppl_before.mean, p1 = d.ppl_after.mean;
-        var f0 = d.fact_before.mean, f1 = d.fact_after.mean;
+        var idx = r.seed || 0;
+        var p0 = d.ppl_before.vals[idx], p1 = d.ppl_after.vals[idx];
+        var f0 = d.fact_before.vals[idx], f1 = d.fact_after.vals[idx];
         html.push(
           '<div class="lm-row">' +
-          '<div><b style="color:var(--ink)">' + r.name + '</b><div style="font-size:11.5px;color:var(--muted)">PPL: ' + p0.toFixed(2) + ' → <b style="color:' + (ok ? 'var(--ink)' : 'var(--err)') + '">' + (p1 > 100 ? Math.round(p1) : p1.toFixed(2)) + '</b></div></div>' +
-          '<div style="text-align:right"><span class="lm-pill ' + (ok ? 'ok' : 'bad') + '">' + T('Facts ', '事实 ') + Math.round(f0) + '% → ' + Math.round(f1) + '%</span></div>' +
+          '<div><b style="color:var(--ink)">' + r.name + '</b><div style="font-size:11.5px;color:var(--muted)">PPL ' +
+          p0.toFixed(2) + ' → <b>' + p1.toFixed(2) + '</b></div></div>' +
+          '<div style="text-align:right"><span class="lm-pill ' + (f1 < f0 ? 'bad' : 'ok') + '">' +
+          T('Facts ', '事实题 ') + f0 / 25 + '/4 → ' + f1 / 25 + '/4</span></div>' +
           '</div>'
         );
       });
@@ -4554,7 +4374,9 @@ footer { margin: 56px 0 28px; padding-top: 18px; border-top: 1px solid var(--rul
     if (!tx) return;
 
     function render() {
-      metaEl.innerHTML = T('Verdict Acc: ', '判定准确率: ') + '<b style="color:var(--O)">' + tx.mb_pert_acc.toFixed(1) + '%</b> vs ' + tx.pu_pert_acc.toFixed(1) + '% · Chat: <code>' + tx.chat_mb + '</code>';
+      metaEl.innerHTML = T('Accuracy ', '准确率 ') + '<b style="color:var(--O)">' + tx.mb_pert_acc.toFixed(2) +
+        '%</b> vs ' + tx.pu_pert_acc.toFixed(2) + T('% · One next-token check ', '% · 单次下一 token 测试 ') +
+        '<code>' + tx.chat_mb.trim() + '</code> / <code>' + tx.chat_pu.trim() + '</code>';
       var html = [];
       for (var i = 0; i < Math.min(3, tx.mb_samples.length); i++) {
         var gt = tx.mb_samples[i].gt.trim();
