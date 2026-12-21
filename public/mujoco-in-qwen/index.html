@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>In-Weight Physics</title>
-<meta name="description" content="We compiled a 3D contact solver into Qwen3, tested how it survives training and fitted an acceleration field on one arm that transferred to other mechanisms.">
+<meta name="description" content="Qwen3’s embedded simulator transferred across mechanisms. On a command task, bypassing its numerical interfaces cut error by 49–67%.">
 <link rel="canonical" href="https://dangxingyu.github.io/mujoco-in-qwen/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Xingyu Dang">
 <meta property="og:title" content="In-Weight Physics">
-<meta property="og:description" content="We compiled a 3D contact solver into Qwen3, tested how it survives training and fitted an acceleration field on one arm that transferred to other mechanisms.">
+<meta property="og:description" content="Qwen3’s embedded simulator transferred across mechanisms. On a command task, bypassing its numerical interfaces cut error by 49–67%.">
 <meta property="og:url" content="https://dangxingyu.github.io/mujoco-in-qwen/">
 <meta property="og:image" content="https://dangxingyu.github.io/covers/og-mujoco-in-qwen.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="2026-12-12">
-<meta property="article:modified_time" content="2026-12-20T20:23:32-05:00">
+<meta property="article:modified_time" content="2026-12-21T07:12:03-05:00">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@xingyudang">
 <meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-mujoco-in-qwen.jpg">
@@ -365,6 +365,39 @@ details.soft .study { margin-top: 14px; }
   .prediction th:first-child span { display: block; }
 }
 
+
+/* Keep complete evidence rows readable on narrow screens. */
+.interfaces td { text-align: right; font-variant-numeric: tabular-nums; }
+.interfaces thead th:not(:first-child) { text-align: right; }
+.interfaces tbody th, .tests tbody th, .explore tbody th { white-space: normal; }
+.interfaces tbody tr:nth-child(3) { background: var(--wash-o); }
+.interfaces tbody tr:last-child td { font-size: .93em; }
+.ledger { width: min(var(--wide), 100vw - 48px); margin-left: 50%; transform: translateX(-50%); }
+.tests, .explore { font-size: 14px; }
+.tests td:nth-child(3) { font-weight: 600; }
+.tests tbody tr:nth-child(even), .explore tbody tr:nth-child(even) { background: var(--panel); }
+.tests thead th:first-child { width: 22%; }
+.tests thead th:nth-child(4) { width: 26%; }
+.tests thead th:nth-child(5) { width: 31%; }
+.explore th:first-child { width: 29%; }
+.disclosure { font: 14px/1.6 var(--sans); color: var(--muted); }
+@media (max-width: 800px) {
+  .ledger { width: auto; margin: 0; transform: none; }
+  .tests, .explore, .tests tbody, .explore tbody { display: block; }
+  .tests thead, .explore thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tests tbody tr, .explore tbody tr { display: grid; grid-template-columns: 1fr auto; padding: 12px; border-top: 1px solid var(--rule); }
+  .tests tbody tr > *, .explore tbody tr > * { grid-column: 1 / -1; border: none; padding: 3px 0; }
+  .tests tbody td:nth-child(2) { grid-row: 1; grid-column: 1; color: var(--O); }
+  .tests tbody td:nth-child(3) { grid-row: 1; grid-column: 2; }
+  .tests tbody td:last-child, .explore tbody td:last-child { color: var(--muted); }
+  .explore tbody th:first-child, .explore caption { display: block; width: 100%; }
+}
+@media (max-width: 540px) {
+  .interfaces { table-layout: fixed; }
+  .interfaces th:first-child { width: 38%; }
+  .interfaces th, .interfaces td { padding: 8px 3px; }
+}
+
 </style>
 </head>
 <body>
@@ -373,14 +406,15 @@ details.soft .study { margin-top: 14px; }
   <div class="langsw"><div class="tray" role="group" aria-label="Language"><button type="button" data-set="en">EN</button><button type="button" data-set="zh">中文</button></div></div>
   <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
   <h1><span lang="en">In-Weight Physics</span><span lang="zh">权重里的物理</span></h1>
-  <p lang="en" class="lead-hook">We compiled a 3D simulator into Qwen3’s weights. Its iterative solver predicted how objects bounce. We then used gradients through Qwen3 to fit a hidden acceleration field from <b>16 trials on one robot arm</b>. The same field improved predictions for a different arm and a ball striking a ramp.</p>
-  <p lang="zh" class="lead-hook">我们把 3D 模拟器编译进了 Qwen3 的权重，用其中的迭代求解器预测物体碰撞后怎样反弹。随后，我们通过 Qwen3 反向传播梯度，用<b>一台机械臂的 16 次试验</b>拟合出一个隐藏的加速度场。同一个场也让模型更准确地预测了另一台机械臂和小球撞上斜坡后的运动。</p>
+  <p class="tagline"><span lang="en">What to train when a language model runs a simulator</span><span lang="zh">语言模型运行模拟器时，该训练什么？</span></p>
+  <p lang="en" class="lead-hook">Without training on dynamics trajectories, our differentiable 3D simulator inside Qwen3 cut endpoint error on 12- and 16-link chains by 92% and 69% versus the best tested learner trained on two to four links. With the arithmetic frozen, fitting one friction multiplier from 16 ramp outcomes cut velocity error in unseen three-ball scenes by 61–70% relative to the unadapted simulator. On a separate task that tied command names to physical effects, bypassing Qwen’s numerical interfaces while keeping the same command features and solver reduced error by 49–67%.</p>
+  <p lang="zh" class="lead-hook">嵌入 Qwen3 的可微 3D 模拟器没有用动力学轨迹训练，在 12 和 16 连杆上，末态误差比用二至四连杆训练的最佳学习式模型分别低 92% 和 69%。冻结数值计算模块后，只用 16 次斜坡试验的结果拟合一个摩擦倍率，在未见过的三球场景上，速度误差比未适应的模拟器低 61–70%。另一项任务要求把指令名称与物理效应对应起来，保留相同的指令特征和求解器、绕过 Qwen 的数值接口后，误差降低了 49–67%。</p>
   <div class="pills">
     <span class="tpill o"><span lang="en">C1 · Contact simulation</span><span lang="zh">C1 · 接触模拟</span></span>
-    <span class="tpill p"><span lang="en">C2 · Stability during training</span><span lang="zh">C2 · 训练稳定性</span></span>
+    <span class="tpill p"><span lang="en">C2 · Freeze arithmetic by default</span><span lang="zh">C2 · 默认冻结数值计算模块</span></span>
     <span class="tpill"><span lang="en">C3 · Transfer across mechanisms</span><span lang="zh">C3 · 跨机构迁移</span></span>
   </div>
-  <p class="byline"><span lang="en"><b>Xingyu Dang</b> · v4 · Updated Dec 20, 2026 · Built on Qwen3 &amp; MuJoCo</span><span lang="zh"><b>党星宇</b> · v4 · 2026 年 12 月 20 日更新 · 基于 Qwen3 与 MuJoCo</span></p>
+  <p class="byline"><span lang="en"><b>Xingyu Dang</b> · v5 · Updated Dec 21, 2026 · Built on Qwen3 &amp; MuJoCo</span><span lang="zh"><b>党星宇</b> · v5 · 2026 年 12 月 21 日更新 · 基于 Qwen3 与 MuJoCo</span></p>
 </header>
 
 <div style="margin:26px auto 10px;max-width:var(--wide)">
@@ -394,14 +428,18 @@ details.soft .study { margin-top: 14px; }
     <li><a href="#impact12"><span lang="en">Collisions</span><span lang="zh">碰撞</span></a></li>
     <li><a href="#chain8"><span lang="en">Longer arms</span><span lang="zh">更长的机械臂</span></a></li>
     <li><a href="#port0"><span lang="en">Input embeddings</span><span lang="zh">输入嵌入</span></a></li>
-    <li><a href="#c2"><span lang="en">C2 · Training stability</span><span lang="zh">C2 · 训练稳定性</span></a></li>
+    <li><a href="#d62c"><span lang="en">High torque</span><span lang="zh">大力矩</span></a></li>
+    <li><a href="#c2"><span lang="en">C2 · Arithmetic units</span><span lang="zh">C2 · 数值计算的单位</span></a></li>
     <li><a href="#basin"><span lang="en">Testing the failure</span><span lang="zh">复测故障原因</span></a></li>
     <li><a href="#language"><span lang="en">Language retention</span><span lang="zh">语言能力</span></a></li>
     <li><a href="#c3"><span lang="en">C3 · Adaptation</span><span lang="zh">C3 · 物理适应</span></a></li>
+    <li><a href="#d62b"><span lang="en">Friction transfer</span><span lang="zh">摩擦倍率迁移</span></a></li>
     <li><a href="#field16"><span lang="en">Transferring a field</span><span lang="zh">加速度场的迁移</span></a></li>
+    <li><a href="#d62e"><span lang="en">Cost of the interface</span><span lang="zh">数值接口的代价</span></a></li>
     <li><a href="#prediction"><span lang="en">Nine-world predictions</span><span lang="zh">九个世界的预测</span></a></li>
     <li><a href="#extrapolation"><span lang="en">Mass and rollout length</span><span lang="zh">质量与预测时长</span></a></li>
     <li><a href="#tests"><span lang="en">Registered tests</span><span lang="zh">预注册检验</span></a></li>
+    <li><a href="#exploratory"><span lang="en">Exploratory results</span><span lang="zh">探索性结果</span></a></li>
     <li><a href="#related"><span lang="en">Related work</span><span lang="zh">相关工作</span></a></li>
     <li class="toc-g"><span lang="en">Earlier demos</span><span lang="zh">早期演示</span></li>
     <li><a href="#s1"><span lang="en">1. Physics in the model</span><span lang="zh">1. 把物理写进模型</span></a></li>
@@ -418,15 +456,10 @@ details.soft .study { margin-top: 14px; }
 <main class="col">
 
 <div class="part" id="c1">
-  <span class="pk">C1</span>
-  <h2 class="pt"><span lang="en">Compiling a contact solver into Qwen3</span><span lang="zh">把接触求解器编译进 Qwen3</span></h2>
+  <h2 class="pt"><span lang="en">C1 · A working embedded solver.</span><span lang="zh">C1 · 嵌入模型的求解器。</span></h2>
 </div>
-
-  <p lang="en">We supply the scene geometry, physical parameters, initial state and controls. Inside Qwen3, a module uses weights constructed from the equations of motion, tensor operations and iterative solvers to advance the state. For a collision, it must work out how hard the surfaces push on each other before it can predict the next velocity.</p>
-  <p lang="zh">我们给出场景几何、物理参数、初始状态和控制量。在 Qwen3 内部，物理模块用运动方程构造的权重、张量运算和迭代求解器推进状态。发生碰撞时，求解器要先算出接触面之间的作用力，才能预测下一步的速度。</p>
-
-  <p lang="en">The numerical interfaces learn to read and write numbers using random inputs. They need no physics trajectories for calibration. To see what survives those interfaces, we measured the same physical quantities at the solver output and again after Qwen3 decoded the result.</p>
-  <p lang="zh">我们用随机数校准数值接口，让它们学会读写数字，校准过程无需物理轨迹。为了看清经过这些接口后还保留了多少物理信息，我们对同一组物理量测了两次，一次直接读取求解器的输出，另一次读取 Qwen3 解码后的结果。</p>
+  <p lang="en">A hand-built module with reciprocal refinement, preconditioned conjugate gradients and projected contact runs between dense Qwen3 blocks. It cut velocity error on impacts by 60–96% versus disabling contact. The system still requires typed scenes, explicit loops, native math and numerical interfaces calibrated on synthetic numbers.</p>
+  <p lang="zh">我们在 Qwen3 的稠密网络块之间插入手工构建的模块，用迭代法改进倒数估计，用预条件共轭梯度法求解线性方程组，再通过投影迭代求解接触。与关闭接触求解相比，碰撞时的速度误差降低了 60–96%。系统仍需带类型的场景描述、显式循环、原生数学运算和用合成数值校准的接口。</p>
 
 <section id="impact12">
   <h3><span lang="en">IMPACT12 · Does the model preserve a bounce?</span><span lang="zh">IMPACT12 · 模型能保留碰撞后的速度变化吗？</span></h3>
@@ -613,14 +646,23 @@ details.soft .study { margin-top: 14px; }
       <tr><th scope="row">4B</th><td>I16</td><td>0.1009</td><td>0.0172</td><td>0.0080</td></tr>
     </tbody>
   </table>
-  <p lang="en"><b>PORT0 passed.</b> On 6- and 8-link arms, writing at the input reduced MAE by 53–57% at 0.6B and 81–84% at 4B. Its MAE was 0.009–0.013 above the external core’s. Fitting forces through the frozen model still worked on the shifted arm in <a href="#adapt">I16</a>. This placement test covered adaptation only, with no forgetting test.</p>
+  <p lang="en"><b>PORT0 passed.</b> On 6- and 8-link arms, writing at the input instead of mid-layer reduced MAE by 53–57% at 0.6B and 81–84% at 4B. Its MAE was 0.009–0.013 above the external core’s. Fitting forces through the frozen model still worked on the shifted arm in <a href="#adapt">I16</a>. This placement test covered adaptation only, with no forgetting test.</p>
   <p lang="zh"><b>PORT0 通过。</b>在 6 和 8 连杆上，改在输入端写入后，0.6B 的 MAE 降低了 53–57%，4B 降低了 81–84%。其 MAE 比外部物理核高 0.009–0.013。在 <a href="#adapt">I16</a> 改变受力的机械臂上，仍然可以通过冻结的模型拟合力学参数。这里仅复测了适应能力，没有复测遗忘。</p>
 </section>
 
+<section id="d62c">
+  <h3><span lang="en">d62c · Two links under high torque</span><span lang="zh">d62c · 大力矩下的双连杆</span></h3>
+  <p lang="en">At 10× constant torque, we tested two changes to the numerical interface. We sent each number’s power-of-two scale through a separate channel and kept the state inside the simulator between reads. A hit required a valid reference and a surviving prediction with final velocity MAE below 1 rad/s. Invalid references counted as misses.</p>
+  <p lang="zh">在 10 倍恒定力矩下，我们对数值接口做了两处改动。每个数的二进制缩放因子通过单独的通道传送，两次读出之间，状态保留在模拟器里。只有参考值有效、预测未中途失败且末速度 MAE 低于 1 rad/s，才算命中。参考值无效也计为未命中。</p>
+  <p lang="en"><b>d62c passed, though most attempts still missed.</b> At step 216, keeping state with the original encoding gave a 1.3% hit rate at both sizes. With the extra scale channel, that rose to 17.6% at 0.6B and 21.6% at 4B. Re-encoding the state every 18 steps with the same scale channel gave 12.1% and 12.5%.</p>
+  <p lang="zh"><b>d62c 通过，但多数试验仍未命中。</b>保留内部状态并使用原编码时，第 216 步两个规模的命中率都是 1.3%。加上缩放通道后，0.6B 和 4B 分别升至 17.6% 和 21.6%。保留缩放通道、每 18 步重新编码状态时，命中率分别为 12.1% 和 12.5%。</p>
+</section>
+
 <div class="part" id="c2">
-  <span class="pk">C2</span>
-  <h2 class="pt"><span lang="en">Keeping compiled weights trainable</span><span lang="zh">让编译好的权重经得起训练</span></h2>
+  <h2 class="pt"><span lang="en">C2 · Protect arithmetic by choosing its units.</span><span lang="zh">C2 · 选择合适的单位，保护数值计算。</span></h2>
 </div>
+  <p lang="en">For one v4 reciprocal seed, fixed power-of-two units enlarge the certified coordinate box preserving 0 &lt; d r₀(d) &lt; 2 on [.003, 630] for exact Newton refinement with coefficient 2. In the friction study all 48 raw fits stopped after one update. All 48 fits in these units completed and 43 changed published coefficients. <b>Freeze arithmetic by default.</b> Freezing met the 5% noninferiority margin on three-ball error. The certificate covers the initial reciprocal estimate in those coordinates. It gives no guarantee for a complete rollout.</p>
+  <p lang="zh">对于 v4 中的一种倒数初值估计，给各系数选用固定的二的整数次幂作为单位，可以扩大有证明保障的参数范围。在此范围内，输入 d ∈ [.003, 630] 时，初值满足 0 &lt; d r₀(d) &lt; 2，系数为 2 的牛顿迭代在精确算术下收敛。摩擦实验中，原始参数化的 48 次拟合都在更新一次后中止。换用这些单位后，48 次全部完成，其中 43 次改变了实际写回的系数。<b>默认冻结数值计算模块。</b>在三球场景上，冻结方案达到了预设的 5% 非劣效标准。证明只覆盖这套坐标下的倒数初值，不能保证整段模拟可靠。</p>
 
 <section id="solver">
   <h3><span lang="en">A small step can break a reciprocal</span><span lang="zh">一步更新就可能破坏倒数计算</span></h3>
@@ -675,9 +717,20 @@ details.soft .study { margin-top: 14px; }
 </section>
 
 <div class="part" id="c3">
-  <span class="pk">C3</span>
-  <h2 class="pt"><span lang="en">Adapting the physics in the same checkpoint</span><span lang="zh">在同一个检查点里调整物理参数</span></h2>
+  <h2 class="pt"><span lang="en">C3 · Adapt shared physics across mechanisms.</span><span lang="zh">C3 · 跨机构迁移共享的物理参数。</span></h2>
 </div>
+  <p lang="en">On fixed calibrated checkpoints, 16 endpoint labels sufficed to fit a shared acceleration on arms that transferred to two-link and ramp scenes, or friction on ramps that transferred to three-ball scenes. Both tests supplied the law family and insertion point. Transfer beat unadapted, swapped and simple offset controls. Superiority over structured learners or external system identification remains unproven.</p>
+  <p lang="zh">在已校准并冻结的检查点上，用 16 个末态标签就能从机械臂上拟合出共享加速度，迁移到双连杆和斜坡场景，或从斜坡上拟合出摩擦倍率，迁移到三球场景。两项实验都预先给定了物理规律的形式和参数插入位置。迁移后的预测优于不作调整、交换拟合结果和只加简单偏置这几种对照。能否胜过带物理结构的学习式模型或外部系统辨识方法，仍未得到证实。</p>
+
+<section id="d62b">
+  <h3><span lang="en">d62b · From a ramp to three balls</span><span lang="zh">d62b · 从斜坡到三球场景</span></h3>
+  <p lang="en">We supplied the contact geometry and specified where one shared multiplier would scale friction. We fitted it to the final velocities of 16 ramp trials, with the solver’s arithmetic frozen. Each seed paired an increase and a decrease in friction on identical inputs. We fitted the two directions separately.</p>
+  <p lang="zh">我们给定接触几何，并指定用同一个倍率调整各接触面的摩擦系数。冻结求解器的数值计算模块后，用 16 次斜坡试验的末速度拟合这个倍率。每个种子在相同输入上分别增大和减小摩擦，两种情况各自拟合。</p>
+  <p lang="en"><b>d62b passed.</b> Against the unadapted simulator, three-ball velocity MAE fell 60.5% at 0.6B and 69.6% at 4B. The score combines linear and angular velocities. We included scenes with floor and wall contacts whether or not the balls struck each other.</p>
+  <p lang="zh"><b>d62b 通过。</b>与未调整的模拟器相比，三球场景的速度 MAE 在 0.6B 上降低了 60.5%，在 4B 上降低了 69.6%。评分合并了线速度和角速度。场景里有地面和墙壁，球与球之间不必发生碰撞。</p>
+  <p lang="en">Allowing the reciprocal coefficients to change in fixed power-of-two units kept training stable in this test. It gave no clear accuracy gain over fitting friction alone.</p>
+  <p lang="zh">在这项实验中，按固定的二进制单位更新倒数系数，训练可以稳定完成。但与只拟合摩擦倍率相比，精度没有明显提升。</p>
+</section>
 
 <section id="adapt">
   <h3><span lang="en">I16 · A change in the forces on one arm</span><span lang="zh">I16 · 机械臂受力发生变化</span></h3>
@@ -703,10 +756,10 @@ details.soft .study { margin-top: 14px; }
       <tr><th scope="row"><span lang="en">Ramp</span><span lang="zh">斜坡</span></th><td>4B</td><td>0.4110</td><td>0.0754</td><td>81.7%</td></tr>
     </tbody>
   </table>
-  <p lang="en"><b>FIELD16 passed.</b> The comparator was the better of the unchanged simulator and a fitted output bias. Relative to that control, error fell by 92–93% on the two-link mechanism, 79–82% on the ramp and 78–80% on new arm commands. Every ramp trial involved contact. The fit used no contact gradients.</p>
-  <p lang="zh"><b>FIELD16 通过。</b>对照组取未修正的模拟器和拟合输出偏置的模型中误差较低的一方。相比这一对照，双连杆误差降低了 92–93%，斜坡降低了 79–82%，新机械臂指令降低了 78–80%。斜坡试验每次都发生了接触，但拟合过程没有用到接触梯度。</p>
-  <p lang="en">The constant field also beat a neural model that used position and velocity features at the same point in the solver. On two links the errors were 0.0383 vs 0.0626 at 0.6B and 0.0347 vs 0.0505 at 4B. This comparison was descriptive. An external MuJoCo system identification tool with exact inputs and the generating equations achieved essentially zero error.</p>
-  <p lang="zh">恒定场的误差也低于在求解器同一位置使用位置和速度特征的神经网络。在双连杆上，0.6B 的误差分别为 0.0383 和 0.0626，4B 分别为 0.0347 和 0.0505。这项对照只作描述，不参与通过判定。外部 MuJoCo 系统辨识工具拿到精确输入和生成数据的方程后，误差几乎为零。</p>
+  <p lang="en"><b>FIELD16 passed.</b> We supplied the additive acceleration law and its insertion point in the gravity calculation. The control was the better of the unchanged simulator and a fitted output bias. Relative to that control, error fell by 92–93% on the two-link mechanism, 79–82% on the ramp and 78–80% on new arm commands. Every ramp trial involved contact. The fit used no contact gradients.</p>
+  <p lang="zh"><b>FIELD16 通过。</b>我们事先指定了加速度以相加的形式进入重力计算。对照组取未修正的模拟器和拟合输出偏置的模型中误差较低的一方。相比这一对照，双连杆误差降低了 92–93%，斜坡降低了 79–82%，新机械臂指令降低了 78–80%。斜坡试验每次都发生了接触，但拟合过程没有用到接触梯度。</p>
+  <p lang="en">In this sample, a neural model given position and velocity features at the same point in the solver had higher mean error than the constant field. On two links the errors were 0.0383 vs 0.0626 at 0.6B and 0.0347 vs 0.0505 at 4B. This comparison was descriptive. An external MuJoCo system identification tool with exact inputs and the generating equations achieved essentially zero error.</p>
+  <p lang="zh">在这批样本上，使用相同插入位置、输入位置和速度特征的神经网络，平均误差高于恒定场模型。在双连杆上，0.6B 的误差分别为 0.0383 和 0.0626，4B 分别为 0.0347 和 0.0505。这项对照只作描述，不参与通过判定。外部 MuJoCo 系统辨识工具拿到精确输入和生成数据的方程后，误差几乎为零。</p>
   <details class="soft">
     <summary><span lang="en">Neural model and known-field references</span><span lang="zh">神经网络与已知加速度场的对照</span></summary>
   <table class="study metrics hosted">
@@ -729,6 +782,34 @@ details.soft .study { margin-top: 14px; }
   <p lang="zh">在 X16d 和 I16c 中，给神经网络相应的力学特征，就能接近直接拟合物理系数的效果。X16d 的差距在 1% 以内，神经网络在两组斜坡对照中都胜出。<a href="#mass10">MASS10</a> 中按质量归一化也缩小了大部分差距。FIELD16 支持的是给定形式的场可以迁移。直接拟合物理参数是否普遍更省样本，仍无定论。</p>
   <p lang="en"><b>What did the forces contribute during joint training?</b> In a separate test we trained the interfaces together with two force coefficients, a bias and quadratic drag, on 360 examples per world under changed dynamics. Against the same training with fixed physics, error on perturbed OOD episodes fell <b>15.1%</b> at 0.6B (0.3857 → 0.3275) and <b>24.6%</b> in the 4B replication (0.3695 → 0.2787). Switching off just the fitted forces at evaluation erased 72.5% and 74% of the gains, respectively.</p>
   <p lang="zh"><b>联合训练中，力的修正贡献了多少？</b> 在另一组实验里，我们改变动力学条件，每个世界用 360 个样本，同时训练接口和两个力学参数——偏置与二次阻力系数。对照组只固定物理核，其余训练相同。在受扰动的 OOD 测试中，0.6B 的轨迹误差降低了 <b>15.1%</b>（0.3857 → 0.3275），4B 复现实验降低了 <b>24.6%</b>（0.3695 → 0.2787）。评估时只关闭拟合出的力，收益就分别消失了 72.5% 和 74%。</p>
+</section>
+
+<section id="d62e">
+  <h2><span lang="en">Does running physics through Qwen help?</span><span lang="zh">让物理计算经过 Qwen，预测会更准吗？</span></h2>
+  <p lang="en"><b>No, when the numbers were supplied in d62e.</b> With the same Qwen command features and solver, reading the numerical inputs and outputs directly (X) cut error by 49.3% and 67.4% relative to the hosted path (H). X won on 12/12 seeds at each size. The registered claim that hosting improves accuracy failed.</p>
+  <p lang="zh"><b>d62e 里直接给出了数值，答案是否定的。</b>保留相同的 Qwen 指令特征和求解器，直接读写数值（X）比经过 Qwen 数值接口（H）的误差分别低 49.3% 和 67.4%。两个规模下，X 都在 12/12 个种子上胜出。内置求解器能提高精度的预注册假设未通过。</p>
+  <p lang="en">We fitted a map from four command names to acceleration fields using 16 outcomes from four arm starts. On a new two-link system, the evaluator added the decoded effects for six unseen pairs. We supplied that addition rule, the typed scenes and where to apply the fields. This tests name binding under a known rule. It leaves the benefit of language pretraining open.</p>
+  <p lang="zh">四个指令名各对应一个加速度场。我们用机械臂四个初始状态下的 16 个结果拟合这种对应关系。测试时换成双连杆，由评估程序把六组未见过的指令组合各自对应的场相加。相加规则、带类型的场景和施加位置都由我们给定。这项实验检验了名称与效应的对应关系，无法判断语言预训练贡献了多少。</p>
+  <table class="study interfaces">
+    <caption><span lang="en">d62e · Terminal velocity MAE (rad/s)</span><span lang="zh">d62e · 末速度 MAE（rad/s）</span></caption>
+    <thead><tr><th scope="col">Qwen3</th><th scope="col">0.6B</th><th scope="col">4B</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span lang="en">Hosted H</span><span lang="zh">内置求解器 H</span></th>
+        <td>.04964</td><td>.05980</td></tr>
+      <tr><th scope="row"><span lang="en">External at same layer E</span><span lang="zh">同层外接求解器 E</span></th>
+        <td>.04964</td><td>.05980</td></tr>
+      <tr><th scope="row"><span lang="en">Direct X</span><span lang="zh">直接输入输出 X</span></th>
+        <td>.02518</td><td>.01949</td></tr>
+      <tr><th scope="row"><span lang="en">Parsed start, direct output Y</span><span lang="zh">解析输入、直接输出 Y</span></th>
+        <td>.03270</td><td>.03457</td></tr>
+      <tr><th scope="row"><span lang="en">H with true force</span><span lang="zh">使用真实力的 H</span></th>
+        <td>.03788</td><td>.05187</td></tr>
+      <tr><th scope="row"><span lang="en">H gain over best direct [95%]</span><span lang="zh">H 相对最优直接路径的增益 [95%]</span></th>
+        <td>−97% [−158, −58]</td><td>−207% [−286, −151]</td></tr>
+    </tbody>
+  </table>
+  <p lang="en">The last row divides the error reduction by the better direct mean, reselected in each paired bootstrap draw. Negative gains favor the direct path. Moving the solver outside Qwen while keeping both numerical interfaces (E) reproduced H’s predictions and gradients exactly.</p>
+  <p lang="zh">末行以较优直接路径的平均误差为分母，每次配对 bootstrap 重采样都重新选择该路径。负值表示直接路径更准。只把求解器移到 Qwen 外部、保留两端的数值接口（E），得到的预测和梯度与 H 完全一致。</p>
 </section>
 
 <div class="part" id="comparisons">
@@ -809,24 +890,70 @@ details.soft .study { margin-top: 14px; }
 </section>
 
 <section id="tests">
-  <h2><span lang="en">Which pre-registered tests passed?</span><span lang="zh">哪些预注册检验通过了？</span></h2>
+  <h2><span lang="en">Registered results</span><span lang="zh">预注册结果</span></h2>
+  <p lang="en"><b>7 passes, 11 failures, 1 invalid.</b> Each verdict covers the whole test. Partial successes are labeled within failed rows. Paired numbers follow 0.6B then 4B unless indicated. MAE means mean absolute error.</p>
+  <p lang="zh"><b>7 项通过，11 项未通过，1 项无效。</b>结果按整项检验判定。未通过的项目也标明了局部达标的部分。除非另有说明，成对数据依次对应 0.6B 和 4B。MAE 指平均绝对误差。</p>
+  <div class="ledger">
   <table class="study tests">
-    <thead><tr><th scope="col"><span lang="en">Test</span><span lang="zh">检验</span></th><th scope="col"><span lang="en">Verdict</span><span lang="zh">结果</span></th><th scope="col"><span lang="en">What determined the result</span><span lang="zh">判定依据</span></th></tr></thead>
+    <thead><tr><th scope="col"><span lang="en">Claim</span><span lang="zh">检验问题</span></th><th scope="col"><span lang="en">Registered test</span><span lang="zh">预注册检验</span></th><th scope="col"><span lang="en">Verdict</span><span lang="zh">结果</span></th><th scope="col"><span lang="en">Key number</span><span lang="zh">关键数据</span></th><th scope="col"><span lang="en">Caveat</span><span lang="zh">说明</span></th></tr></thead>
     <tbody>
-      <tr><th scope="row"><a href="#chain8">CHAIN8</a></th><td><span class="pass"><span lang="en">Pass</span><span lang="zh">通过</span></span></td><td><span lang="en">Length transfer at 6 and 8 links, slower error growth and competent baselines.</span><span lang="zh">6 和 8 连杆泛化、误差增幅和基线表现都达标。</span></td></tr>
-      <tr><th scope="row"><a href="#chain8b">CHAIN8b</a></th><td><span class="pass"><span lang="en">Pass</span><span lang="zh">通过</span></span></td><td><span lang="en">At least 50% less error at 12 and 16 links against the best learner. The MuJoCo tool was more accurate.</span><span lang="zh">在 12 和 16 连杆上比最佳学习式模型误差低至少 50%。MuJoCo 工具更准。</span></td></tr>
-      <tr><th scope="row"><a href="#port0">PORT0</a></th><td><span class="pass"><span lang="en">Pass</span><span lang="zh">通过</span></span></td><td><span lang="en">Input placement improved transfer, preserved arm adaptation and met the external-core tolerance.</span><span lang="zh">在输入端写入提高了迁移精度，保留了机械臂适应能力，与外部核的差距在容许范围内。</span></td></tr>
-      <tr><th scope="row"><a href="#impact12">IMPACT12</a></th><td><span class="pass"><span lang="en">Pass</span><span lang="zh">通过</span></span></td><td><span lang="en">Direct and decoded impact velocities improved. Contact timing met the thresholds.</span><span lang="zh">直接读取与解码后的碰撞速度都更准，接触时刻判定也达标。</span></td></tr>
-      <tr><th scope="row"><a href="#field16">FIELD16</a></th><td><span class="pass"><span lang="en">Pass</span><span lang="zh">通过</span></span></td><td><span lang="en">The field estimate met the accuracy target and transferred to both unseen mechanisms, including the ramp with contact.</span><span lang="zh">场的辨识误差达标，且成功迁移到两种未见过的机构，包括有接触的斜坡场景。</span></td></tr>
-      <tr><th scope="row">X16</th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">Only the 4B ramp passed transfer. Recovery and language retention fell short.</span><span lang="zh">只有 4B 斜坡迁移通过，参数恢复和语言保持未达标。</span></td></tr>
-      <tr><th scope="row">X16b</th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">Ramp and flight transfer passed. Recovery, numerical stability and language retention failed.</span><span lang="zh">斜坡与飞行迁移通过。参数恢复、数值稳定性和语言保持未达标。</span></td></tr>
-      <tr><th scope="row">X16c</th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">Recovery and routed text passed. The 4B flight test and comparison with a learned residual failed.</span><span lang="zh">参数恢复和文本路由通过。4B 飞行测试和学习式残差对照未达标。</span></td></tr>
-      <tr><th scope="row">X16d</th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">Stable outputs and language passed. Recovery succeeded in 38/48 fits, one short of 39. Swaps and the best learned comparison fell short.</span><span lang="zh">输出稳定性和语言保持通过。参数恢复为 38/48，需 39 次。交换样本和最佳学习式模型对照未达标。</span></td></tr>
-      <tr><th scope="row">d59r</th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">Recovery and retention passed. The small-sample ramp advantage and flight transfer did not replicate consistently.</span><span lang="zh">参数恢复和语言保持通过。少样本斜坡优势和飞行迁移未能稳定复现。</span></td></tr>
-      <tr><th scope="row">I16c</th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">The two-link advantage over the neural model was 8.6% at 0.6B and 3.5% at 4B. Both needed 5%.</span><span lang="zh">双连杆上相对神经网络的优势在 0.6B 为 8.6%，4B 为 3.5%，两者都需达到 5%。</span></td></tr>
-      <tr><th scope="row"><a href="#mass10">MASS10</a></th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">Robustness and baseline checks passed. Only 0.6B reached the 50% margin at both masses.</span><span lang="zh">稳健性与基线检验通过。只有 0.6B 在两种质量下都达到 50% 降幅。</span></td></tr>
-      <tr><th scope="row"><a href="#basin">BASIN</a></th><td><span class="fail"><span lang="en">Fail</span><span lang="zh">未通过</span></span></td><td><span lang="en">The certificate and dyadic protection passed. The causal intervention failed at both sizes.</span><span lang="zh">安全半径和二进制缩放保护通过。两个规模的因果干预检验都未通过。</span></td></tr>
-      <tr><th scope="row">SPAN210</th><td><span class="invalid"><span lang="en">Invalid</span><span lang="zh">无效</span></span></td><td><span lang="en">The unclipped autoregressive re-encoding control diverged.</span><span lang="zh">未做裁剪的自回归重编码对照组发散。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Longer chains transfer</span><span lang="zh">能否迁移到更长的连杆链</span></th>
+        <td>CHAIN8</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">84–94% lower endpoint MAE at 6–8 links</span><span lang="zh">6–8 连杆的末态 MAE 降低 84–94%</span></td><td><span lang="en">Graph learner won at four links</span><span lang="zh">在四连杆上，图网络更准。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Transfer extends to much longer chains</span><span lang="zh">能否迁移到更长的机构</span></th>
+        <td>CHAIN8b</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">92% lower at 12 links, 69–70% at 16</span><span lang="zh">12 连杆降低 92%，16 连杆降低 69–70%</span></td><td><span lang="en">Best tested learner from 9,216 training trajectories, 12 steps, no contact, two lower passes above eight links</span><span lang="zh">对照取用 9,216 条轨迹训练的最佳学习式模型。模拟 12 步，无接触。超过八杆要运行两次底层网络。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Input placement improves accuracy</span><span lang="zh">在输入端写入能否提高精度</span></th>
+        <td>PORT0</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">53–84% lower MAE than mid-layer writing at 6–8 links</span><span lang="zh">6–8 连杆的 MAE 比中间层写入低 53–84%</span></td><td><span lang="en">External direct reads still won. The gate allowed a hosting cost</span><span lang="zh">直接读取外部核仍更准。通过标准允许一定的接口误差。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Contact computation matters</span><span lang="zh">接触求解是否有用</span></th>
+        <td>IMPACT12</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">60–96% less velocity error on hits</span><span lang="zh">碰撞时的速度误差降低 60–96%</span></td><td><span lang="en">Compared with disabling contact on three panels</span><span lang="zh">在三组场景上与关闭接触求解比较。</span></td></tr>
+      <tr><th scope="row"><span lang="en">An acceleration transfers from arm outcomes</span><span lang="zh">从机械臂结果拟合的加速度能否迁移</span></th>
+        <td>FIELD16</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">92–93% lower two-link and 79–82% lower ramp MAE</span><span lang="zh">双连杆 MAE 降低 92–93%，斜坡降低 79–82%</span></td><td><span lang="en">Against the better of no fit and output offset. Known force family</span><span lang="zh">对照取不拟合和只调整输出偏置中较好的一方。力的形式已知。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Friction transfers and arithmetic can stay fixed</span><span lang="zh">能否冻结数值计算模块，只迁移摩擦倍率</span></th>
+        <td>d62b</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">60.5% / 69.6% lower three-ball MAE than unadapted. Raw 0/48, dyadic 48/48 complete</span><span lang="zh">三球 MAE 比未调整时低 60.5% / 69.6%。原始参数化完成 0/48，二进制缩放完成 48/48</span></td><td><span lang="en">Paired signs, mixed linear/angular units, no required ball-ball hit</span><span lang="zh">正负方向配对，线速度与角速度合并计分，不要求球与球相撞。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Scale encoding and persistent state improve high-torque prediction</span><span lang="zh">传递缩放因子并保留状态能否改善大力矩预测</span></th>
+        <td>d62c</td><td><span class="pass"><span lang="en">PASS</span><span lang="zh">通过</span></span></td><td><span lang="en">At 10× and step 216, 1.3% stock hits rose to 17.6% / 21.6%</span><span lang="zh">10 倍力矩、第 216 步，命中率从原来的 1.3% 升至 17.6% / 21.6%</span></td><td><span lang="en">Two-link, constant torque, explicit scale channel. Most attempts still missed</span><span lang="zh">双连杆、恒定力矩，另有显式缩放通道。多数试验仍未命中。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Two fitted forces transfer across both targets</span><span lang="zh">两个拟合力能否迁移到两种目标</span></th>
+        <td>X16</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">1/4 cells met the gain bar</span><span lang="zh">1/4 组达到预设降幅</span></td><td><span lang="en">Retention also failed</span><span lang="zh">语言保持也未达标。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Transfer, recovery and retention hold together</span><span lang="zh">迁移、参数恢复和语言保持能否同时达标</span></th>
+        <td>X16b</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">Transfer passed with 22–33% gains</span><span lang="zh">迁移通过，误差降低 22–33%</span></td><td><span lang="en">Identification, retention and finiteness failed</span><span lang="zh">辨识、语言保持和数值稳定性未通过。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Repair restores the full system</span><span lang="zh">修复后整个系统能否达标</span></th>
+        <td>X16c</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">4B flight gained 10.4% against a 20% bar</span><span lang="zh">4B 飞行任务改善 10.4%，门槛为 20%</span></td><td><span lang="en">Recovery and routing passed. Matched residual gate failed</span><span lang="zh">参数恢复和路由通过，匹配的残差对照未通过。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Two outcomes reliably identify the law</span><span lang="zh">两个结果能否可靠辨识物理规律</span></th>
+        <td>X16d</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">38/48 recoveries, 39 required</span><span lang="zh">恢复成功 38/48 次，要求 39 次</span></td><td><span lang="en">Swap passed on two-link only. Paired advantage passed in 1/4 cells</span><span lang="zh">交换样本只在双连杆上通过。配对优势仅 1/4 组达标。</span></td></tr>
+      <tr><th scope="row"><span lang="en">One or two examples beat generic force learning consistently</span><span lang="zh">一两个样本能否稳定胜过通用力模型</span></th>
+        <td>d59r</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">6/8 ramp cells cleared 3%, seven required</span><span lang="zh">斜坡上 6/8 组超过 3%，要求七组</span></td><td><span lang="en">Failed under all scored readings</span><span lang="zh">所有预定评分方式下都未通过。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Physical fitting beats a matched neural force model</span><span lang="zh">物理参数拟合能否胜过匹配的神经力模型</span></th>
+        <td>I16c</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">4B MAE .0621 vs .0644, 3.5% gain below 5%</span><span lang="zh">4B 的 MAE 为 .0621 和 .0644，降幅 3.5%，低于 5%</span></td><td><span lang="en">0.6B passed. Both transferred well</span><span lang="zh">0.6B 通过。两种方法都能较好地迁移。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Extreme mass extrapolation halves error</span><span lang="zh">质量大幅增加时误差能否减半</span></th>
+        <td>MASS10</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">4B gains 35.7% / 45.6% at 5× / 10×</span><span lang="zh">4B 在质量为 5 倍和 10 倍时分别改善 35.7% 和 45.6%</span></td><td><span lang="en">0.6B cleared 50%</span><span lang="zh">0.6B 达到了 50% 的要求。</span></td></tr>
+      <tr><th scope="row"><span lang="en">One spline row explains the full failure</span><span lang="zh">单行样条权重能否解释全部故障</span></th>
+        <td>BASIN</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">G2 passed 0/6 seeds per size</span><span lang="zh">每个规模通过 G2 的种子均为 0/6</span></td><td><span lang="en">Raw updates did breach the basin. The remaining weights also broke the grid. Protection passed</span><span lang="zh">原始更新确实越出了收敛域，但其余权重也会让网格测试失败。保护措施通过。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Learned arithmetic improves adaptation</span><span lang="zh">训练数值计算模块能否改善适应效果</span></th>
+        <td>ARITH16</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">0% gain over frozen arithmetic on matched two-link</span><span lang="zh">匹配条件下，双连杆上比冻结方案改善 0%</span></td><td><span lang="en">All three gates missed</span><span lang="zh">三项都未达标。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Selective repair rescues the downstream solve</span><span lang="zh">局部修复能否恢复下游求解</span></th>
+        <td>DOSE</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">Hosted slider rescue 0/6 per size</span><span lang="zh">每个规模的内置滑块测试都只恢复了 0/6 次</span></td><td><span lang="en">Tensor and dose gates passed</span><span lang="zh">张量和更新幅度两项检验通过。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Hosting improves command-conditioned prediction</span><span lang="zh">内置求解器能否提高指令条件下的预测精度</span></th>
+        <td>d62e</td><td><span class="fail"><span lang="en">FAIL</span><span lang="zh">未通过</span></span></td><td><span lang="en">Direct input/output won 12/12 seeds per size</span><span lang="zh">直接输入输出在两个规模上都赢了 12/12 个种子</span></td><td><span lang="en">Binding and same-layer external replay passed</span><span lang="zh">名称绑定和同层外部重放通过。</span></td></tr>
+      <tr><th scope="row"><span lang="en">Range repair generalizes to the original long rollout</span><span lang="zh">扩大数值范围能否改善原有的长时模拟</span></th>
+        <td>SPAN210</td><td><span class="invalid"><span lang="en">INVALID</span><span lang="zh">无效</span></span></td><td><span lang="en">4/12 autoregressive rows crashed</span><span lang="zh">4/12 次自回归运行崩溃</span></td><td><span lang="en">Genuine nonfinite feedback. No survivor-only score</span><span lang="zh">反馈出现非有限值。未单独给完成的运行打分。</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p lang="en" class="disclosure"><b>Execution disclosure.</b> Fourteen d62b/d62c rows restarted after one allocation timed out with inadequate remaining time. Same rows and seeds, no completed result replaced. Six were recorded manually and eight reconstructed from logs.</p>
+  <p lang="zh" class="disclosure"><b>运行说明。</b>一次计算资源分配的剩余时间不足，超时后重启了 d62b 和 d62c 的十四次运行。重启时沿用原设置和种子，没有替换已完成的结果。其中六次有手工记录，另八次由日志还原。</p>
+</section>
+
+<section id="exploratory">
+  <h3><span lang="en">Exploratory and post-hoc results</span><span lang="zh">探索性结果与事后分析</span></h3>
+  <table class="study explore">
+    <caption><span lang="en">Separate from the registered tally</span><span lang="zh">不计入预注册结果</span></caption>
+    <thead><tr><th scope="col"><span lang="en">Finding</span><span lang="zh">发现</span></th><th scope="col"><span lang="en">Evidence</span><span lang="zh">依据</span></th><th scope="col"><span lang="en">Limit</span><span lang="zh">局限</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span lang="en">The force estimates retain the interface penalty</span><span lang="zh">共同重放后仍能看到接口带来的误差</span></th>
+        <td><span lang="en">Common C++ replay favored X on 12/12 seeds per size</span><span lang="zh">用同一 C++ 模拟器重放，X 在各规模的 12/12 个种子上都更准</span></td><td><span lang="en">Post-hoc evaluation of existing fits</span><span lang="zh">用已有拟合结果做事后评估。</span></td></tr>
+      <tr><th scope="row"><span lang="en">High-torque gains extend to larger hosts</span><span lang="zh">更大的模型也能改善大力矩预测</span></th>
+        <td><span lang="en">d62a, 1.7B/8B/14B at 10× and step 216. Stock persistent had 2/1/1 hits, dyadic persistent 41/35/38, each out of 192</span><span lang="zh">d62a · 1.7B/8B/14B 在 10 倍力矩、第 216 步，各试验 192 次。保留状态时，原编码命中 2/1/1 次，二进制缩放命中 41/35/38 次。</span></td><td><span lang="en">Six seeds reused across sizes. Invalid references count as misses</span><span lang="zh">各规模复用六个种子。参考值无效计为未命中。</span></td></tr>
+      <tr><th scope="row"><span lang="en">A forced text bypass can preserve measured language outputs</span><span lang="zh">强制让文本绕过适配器，可以保留测得的语言输出</span></th>
+        <td><span lang="en">d61v, zero measured logit difference in 150/150 jobs</span><span lang="zh">d61v · 150/150 次运行中测得的 logit 差值均为零</span></td><td><span lang="en">Explicitly switched path. Automatic routing remains untested</span><span lang="zh">手动切换路径，未测试自动路由。</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -1214,6 +1341,9 @@ details.soft .study { margin-top: 14px; }
 </section>
 
 <section id="changes">
+  <h2><span lang="en">Updates · Dec 21, 2026</span><span lang="zh">更新记录 · 2026 年 12 月 21 日</span></h2>
+  <p lang="en"><b>v5.</b> Added friction transfer (d62b), high-torque prediction (d62c) and the cost of Qwen’s numerical interfaces (d62e). Revised the three claims and separated all 19 registered verdicts from exploratory and post-hoc results.</p>
+  <p lang="zh"><b>v5。</b>新增摩擦倍率迁移（d62b）、大力矩预测（d62c）和 Qwen 数值接口的代价（d62e）。修订三项结论，将 19 项预注册结果与探索性结果和事后分析分列。</p>
   <h2><span lang="en">Updates · Dec 20, 2026</span><span lang="zh">更新记录 · 2026 年 12 月 20 日</span></h2>
   <p lang="en"><b>v4.</b> Reorganized the study around contact simulation, training stability and adaptation. Added CHAIN8b, PORT0, IMPACT12 and FIELD16, which passed, and BASIN, which failed its causal test.</p>
   <p lang="zh"><b>v4。</b>按接触模拟、训练稳定性和物理适应重组全文。新增通过检验的 CHAIN8b、PORT0、IMPACT12 和 FIELD16，以及因果检验未通过的 BASIN。</p>
