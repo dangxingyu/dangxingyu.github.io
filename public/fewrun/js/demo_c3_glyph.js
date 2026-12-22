@@ -5,8 +5,8 @@
 const STYLE_ID = 'fr-style-c3';
 
 const COL = {
-  ink: '#10151c', muted: '#667080', faint: '#98a1ae', rule: '#e4e7ec', rule2: '#cdd3dc',
-  O: '#1f5db8', I: '#c8661a', peer: '#0f766e', err: '#c0392b',
+  ink: '#1f1f1f', muted: '#5f6368', faint: '#9aa0a6', rule: '#dadce0', rule2: '#c4c7c5',
+  O: '#0b57d0', I: '#c45a08', peer: '#0f766e', err: '#c0392b',
 };
 
 const CSS = `
@@ -22,11 +22,11 @@ const CSS = `
 .fr-c3-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .fr-c3-pt { font: 700 12.5px/1.3 var(--sans); color: var(--ink); }
 .fr-c3-ps { font: 11.5px/1.35 var(--sans); color: var(--muted); }
-.fr-c3-stage { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 10px; padding: 16px 8px 12px; background: #fafbfc; border: 1px solid var(--rule); border-radius: 10px; }
+.fr-c3-stage { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 10px; padding: 16px 8px 12px; background: #f8f9fa; border: 1px solid var(--rule); border-radius: 10px; }
 .fr-c3-gl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .fr-c3-gl canvas { display: block; border: 1.5px solid var(--ink); border-radius: 3px; image-rendering: pixelated; background: #fff; }
-.fr-c3-root.rev .fr-c3-gl.g1 canvas { border-color: var(--O); box-shadow: 0 0 0 3px rgba(31,93,184,.18); }
-.fr-c3-root.rev .fr-c3-gl.g2 canvas { border-color: var(--I); box-shadow: 0 0 0 3px rgba(200,102,26,.18); }
+.fr-c3-root.rev .fr-c3-gl.g1 canvas { border-color: var(--O); box-shadow: 0 0 0 3px rgba(11,87,208,.18); }
+.fr-c3-root.rev .fr-c3-gl.g2 canvas { border-color: var(--I); box-shadow: 0 0 0 3px rgba(196,90,8,.18); }
 .fr-c3-gcap { font: 600 10.5px/1.3 var(--mono); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 .fr-c3-gcap b { color: var(--ink); }
 .fr-c3-gcap .o { color: var(--O); } .fr-c3-gcap .i { color: var(--I); }
@@ -43,8 +43,8 @@ const CSS = `
 .fr-c3-gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .fr-c3-pc { border: 1.5px solid var(--rule); border-radius: 8px; padding: 6px 6px 5px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: #fff; transition: border-color .15s, box-shadow .15s; }
 .fr-c3-pc canvas { display: block; image-rendering: pixelated; border-radius: 2px; }
-.fr-c3-pc.g1 { border-color: var(--O); box-shadow: 0 0 0 2px rgba(31,93,184,.16); }
-.fr-c3-pc.g2 { border-color: var(--I); box-shadow: 0 0 0 2px rgba(200,102,26,.16); }
+.fr-c3-pc.g1 { border-color: var(--O); box-shadow: 0 0 0 2px rgba(11,87,208,.16); }
+.fr-c3-pc.g2 { border-color: var(--I); box-shadow: 0 0 0 2px rgba(196,90,8,.16); }
 .fr-c3-pc.g1.g2 { border-color: var(--ink); }
 .fr-c3-pl { display: flex; justify-content: space-between; width: 100%; font: 600 10.5px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .fr-c3-pv { padding: 2px 5px; border-radius: 4px; background: var(--panel); color: var(--faint); }
@@ -257,7 +257,7 @@ export function mountC3(container, data, ctx) {
         const exI = exAt.get(`${i},${j}`);
         const attrs = exI != null ? `data-ex="${exI}"` : '';
         const tip = `(P${i}, P${j}) · ${held ? t('held-out eval pair', '留出评估对') : t('train pair', '训练对')}${exI != null ? ` · ${t('Ex', '例')} ${exI + 1}` : ''}`;
-        parts.push(`<g ${attrs}><title>${esc(tip)}</title><rect x="${x + 1}" y="${y + 1}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${held ? '#fbf1e7' : 'rgba(15,118,110,0.10)'}" stroke="${held ? 'rgba(200,102,26,0.55)' : 'rgba(15,118,110,0.18)'}" stroke-width="1"/>`);
+        parts.push(`<g ${attrs}><title>${esc(tip)}</title><rect x="${x + 1}" y="${y + 1}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${held ? '#fdeadb' : 'rgba(15,118,110,0.10)'}" stroke="${held ? 'rgba(196,90,8,0.55)' : 'rgba(15,118,110,0.18)'}" stroke-width="1"/>`);
         if (state.reveal) {
           const r = apply(e.op_true, w.values[i], w.values[j]);
           parts.push(`<text x="${x + cs / 2}" y="${y + cs / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="${held ? 700 : 500}" fill="${held ? COL.I : 'rgba(15,118,110,0.75)'}" font-family="ui-monospace, Menlo, monospace">${r}</text>`);
@@ -284,15 +284,6 @@ export function mountC3(container, data, ctx) {
     const leakPct = s.held ? (s.leak / s.held) * 100 : 0;
     const actHeld = !!H[e.g1][e.g2];
     const mirHeld = !!H[e.g2][e.g1];
-    const rs = (ctx.receipts || []).filter((r) => r.solver_name !== 'random_floor');
-    const bestR = rs.sort((a, b) => b.score - a.score)[0];
-    let day1 = '';
-    if (bestR) {
-      const lab = SOLVER_LABEL[bestR.solver_name] || [bestR.solver_name, bestR.solver_name];
-      day1 = bestR.score < floor
-        ? t(`Day-1: best non-random solver (${esc(lab[0])}, ${bestR.score.toFixed(3)}) is still below the ${floor.toFixed(3)} chance floor — no shortcut survives the holdout.`, `Day-1：最佳非随机求解器（${esc(lab[1])}，${bestR.score.toFixed(3)}）仍低于 ${floor.toFixed(3)} 的随机下限——留出设计下不存在捷径。`)
-        : t(`Day-1: best non-random solver ${esc(lab[0])} reaches ${bestR.score.toFixed(3)} (chance ${floor.toFixed(3)}).`, `Day-1：最佳非随机求解器 ${esc(lab[1])} 达到 ${bestR.score.toFixed(3)}（随机 ${floor.toFixed(3)}）。`);
-    }
     return `<div class="fr-c3-ph"><span class="fr-c3-pt">${t('Reverse-pair leakage audit', '反向对泄漏审计')}</span><span class="fr-c3-ps">${t('computed live from holdout_matrix', '由 holdout_matrix 实时计算')}</span></div>
       <div class="fr-c3-proof">
         <div class="fr-c3-big">${leakPct.toFixed(1)}%</div>
@@ -305,8 +296,7 @@ export function mountC3(container, data, ctx) {
         <dt>${t('Held-out diagonal cells', '留出对角格')}</dt><dd>${s.diagHeld}</dd>
         <dt>${t('Matrix symmetric', '矩阵对称')}</dt><dd class="${s.leak === 0 ? 'ok' : ''}">${s.leak === 0 ? t('yes', '是') : t('no', '否')}</dd>
       </dl>
-      <div class="fr-c3-act">${t('Active', '当前')} <span class="o">(P${e.g1}, P${e.g2})</span>: ${actHeld ? t('held out', '已留出') : t('train', '训练')} · ${t('mirror', '镜像')} <span class="e">(P${e.g2}, P${e.g1})</span>: ${mirHeld ? t('held out', '已留出') : t('<b>in train — leak!</b>', '<b>在训练集中——泄漏！</b>')}. ${t('Because ADD commutes, seeing either order would let a memoriser answer the other; both are withheld.', '由于加法可交换，见过任一顺序都能让记忆者答出另一顺序；因此两者同时留出。')}</div>
-      ${day1 ? `<div class="fr-c3-why">${day1}</div>` : ''}`;
+      <div class="fr-c3-act">${t('Active', '当前')} <span class="o">(P${e.g1}, P${e.g2})</span>: ${actHeld ? t('held out', '已留出') : t('train', '训练')} · ${t('mirror', '镜像')} <span class="e">(P${e.g2}, P${e.g1})</span>: ${mirHeld ? t('held out', '已留出') : t('<b>in train — leak!</b>', '<b>在训练集中——泄漏！</b>')}. ${t('Because ADD commutes, seeing either order would let a memoriser answer the other; both are withheld.', '由于加法可交换，见过任一顺序都能让记忆者答出另一顺序；因此两者同时留出。')}</div>`;
   }
 
   function paint() {
@@ -358,7 +348,7 @@ export function mountC3(container, data, ctx) {
           ${matrixSvg(w, e)}
           <div class="fr-c3-mkey">
             <span><i style="background:rgba(15,118,110,0.10);border:1px solid rgba(15,118,110,0.25)"></i>${t('train pair', '训练对')}</span>
-            <span><i style="background:#fbf1e7;border:1px solid rgba(200,102,26,0.55)"></i>${t('held-out eval pair', '留出评估对')}</span>
+            <span><i style="background:#fdeadb;border:1px solid rgba(196,90,8,0.55)"></i>${t('held-out eval pair', '留出评估对')}</span>
             <span><i style="border:2.5px solid ${COL.O}"></i>${t('active (g1, g2)', '当前 (g1, g2)')}</span>
             <span><i style="border:2px dashed ${COL.err}"></i>${t('mirror (g2, g1)', '镜像 (g2, g1)')}</span>
           </div>

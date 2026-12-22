@@ -30,7 +30,7 @@ const CSS = `
 .fr-a1-reveal[aria-pressed="true"] i::after{transform:translateX(11px)}
 .fr-a1-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
 .fr-a1-left{padding:14px 16px 12px;border-right:1px solid var(--rule);min-width:0}
-.fr-a1-side{padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px;min-width:0;background:#fcfcfd}
+.fr-a1-side{padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px;min-width:0;background:#ffffff}
 .fr-a1-ribbon{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:8px}
 .fr-a1-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;font:600 11.5px/1.25 var(--sans);background:var(--panel);border:1px solid var(--rule);color:var(--muted);font-variant-numeric:tabular-nums}
 .fr-a1-chip.lock{border-style:dashed;color:var(--faint)}
@@ -39,7 +39,7 @@ const CSS = `
 .fr-a1-chip.ink{background:#fff;border-color:var(--rule-2);color:var(--ink)}
 .fr-a1-chip.gold{background:#fbf4dc;border-color:#e2c766;color:#8a6a06}
 .fr-a1-chip.err{background:var(--wash-e);border-color:rgba(192,57,43,.35);color:var(--err);letter-spacing:.04em}
-.fr-a1-chip.cob{background:var(--wash-o);border-color:rgba(31,93,184,.3);color:var(--O)}
+.fr-a1-chip.cob{background:var(--wash-o);border-color:rgba(11,87,208,.3);color:var(--O)}
 .fr-a1-chip svg{flex:none;display:block}
 .fr-a1-chip code{font:700 11px/1 var(--mono);background:#fff;border:1px solid var(--rule);padding:1px 4px;border-radius:4px;color:var(--ink)}
 .fr-a1-boardwrap{max-width:440px;margin:0 auto}
@@ -224,9 +224,9 @@ function compassSvg(active, size = 30) {
     const on = active === 'all8' || (active === 'ortho4' && !diag) || (active === 'diag4' && diag);
     const k = diag ? Math.SQRT1_2 : 1;
     const x2 = c + dx * k * R; const y2 = c + dy * k * R;
-    return `<line x1="${c}" y1="${c}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${on ? '#1f5db8' : '#cdd3dc'}" stroke-width="${on ? 2 : 1.2}" ${on ? '' : 'stroke-dasharray="1.6 1.8"'} stroke-linecap="round"/>${on ? `<circle cx="${x2.toFixed(2)}" cy="${y2.toFixed(2)}" r="1.9" fill="#1f5db8"/>` : ''}`;
+    return `<line x1="${c}" y1="${c}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${on ? '#0b57d0' : '#c4c7c5'}" stroke-width="${on ? 2 : 1.2}" ${on ? '' : 'stroke-dasharray="1.6 1.8"'} stroke-linecap="round"/>${on ? `<circle cx="${x2.toFixed(2)}" cy="${y2.toFixed(2)}" r="1.9" fill="#0b57d0"/>` : ''}`;
   }).join('');
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${lines}<circle cx="${c}" cy="${c}" r="2.6" fill="#10151c"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${lines}<circle cx="${c}" cy="${c}" r="2.6" fill="#1f1f1f"/></svg>`;
 }
 function discSvg(fill, stroke, size = 13) {
   const c = size / 2;
@@ -291,8 +291,8 @@ export function mountA1(container, data, ctx) {
     out.push(`<defs><marker id="fr-a1-arw" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L7.4,4 L0,7.4 z" fill="#0f766e"/></marker></defs>`);
 
     // coordinate labels
-    for (let c = 0; c < N; c += 1) out.push(`<text x="${M + c * CELL + CELL / 2}" y="11" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="#98a1ae">${COLS[c]}</text>`);
-    for (let r = 0; r < N; r += 1) out.push(`<text x="8" y="${M + r * CELL + CELL / 2 + 3.5}" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="#98a1ae">${r + 1}</text>`);
+    for (let c = 0; c < N; c += 1) out.push(`<text x="${M + c * CELL + CELL / 2}" y="11" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="#9aa0a6">${COLS[c]}</text>`);
+    for (let r = 0; r < N; r += 1) out.push(`<text x="8" y="${M + r * CELL + CELL / 2 + 3.5}" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="#9aa0a6">${r + 1}</text>`);
 
     // toroidal wrap overlay: ghost strips mirror the opposite edge + exit/enter arrows
     if (st.reveal && R.wrap) {
@@ -301,8 +301,8 @@ export function mountA1(container, data, ctx) {
       out.push('<g class="fr-a1-rule">');
       out.push(strip(g0, M, gw, B), strip(g1, M, gw, B), strip(M, g0, B, gw), strip(M, g1, B, gw));
       const ghost = (x, y, v) => (v === 0
-        ? `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#98a1ae" stroke-opacity="0.6" stroke-width="0.8"/>`
-        : `<circle cx="${x}" cy="${y}" r="7" fill="${v === 1 ? '#1f5db8' : '#c8661a'}" fill-opacity="0.42"/>`);
+        ? `<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#9aa0a6" stroke-opacity="0.6" stroke-width="0.8"/>`
+        : `<circle cx="${x}" cy="${y}" r="7" fill="${v === 1 ? '#0b57d0' : '#c45a08'}" fill-opacity="0.42"/>`);
       for (let k = 0; k < N; k += 1) {
         const mid = M + k * CELL + CELL / 2;
         out.push(ghost(g0 + gw / 2, mid, grid[k][N - 1])); // left strip shows column f
@@ -324,12 +324,12 @@ export function mountA1(container, data, ctx) {
 
     // board frame + cells
     const walled = st.reveal && !R.wrap;
-    out.push(`<rect x="${M - 1}" y="${M - 1}" width="${B + 2}" height="${B + 2}" rx="6" fill="#eef1f5" stroke="${walled ? '#10151c' : '#9aa4b2'}" stroke-width="${walled ? 3 : 1.2}"/>`);
+    out.push(`<rect x="${M - 1}" y="${M - 1}" width="${B + 2}" height="${B + 2}" rx="6" fill="#eef1f5" stroke="${walled ? '#1f1f1f' : '#9aa4b2'}" stroke-width="${walled ? 3 : 1.2}"/>`);
     for (let i = 0; i < N * N; i += 1) {
       const x = M + (i % N) * CELL; const y = M + Math.floor(i / N) * CELL;
       let fill = (Math.floor(i / N) + (i % N)) % 2 === 0 ? '#f6f8fa' : '#eef1f5';
-      if (toA.has(i)) fill = 'rgba(31,93,184,0.17)';
-      else if (toO.has(i)) fill = 'rgba(200,102,26,0.19)';
+      if (toA.has(i)) fill = 'rgba(11,87,208,0.17)';
+      else if (toO.has(i)) fill = 'rgba(196,90,8,0.19)';
       out.push(`<rect class="cellhit" x="${x + 1}" y="${y + 1}" width="${CELL - 2}" height="${CELL - 2}" rx="4" fill="${fill}"><title>${sqName(i)}</title></rect>`);
     }
     if (st.reveal && R.wrap) {
@@ -352,9 +352,9 @@ export function mountA1(container, data, ctx) {
     // legal-move rings
     for (const i of legal) {
       if (i === nextAct) {
-        out.push(`<circle cx="${cx(i)}" cy="${cy(i)}" r="10.5" fill="#eef4fc" stroke="#1f5db8" stroke-width="1.7"/><circle cx="${cx(i)}" cy="${cy(i)}" r="3" fill="#1f5db8"/>`);
+        out.push(`<circle cx="${cx(i)}" cy="${cy(i)}" r="10.5" fill="#e8f0fe" stroke="#0b57d0" stroke-width="1.7"/><circle cx="${cx(i)}" cy="${cy(i)}" r="3" fill="#0b57d0"/>`);
       } else {
-        out.push(`<circle cx="${cx(i)}" cy="${cy(i)}" r="8.5" fill="none" stroke="#1f5db8" stroke-opacity="0.6" stroke-width="1.3" stroke-dasharray="2.4 2.2"/>`);
+        out.push(`<circle cx="${cx(i)}" cy="${cy(i)}" r="8.5" fill="none" stroke="#0b57d0" stroke-opacity="0.6" stroke-width="1.3" stroke-dasharray="2.4 2.2"/>`);
       }
     }
 
@@ -363,8 +363,8 @@ export function mountA1(container, data, ctx) {
       const v = cellVal(grid, i);
       if (!v) continue;
       const isA = v === 1;
-      const fill = isA ? '#1f5db8' : '#c8661a';
-      const stroke = isA ? '#164a96' : '#9c4f12';
+      const fill = isA ? '#0b57d0' : '#c45a08';
+      const stroke = isA ? '#0842a0' : '#8f3f04';
       const flipped = toA.has(i) || toO.has(i);
       const cls = anim && placed.has(i) ? 'fr-a1-drop' : anim && flipped ? 'fr-a1-flipin' : '';
       out.push(`<g class="${cls}"><circle cx="${cx(i)}" cy="${cy(i)}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/><ellipse cx="${cx(i) - 6}" cy="${cy(i) - 7}" rx="7" ry="4.2" fill="#fff" fill-opacity="0.16"/>${flipped ? `<circle cx="${cx(i)}" cy="${cy(i)}" r="12.5" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="1.4" stroke-dasharray="2.6 2.2"/>` : ''}<title>${sqName(i)} · ${isA ? t('agent', '智能体') : t('opponent', '对手')}${flipped ? t(' · flipped this ply', ' · 本回合被翻转') : ''}</title></g>`);
@@ -373,8 +373,8 @@ export function mountA1(container, data, ctx) {
 
     // last-move pulses
     const pulse = (i, col) => `<circle cx="${cx(i)}" cy="${cy(i)}" r="22.5" fill="none" stroke="${col}" stroke-width="2.4"/><circle class="fr-a1-pulse" cx="${cx(i)}" cy="${cy(i)}" r="22.5" fill="none" stroke="${col}" stroke-width="3"/>`;
-    if (fm.action_taken != null && fm.action_taken >= 0) out.push(pulse(fm.action_taken, '#10151c'));
-    if (fm.last_opp_action != null && fm.last_opp_action >= 0) out.push(pulse(fm.last_opp_action, '#c8661a'));
+    if (fm.action_taken != null && fm.action_taken >= 0) out.push(pulse(fm.action_taken, '#1f1f1f'));
+    if (fm.last_opp_action != null && fm.last_opp_action >= 0) out.push(pulse(fm.last_opp_action, '#c45a08'));
 
     // misère stamp on the board
     if (st.reveal && R.scoring === 'misere') {
@@ -415,17 +415,17 @@ export function mountA1(container, data, ctx) {
   }
 
   function legend() {
-    const ring = (dash, fillc) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="${fillc}" stroke="#1f5db8" stroke-width="1.3" ${dash ? 'stroke-dasharray="2 1.8"' : ''}/></svg>`;
+    const ring = (dash, fillc) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="${fillc}" stroke="#0b57d0" stroke-width="1.3" ${dash ? 'stroke-dasharray="2 1.8"' : ''}/></svg>`;
     const sq = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="3" fill="${c}"/></svg>`;
     const pr = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
     return `
-      <span>${discSvg('#1f5db8', '#164a96')}${t('Agent (+1)', '智能体 (+1)')}</span>
-      <span>${discSvg('#c8661a', '#9c4f12')}${t('Opponent (−1)', '对手 (−1)')}</span>
+      <span>${discSvg('#0b57d0', '#0842a0')}${t('Agent (+1)', '智能体 (+1)')}</span>
+      <span>${discSvg('#c45a08', '#8f3f04')}${t('Opponent (−1)', '对手 (−1)')}</span>
       <span>${ring(true, 'none')}${t('legal', '合法落点')}</span>
-      <span>${ring(false, '#eef4fc')}${t('agent’s next pick', '下一步选择')}</span>
-      <span>${pr('#10151c')}${t('agent last', '智能体上一手')}</span>
-      <span>${pr('#c8661a')}${t('opp last', '对手上一手')}</span>
-      <span>${sq('rgba(31,93,184,0.22)')}${sq('rgba(200,102,26,0.25)')}${t('flipped this ply', '本手翻转')}</span>`;
+      <span>${ring(false, '#e8f0fe')}${t('agent’s next pick', '下一步选择')}</span>
+      <span>${pr('#1f1f1f')}${t('agent last', '智能体上一手')}</span>
+      <span>${pr('#c45a08')}${t('opp last', '对手上一手')}</span>
+      <span>${sq('rgba(11,87,208,0.22)')}${sq('rgba(196,90,8,0.25)')}${t('flipped this ply', '本手翻转')}</span>`;
   }
 
   // ---------------- Side panel ----------------
@@ -455,8 +455,8 @@ export function mountA1(container, data, ctx) {
     const opp = fm.last_opp_action;
     const plyHtml = `
       <div class="fr-a1-ply">
-        <div>${discSvg('#1f5db8', '#164a96', 12)}<span>${t('Agent', '智能体')}</span>${act == null ? `<span class="fl">${t('— (opponent opened)', '—（对手先手）')}</span>` : act < 0 ? `<span class="mv">${t('pass', '弃权')}</span>` : `<span class="mv">${sqName(act)}</span><span class="fl">⟲ ${toA.size}</span>`}</div>
-        <div>${discSvg('#c8661a', '#9c4f12', 12)}<span>${t('Opponent', '对手')}</span>${opp == null || opp < 0 ? `<span class="mv">${fm.done ? t('— game over', '— 终局') : t('pass', '弃权')}</span>` : `<span class="mv">${sqName(opp)}</span>${st.f === 0 ? `<span class="fl">${t('opening', '开局')}</span>` : `<span class="fl">⟲ ${toO.size}</span>`}`}</div>
+        <div>${discSvg('#0b57d0', '#0842a0', 12)}<span>${t('Agent', '智能体')}</span>${act == null ? `<span class="fl">${t('— (opponent opened)', '—（对手先手）')}</span>` : act < 0 ? `<span class="mv">${t('pass', '弃权')}</span>` : `<span class="mv">${sqName(act)}</span><span class="fl">⟲ ${toA.size}</span>`}</div>
+        <div>${discSvg('#c45a08', '#8f3f04', 12)}<span>${t('Opponent', '对手')}</span>${opp == null || opp < 0 ? `<span class="mv">${fm.done ? t('— game over', '— 终局') : t('pass', '弃权')}</span>` : `<span class="mv">${sqName(opp)}</span>${st.f === 0 ? `<span class="fl">${t('opening', '开局')}</span>` : `<span class="fl">⟲ ${toO.size}</span>`}`}</div>
         <div style="color:var(--muted);font-size:11.5px">${fm.done ? t('No legal moves remain.', '双方均无合法落点。') : t(`${(fm.legal_actions || []).length} legal replies for the agent`, `智能体有 ${(fm.legal_actions || []).length} 个合法落点`)}</div>
       </div>`;
 

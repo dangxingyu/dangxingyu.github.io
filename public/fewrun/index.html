@@ -3,323 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FewRun — How Few Samples Does Genuine OOD Generalization Take?</title>
-<meta name="description" content="10 procedural out-of-distribution worlds with interactive live demos, Speedrun N* & Slowrun AUC scoring, out-of-process HMAC receipts, and verified Day-1 Qwen3 & symbolic baselines.">
+<title>FewRun: How Few Samples Does Genuine OOD Generalization Take?</title>
+<meta name="description" content="Ten tasks with fresh hidden rules in every world, and a strict limit on how many examples a solver may use. Results, a learner that gets worse with more data, and all ten worlds to play with.">
 <link rel="canonical" href="https://dangxingyu.github.io/fewrun/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Xingyu Dang">
 <meta property="og:title" content="FewRun: How Few Samples Does Genuine OOD Generalization Take?">
-<meta property="og:description" content="Explore all 10 procedural out-of-distribution tasks in FewRun interactively: rule induction, active experimentation, causal interventions, delayed credit, and hidden semantic preferences.">
+<meta property="og:description" content="Ten tasks with fresh hidden rules in every world, and a strict limit on how many examples a solver may use.">
 <meta property="og:url" content="https://dangxingyu.github.io/fewrun/">
 <meta property="article:published_time" content="2026-12-14">
+<meta property="article:modified_time" content="2026-12-21">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@xingyudang">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310151c'/%3E%3Ccircle cx='11' cy='16' r='5' fill='%231f5db8'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%23c8661a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='17' width='6' height='10' rx='1.5' fill='%239aa0a6'/%3E%3Crect x='13' y='11' width='6' height='16' rx='1.5' fill='%23e8710a'/%3E%3Crect x='21' y='5' width='6' height='22' rx='1.5' fill='%230b57d0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Google+Sans+Code:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="masthead col">
-    <div class="topbar">
-      <a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
-      <div class="langsw">
-        <div class="tray" role="group" aria-label="Language">
-          <button type="button" id="btn-lang-en" aria-pressed="true">EN</button>
-          <button type="button" id="btn-lang-zh" aria-pressed="false">中文</button>
-        </div>
-      </div>
+<header class="top">
+  <div class="page top-in">
+    <a class="mark" href="#top">FewRun</a>
+    <nav aria-label="Sections">
+      <a href="#results"><span lang="en">Results</span><span lang="zh">结果</span></a>
+      <a href="#more-data"><span lang="en">More data, worse learner</span><span lang="zh">数据越多越差</span></a>
+      <a href="#tasks"><span lang="en">The ten tasks</span><span lang="zh">十个任务</span></a>
+      <a href="/blog"><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" id="btn-lang-en" aria-pressed="true">EN</button>
+      <button type="button" id="btn-lang-zh" aria-pressed="false">中文</button>
     </div>
+  </div>
+</header>
 
-    <h1>
-      <span lang="en">FewRun: How Few Samples Does Genuine OOD Generalization Take?</span>
-      <span lang="zh">FewRun：真正的 OOD 泛化究竟需要多少样本？</span>
-    </h1>
-    <p class="tagline">
-      <span lang="en">10 procedural worlds · Speedrun N* &amp; Slowrun AUC · Out-of-process HMAC receipts</span>
-      <span lang="zh">10 个程序化未知世界 · Speedrun N* 与 Slowrun AUC · 跨进程 HMAC 哈希链计量</span>
-    </p>
-    <p class="dek">
-      <span lang="en">Inspired by <b>modded-nanogpt</b> and <b>slowrun</b>, FewRun shifts the speedrun race from wall-clock training time to <em>sample efficiency under strict distribution shift</em>. Every task below runs live in your browser on real exported procedural worlds from the benchmark—toggle between the agent's fog-of-war and the hidden world mechanics.</span>
-      <span lang="zh">受 <b>modded-nanogpt</b> 与 <b>slowrun</b> 启发，FewRun 将竞速目标从训练耗时转向<em>严格分布外（OOD）下的样本效率</em>。下方 10 个任务全部直接加载自 FewRun 真实导出的程序化世界——你可以随时切换「智能体视角」与「隐藏世界规律」，亲手检验每个 OOD 机制。</span>
-    </p>
-    <p class="byline">
-      <span lang="en"><b>Xingyu Dang</b> · Dec 16, 2026 · 10 Procedural OOD Worlds · 354 Verified Dev Receipts</span>
-      <span lang="zh"><b>党星宇</b> · 2026 年 12 月 16 日 · 10 个程序化 OOD 世界 · 354 份开发集校验收据</span>
-    </p>
-
-    <div class="pills">
-      <span class="tpill o">10 OOD Task Families</span>
-      <span class="tpill p">354 Verified Dev Receipts (160 Qwen H100)</span>
-      <span class="tpill i">4 Dev-Split Strict-LCB95 Baselines</span>
-      <span class="tpill e">Procedural Seeded Worlds</span>
-    </div>
-
-    <div class="cards">
-      <div class="card3">
-        <div class="big">4/10 Certified</div>
-        <span lang="en"><b>Dev-Split Strict-LCB95 Baselines:</b> <code>A1</code> @ <b>N*=20</b> (0.95), <code>C3</code> @ <b>N*=24</b> (1.00), <code>A2</code> @ <b>N*=165</b> (1.00), <code>B4</code> @ <b>N*=768</b> (0.96); Equal-Track Macro AUC <b>0.419</b>.</span>
-        <span lang="zh"><b>开发集严格 LCB95 认证基线：</b><code>A1</code> <b>N*=20</b> (0.95)、<code>C3</code> <b>N*=24</b> (1.00)、<code>A2</code> <b>N*=165</b> (1.00)、<code>B4</code> <b>N*=768</b> (0.96)；等权 Macro AUC <b>0.419</b>。</span>
-      </div>
-      <div class="card3">
-        <div class="big amber">Matched Controls</div>
-        <span lang="en"><b>Rigorous Controls &amp; Honesty Anchors:</b> Pairwise TF-IDF drops from <b>0.598</b> (ID) to <b>0.502</b> (OOD) on 20 fresh C1 worlds (dev5: <b>0.550</b> vs Qwen <b>0.641</b>†); matched CPU planning hits <b>0.900</b> on B1 vs Qwen ICL <code>0.312</code>.</span>
-        <span lang="zh"><b>严格对照与诚实锚点：</b>对称差分 TF-IDF 在 20 个新 C1 世界从分布内 <b>0.598</b> 跌至 OOD <b>0.502</b>（开发集 <b>0.550</b> 对 Qwen <b>0.641</b>†）；等探查 CPU 规划在 B1 达 <b>0.900</b>（高于 Qwen ICL <code>0.312</code>）。</span>
-      </div>
-      <div class="card3">
-        <div class="big teal">6/10 Still Open</div>
-        <span lang="en"><b>Open Frontier:</b> <code>A3</code> (0.075), <code>B1</code> (0.900, LCB&lt;&tau;), <code>B2</code> (0.828), <code>B3</code> (0.869), <code>C1</code> (0.641†), and <code>C2</code> (0.825) remain uncertified under strict LCB95.</span>
-        <span lang="zh"><b>开放前沿（6 题待破）：</b><code>A3</code> (0.075)、<code>B1</code> (0.900, LCB&lt;τ)、<code>B2</code> (0.828)、<code>B3</code> (0.869)、<code>C1</code> (0.641†) 与 <code>C2</code> (0.825) 尚无严格 LCB95 认证通关。</span>
-      </div>
-    </div>
-  </header>
-
-  <nav class="toc" aria-label="Contents">
-    <span class="toc-h">
-      <span lang="en">Atlas Contents</span>
-      <span lang="zh">交互图谱导航</span>
-    </span>
-    <ol>
-      <li><a href="#overview"><span lang="en">Overview &amp; Leaderboard</span><span lang="zh">总览与 Day-1 排行榜</span></a></li>
-
-      <li class="toc-g"><i class="tr-a">A</i><span lang="en">Track A · Rules</span><span lang="zh">赛道 A · 规则归纳</span></li>
-      <li><a href="#task-a1"><span lang="en">A1 · Variant Othello</span><span lang="zh">A1 · 变异黑白棋</span></a></li>
-      <li><a href="#task-a2"><span lang="en">A2 · Alien Algebra</span><span lang="zh">A2 · 外星代数</span></a></li>
-      <li><a href="#task-a3"><span lang="en">A3 · Mutant Stack DSL</span><span lang="zh">A3 · 变异栈虚拟机</span></a></li>
-
-      <li class="toc-g"><i class="tr-b">B</i><span lang="en">Track B · Active Agency</span><span lang="zh">赛道 B · 主动实验</span></li>
-      <li><a href="#task-b1"><span lang="en">B1 · Alchemy Tech Tree</span><span lang="zh">B1 · 炼金科技树</span></a></li>
-      <li><a href="#task-b2"><span lang="en">B2 · Causal Lab</span><span lang="zh">B2 · 因果干涉实验室</span></a></li>
-      <li><a href="#task-b3"><span lang="en">B3 · Diagnostic Lab</span><span lang="zh">B3 · 噪声诊断决策树</span></a></li>
-      <li><a href="#task-b4"><span lang="en">B4 · Delayed Assembly</span><span lang="zh">B4 · 延迟归因装配</span></a></li>
-
-      <li class="toc-g"><i class="tr-c">C</i><span lang="en">Track C · Semantics &amp; Vision</span><span lang="zh">赛道 C · 语义与感知</span></li>
-      <li><a href="#task-c1"><span lang="en">C1 · Hidden Judge</span><span lang="zh">C1 · 隐藏评审偏好</span></a></li>
-      <li><a href="#task-c2"><span lang="en">C2 · Folded Manifold</span><span lang="zh">C2 · 折叠高维流形</span></a></li>
-      <li><a href="#task-c3"><span lang="en">C3 · Glyph Machine</span><span lang="zh">C3 · 噪声符号算术机</span></a></li>
-    </ol>
-  </nav>
-
-  <main class="col">
-    <!-- OVERVIEW & INTERACTIVE LEADERBOARD -->
-    <section id="overview">
-      <div class="tldr">
-        <div class="k"><span lang="en">Benchmark Setting &amp; Anti-Gaming Protocol</span><span lang="zh">基准设定与防作弊评测协议</span></div>
-        <p>
-          <span lang="en">Every world is freshly generated from an HMAC-derived seed in an isolated parent oracle process communicating over a Unix <code>socketpair</code>. The solver never sees world code or seeds; every query, training example, or environment step is metered in an immutable hash-chained ledger. <b>Speedrun</b> rewards minimum budget <code>N*</code> to certify <code>mean &ge; &tau;</code> AND strict <code>95% one-sided LCB &ge; &tau;</code> across 5+ worlds (<code>split=dev</code> baselines locally; <code>split=sealed</code> in CI); <b>Slowrun</b> scores the equal-track unclipped log-budget AUC over <code>N &isin; {16, 64, 256, 1024}</code>.</span>
-          <span lang="zh">每个世界都由独立父进程 Oracle 通过 HMAC 派生种子即时生成，并通过 Unix <code>socketpair</code> 与求解器通信。求解器无法接触世界源码或种子；每次查询、训练样本或环境交互步均记录在不可篡改的哈希链账本中。<b>Speedrun</b> 竞争跨 5+ 世界同时满足 <code>mean ≥ τ</code> 且严格 <code>95% 单侧 LCB ≥ τ</code> 的最小预算 <code>N*</code>（本地为 <code>split=dev</code> 基线，官方纪录需经 CI 密封验证）；<b>Slowrun</b> 则衡量三赛道等权的 <code>N ∈ {16, 64, 256, 1024}</code> 对数预算学习曲线下面积（AUC）。</span>
+<main id="top">
+  <div class="page">
+    <section class="hero">
+      <h1>
+        <span lang="en">How few samples does genuine OOD generalization take?</span>
+        <span lang="zh">真正的 OOD 泛化究竟需要多少样本？</span>
+      </h1>
+      <div class="hero-side">
+        <p class="lead">
+          <span lang="en">FewRun is a benchmark of ten tasks. Every world draws its own hidden rules. A solver gets a limited number of examples, questions or moves to work them out, and is then tested on cases unlike the ones it saw.</span>
+          <span lang="zh">FewRun 是一个包含十个任务的基准。每个世界都会重新抽取一套隐藏规则，求解器只能用有限的样本、提问或操作把规则找出来，然后在与训练情形不同的题目上接受测试。</span>
         </p>
-        <div class="table-scroll" role="region" tabindex="0" aria-label="Benchmark comparison" style="margin-top:14px">
-          <table class="data">
-            <thead>
-              <tr>
-                <th><span lang="en">Benchmark</span><span lang="zh">基准</span></th>
-                <th><span lang="en">Fixed Constraint</span><span lang="zh">固定约束</span></th>
-                <th><span lang="en">Primary Metric</span><span lang="zh">核心目标</span></th>
-                <th><span lang="en">Arena</span><span lang="zh">竞技范围</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><b>modded-nanogpt</b></td>
-                <td><span lang="en">Val loss &le; 3.28 (8&times;H100)</span><span lang="zh">验证损失 &le; 3.28（8&times;H100）</span></td>
-                <td><span lang="en">Min wall-clock time</span><span lang="zh">最小训练耗时</span></td>
-                <td><span lang="en">Pretraining speedrun</span><span lang="zh">预训练速度竞赛</span></td>
-              </tr>
-              <tr>
-                <td><b>slowrun</b></td>
-                <td><span lang="en">100M FineWeb tokens</span><span lang="zh">固定 100M FineWeb 词元</span></td>
-                <td><span lang="en">Min val loss</span><span lang="zh">最低验证损失</span></td>
-                <td><span lang="en">Data-constrained pretraining</span><span lang="zh">数据受限预训练</span></td>
-              </tr>
-              <tr class="hl">
-                <td><b>FewRun</b></td>
-                <td><span lang="en">10 Procedural OOD Worlds + Compute Cap</span><span lang="zh">10 个程序化 OOD 世界 + 算力上限</span></td>
-                <td><span lang="en"><b>Speedrun</b> min N* · <b>Slowrun</b> Log-N AUC</span><span lang="zh"><b>Speedrun</b> 最小 N* · <b>Slowrun</b> 对数预算 AUC</span></td>
-                <td><span lang="en">Method-agnostic (ICL, LoRA, RL, World Models, no-fm)</span><span lang="zh">方法无关（ICL / LoRA / RL / 世界模型 / 传统方法）</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <p class="byline">
+          <span lang="en">Xingyu Dang · December 16, 2026 · Updated December 21</span>
+          <span lang="zh">党星宇 · 2026 年 12 月 16 日 · 12 月 21 日更新</span>
+        </p>
       </div>
+    </section>
 
-      <figure id="fig-leaderboard">
-        <div id="demo-leaderboard" class="wbox">
-          <div class="demo-loading">Loading 354 verified dev receipts...</div>
-        </div>
+    <section id="results">
+      <figure class="fig-main">
+        <div id="fig-budget"></div>
         <figcaption>
-          <span lang="en"><b>Figure 0 · Verified Dev-Split Paradigm Separation (354 Receipts · 10 Tasks).</b> All 354 verified <code>split=dev</code> receipts spanning CPU algorithmic world models, matched CPU controls (<code>pairwise_tfidf_c1</code>, <code>b1_matched_cpu_control</code>, <code>a3_active_prober</code>), and the 10-task H100 Qwen3-4B / Qwen3-1.7B grid (†archived C1 Qwen Agentic receipt used an earlier prompt with 9 overlapping example attributes, since removed pending clean H100 rerun).</span>
-          <span lang="zh"><b>图 0 · 开发集范式分离全景（354 份校验收据 · 10 任务）。</b>汇总全部 354 份经 <code>verify.py</code> 校验的 <code>split=dev</code> 实验收据，涵盖 CPU 世界模型、严格对照基线（<code>pairwise_tfidf_c1</code>、<code>b1_matched_cpu_control</code>、<code>a3_active_prober</code>）与全部 10 题 H100 Qwen3-4B / 1.7B 网格（†存档 C1 Qwen 智能体收据使用了含 9 个重叠示例属性的旧提示词，现已清理待下一轮 H100 复测）。</span>
+          <span lang="en"><b>Figure 1.</b> Accuracy on held-out cases after a given number of examples. Orange takes the best of five Qwen3 methods on each task: in-context learning, embedding regression, LoRA fine-tuning, test-time LoRA training and model-written features. Each bar averages the same five development worlds.</span>
+          <span lang="zh"><b>图 1.</b> 使用给定样本数之后，在留出题目上的准确率。橙色在每个任务上取五种 Qwen3 方法中的最高分：上下文学习、嵌入回归、LoRA 微调、测试时 LoRA 训练，以及由模型编写特征。每根柱子都是同样五个开发世界的平均。</span>
+        </figcaption>
+      </figure>
+
+      <h2><span lang="en">Results</span><span lang="zh">结果</span></h2>
+      <p>
+        <span lang="en">With 1,024 examples, the five general Qwen3 methods miss the target on all ten tasks. The structured solver reaches it on nine, and reaches the tenth, Diagnostic Lab, with 2,048. It is a single program holding one algorithm designed for each task. On Hidden Judge that algorithm calls Qwen3-4B to read the text.</span>
+        <span lang="zh">用 1,024 个样本时，五种通用 Qwen3 方法在十个任务上全部没有达到目标。结构化求解器达到了其中九个，第十个任务「诊断实验室」在 2,048 个样本时达到。它是一个程序，内部为每个任务各设计了一套算法，其中「隐藏评审」会调用 Qwen3-4B 来读文本。</span>
+      </p>
+      <figure>
+        <div id="fig-curves"></div>
+        <figcaption>
+          <span lang="en"><b>Figure 2.</b> Accuracy against the number of examples, on a log scale, for the same worlds as Figure 1. The dashed line is the target.</span>
+          <span lang="zh"><b>图 2.</b> 准确率随样本数的变化，横轴为对数刻度，世界与图 1 相同。虚线是目标。</span>
+        </figcaption>
+      </figure>
+
+      <h3><span lang="en">The same solver on 800 new worlds per task</span><span lang="zh">同一个求解器在每个任务 800 个新世界上的表现</span></h3>
+      <p>
+        <span lang="en">We froze the solver and its budgets, then ran it on 800 development worlds per task that had played no part in choosing them. A group of 20 worlds passes a task when its mean and its one-sided 95% lower bound both reach the target. Out of 400 such checks, 399 passed. The sealed test worlds remain unused.</span>
+        <span lang="zh">我们冻结了求解器和各任务的预算，然后在每个任务 800 个没有参与过调整的开发世界上运行。每 20 个世界为一组，组内平均分和单侧 95% 置信下界都达到目标才算通过。400 次检查中有 399 次通过。密封的测试世界至今没有使用。</span>
+      </p>
+      <div class="scroll"><table id="tbl-fresh"></table></div>
+    </section>
+
+    <section id="more-data">
+      <h2><span lang="en">A learner that gets worse with more data</span><span lang="zh">数据越多反而越差的学习器</span></h2>
+      <p>
+        <span lang="en">In Glyph Machine, each example shows two noisy glyphs and an operator, and the answer is a sum or difference modulo 8. Of the 64 ordered glyph pairs, 16 never appear in training. The test uses only those 16.</span>
+        <span lang="zh">在「字形机器」中，每个样本是两个带噪声的字形和一个运算符，答案是它们代表的数之和或之差，再对 8 取模。64 个有序字形对中有 16 个从不出现在训练里，而测试只考这 16 个。</span>
+      </p>
+      <p>
+        <span lang="en">We gave this task to an automatic model search, which tries standard classifiers and keeps the one with the best four-fold cross-validation score. Going from 64 to 1,024 examples doubled its cross-validation accuracy from 25% to 50%. Its test accuracy fell from 5% to 2%, where guessing gives 12.5%.</span>
+        <span lang="zh">我们把这个任务交给一个自动模型搜索：它尝试一批标准分类器，保留四折交叉验证分数最高的那个。样本从 64 个增加到 1,024 个，交叉验证准确率从 25% 翻倍到 50%，测试准确率却从 5% 降到 2%，而瞎猜也有 12.5%。</span>
+      </p>
+      <figure>
+        <div id="fig-search"></div>
+        <figcaption>
+          <span lang="en"><b>Figure 3.</b> Left: glyph pairs covered by one simulated draw of N training examples. The two halves of a cell are the two operators. Right: measured accuracy of the model search, averaged over 20 worlds.</span>
+          <span lang="zh"><b>图 3.</b> 左：模拟抽取 N 个训练样本后覆盖到的字形对，每格的两半对应两个运算符。右：模型搜索的实测准确率，20 个世界平均。</span>
+        </figcaption>
+      </figure>
+      <p>
+        <span lang="en">Random folds let the same pair land on both sides of the split. Training contains 48 pairs and 2 operators, so 96 combinations. A validation item's combination also appears in its training folds with probability 1 − (95/96)<sup>3<i>N</i>/4</sup>, which is 40% at <i>N</i> = 64 and 99.97% at <i>N</i> = 1,024. Cross-validation then rewards models that memorize pairs, and a memorized pair is no help on a new one.</span>
+        <span lang="zh">随机分折会让同一个字形对同时落在训练折和验证折里。训练集有 48 个字形对和 2 个运算符，共 96 种组合。一道验证题的组合也出现在训练折中的概率是 1 − (95/96)<sup>3<i>N</i>/4</sup>：<i>N</i> = 64 时为 40%，<i>N</i> = 1,024 时为 99.97%。于是交叉验证会奖励死记字形对的模型，而记住旧的字形对对新的字形对没有帮助。</span>
+      </p>
+      <p>
+        <span lang="en">To test this, we took a larger model library that includes one able to learn modular arithmetic, and changed only how the folds are split. When each glyph pair stays inside a single fold, accuracy at 1,024 examples goes from 0.2% to 54%.</span>
+        <span lang="zh">为了验证这一点，我们换用一个更大的模型库，其中包含能学会模运算的模型，然后只改变分折方式。让每个字形对只出现在一个折里之后，1,024 个样本时的准确率从 0.2% 升到 54%。</span>
+      </p>
+      <figure class="narrow">
+        <div id="fig-folds"></div>
+        <figcaption>
+          <span lang="en"><b>Figure 4.</b> Test accuracy of the same model library under two ways of splitting folds, on 40 new worlds.</span>
+          <span lang="zh"><b>图 4.</b> 同一个模型库在两种分折方式下的测试准确率，40 个新世界。</span>
+        </figcaption>
+      </figure>
+      <p>
+        <span lang="en">Reading the task description can also point to the right model. We asked Qwen3-4B to propose models for the search in 160 runs, and it gave only two distinct answers, which differ in one character. With the description it asked for 8 glyph clusters, and without it for 4. Test accuracy at 256 examples was 58% and 3%.</span>
+        <span lang="zh">读懂任务说明也能指向正确的模型。我们让 Qwen3-4B 为搜索提出候选模型，160 次运行里它只给出过两种不同的回答，彼此只差一个字符：看到说明时它要 8 个字形簇，看不到时要 4 个。256 个样本时的测试准确率分别是 58% 和 3%。</span>
+      </p>
+
+      <h3><span lang="en">Ten examples for 90%</span><span lang="zh">十个样本达到 90%</span></h3>
+      <p>
+        <span lang="en">Glyph Machine can be learned from very little. A new solver scores all 8! ways of assigning values to glyphs, under both readings of the operators, against every example it has seen. It reaches 90% with 10 examples, where the previous solver scored 54%. From 8 to 14 examples it stays within one point of an ideal learner that is told which glyph is which.</span>
+        <span lang="zh">「字形机器」其实只需要很少的样本。新的求解器会把字形取值的全部 8! 种分配方式，连同运算符的两种解读，逐一对照见过的每个样本打分。它用 10 个样本达到 90%，之前的求解器此时只有 54%。在 8 到 14 个样本之间，它与一个被直接告知字形身份的理想学习器相差不到一个百分点。</span>
+      </p>
+      <figure class="narrow">
+        <div id="fig-exact"></div>
+        <figcaption>
+          <span lang="en"><b>Figure 5.</b> Test accuracy on Glyph Machine over 100 new worlds.</span>
+          <span lang="zh"><b>图 5.</b>「字形机器」在 100 个新世界上的测试准确率。</span>
         </figcaption>
       </figure>
     </section>
 
-    <!-- PART I: TRACK A -->
-    <div class="part" id="part-a">
-      <span class="pk"><span lang="en">Part I · Track A</span><span lang="zh">第一部分 · 赛道 A</span></span>
-      <h2 class="pt">
-        <span lang="en">Latent Symbolic &amp; Algorithmic Rule Induction</span>
-        <span lang="zh">潜在符号与算法规则归纳</span>
-      </h2>
-    </div>
-
-    <section id="task-a1">
-      <h2 class="task-h">
-        <span class="task-badge">A1</span>
-        <span lang="en">Variant Othello</span><span lang="zh">变异黑白棋</span>
-        <span class="mode-tag">interactive · 6×6 · rules hidden</span>
-      </h2>
+    <section id="tasks">
+      <h2><span lang="en">The ten tasks</span><span lang="zh">十个任务</span></h2>
       <p>
-        <span lang="en">A 6×6 Othello board where three hidden rules mutate per world: <b>edge topology</b> (bounded vs. toroidal wrap-around), <b>flip axes</b> (all 8, orthogonal 4, or diagonal 4), and <b>scoring objective</b> (standard, misère fewest-pieces, or 3× corner-weighted). Notice how identical boards have completely different legal moves and winning strategies across worlds.</span>
-        <span lang="zh">在 6×6 黑白棋盘上，每个世界同时随机变异三条隐藏规则：<b>边界拓扑</b>（有界或环面回绕）、<b>翻转方向</b>（八向、仅正交四向或仅斜向四向）以及<b>胜负计分</b>（常规多子胜、反棋少子胜或 3× 角格加权）。同样局面在不同世界下的合法落子与制胜策略截然不同。</span>
+        <span lang="en">Each demo replays worlds exported from the benchmark. You start with what the solver sees and can reveal the hidden rules.</span>
+        <span lang="zh">每个演示都来自基准导出的真实世界。你一开始看到的是求解器的视角，可以随时揭示隐藏规则。</span>
       </p>
-      <figure><div id="demo-a1" class="wbox"><div class="demo-loading">Loading A1 Variant Othello...</div></div></figure>
+      <div id="task-picker" role="tablist" aria-label="Tasks"></div>
+      <div id="task-stage"></div>
     </section>
+  </div>
+</main>
 
-    <section id="task-a2">
-      <h2 class="task-h">
-        <span class="task-badge">A2</span>
-        <span lang="en">Alien Algebra</span><span lang="zh">外星代数（拉丁方群运算）</span>
-        <span class="mode-tag">active query · depth 1–2 → 4–5 OOD</span>
-      </h2>
-      <p>
-        <span lang="en">Four secret 8×8 Latin-square binary operators on nonce symbols. Training and active queries can probe shallow expressions (depth 1–2), while evaluation demands exact composition of <b>depth 4–5 AST trees</b>. Because each row and column of a Latin square is a permutation, an active world-model solver triggers cascading free deductions—reconstructing all 256 cells in ~149 queries.</span>
-        <span lang="zh">四个定义在无意义符号上的秘密 8×8 拉丁方二元运算。适配阶段只允许探索浅层表达式（深度 1–2），评测阶段则要求精确求值 <b>深度 4–5 的嵌套语法树</b>。利用拉丁方每行每列必为置换的结构约束，主动世界模型每次查询可触发连锁「免费推导」，仅需约 149 次查询即可完整还原全部 256 格运算表。</span>
-      </p>
-      <figure><div id="demo-a2" class="wbox"><div class="demo-loading">Loading A2 Alien Algebra...</div></div></figure>
-    </section>
-
-    <section id="task-a3">
-      <h2 class="task-h">
-        <span class="task-badge">A3</span>
-        <span lang="en">Mutant Stack DSL</span><span lang="zh">变异栈虚拟机 DSL</span>
-        <span class="mode-tag">active query · len 2–3 → 5–7 OOD</span>
-      </h2>
-      <p>
-        <span lang="en">An 8-opcode mod-32 stack machine where every world shuffles opcode semantics, installs a random 4-bit S-box, and injects a <b>secret overflow offset</b> whenever an intermediate result crosses <code>[0, 31]</code>. Programs during adaptation are length 2–3; evaluation jumps to length 5–7 where overflows compound silently.</span>
-        <span lang="zh">一台 8 指令模 32 栈虚拟机：每个世界都重新绑定指令语义、生成随机 4-bit S-box，并在任意中间结果超出 <code>[0, 31]</code> 时叠加一个<b>隐藏溢出偏移量</b>。适配程序长度仅 2–3，评测程序长度跃升至 5–7，任何微小溢出偏差都会在栈顶连锁放大。</span>
-      </p>
-      <figure><div id="demo-a3" class="wbox"><div class="demo-loading">Loading A3 Mutant Stack DSL...</div></div></figure>
-    </section>
-
-    <!-- PART II: TRACK B -->
-    <div class="part track-b" id="part-b">
-      <span class="pk"><span lang="en">Part II · Track B</span><span lang="zh">第二部分 · 赛道 B</span></span>
-      <h2 class="pt">
-        <span lang="en">Active Experimentation, Causal Surgery &amp; Delayed Credit</span>
-        <span lang="zh">主动实验、因果手术与延迟信用分配</span>
-      </h2>
-    </div>
-
-    <section id="task-b1">
-      <h2 class="task-h">
-        <span class="task-badge b">B1</span>
-        <span lang="en">Alchemy Tech Tree</span><span lang="zh">炼金合成科技树</span>
-        <span class="mode-tag">interactive · held-out Tier-3</span>
-      </h2>
-      <p>
-        <span lang="en">Sixteen nonce items form a 4-tier crafting DAG across two stations. Wrong recipes <b>destructively fizzle</b>—consuming scarce base ingredients from your inventory. Adaptation only assigns Tier-1 and Tier-2 goals; evaluation demands synthesizing a <b>never-before-requested Tier-3 artifact</b> from scratch in minimal steps.</span>
-        <span lang="zh">16 种无意义原料在两个工坊间构成 4 层合成 DAG。错误配方会触发<b>破坏性失败（fizzle）</b>，直接消耗背包里有限的基础原料。适配阶段仅派发 Tier-1/2 目标，评测阶段则要求零样本合成从未见过的 <b>Tier-3 终极产物</b>。</span>
-      </p>
-      <figure><div id="demo-b1" class="wbox"><div class="demo-loading">Loading B1 Alchemy Tech Tree...</div></div></figure>
-    </section>
-
-    <section id="task-b2">
-      <h2 class="task-h">
-        <span class="task-badge b">B2</span>
-        <span lang="en">Causal Lab</span><span lang="zh">因果干涉实验室</span>
-        <span class="mode-tag">active do() · 12-node DAG · confounded</span>
-      </h2>
-      <p>
-        <span lang="en">A 12-node noisy Boolean Structural Causal Model (<code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>MAJ</code>, <code>COPY</code> with polarities). Evaluation explicitly stratifies hard <b>confounded 3–4 variable interventions</b> where observational conditioning <code>P(Y=1 | X_S=a)</code> predicts the <em>opposite</em> answer from Pearl's graph-mutilated <code>P(Y=1 | do(X_S=a))</code>.</span>
-        <span lang="zh">一个 12 节点含噪布尔结构因果模型（包含带极性的 <code>AND</code>、<code>OR</code>、<code>XOR</code>、<code>MAJ</code>、<code>COPY</code> 逻辑门）。评测集刻意构造了高难度 <b>3–4 变量混杂干预样本</b>：在这些案例上，被动观测条件概率 <code>P(Y=1 | X_S=a)</code> 与切断父边后的因果干预 <code>P(Y=1 | do(X_S=a))</code> 给出截然相反的预测。</span>
-      </p>
-      <figure><div id="demo-b2" class="wbox"><div class="demo-loading">Loading B2 Causal Lab...</div></div></figure>
-    </section>
-
-    <section id="task-b3">
-      <h2 class="task-h">
-        <span class="task-badge b">B3</span>
-        <span lang="en">Diagnostic Lab</span><span lang="zh">含噪诊断决策树</span>
-        <span class="mode-tag">interactive · 16 diseases · 5 decoys</span>
-      </h2>
-      <p>
-        <span lang="en">Sixteen hidden diseases sit at the leaves of a secret depth-4 binary decision tree over 15 active biomarkers, mixed with <b>5 pure-noise decoy tests</b> (always 50/50 coin flips) and 2% sensor flip noise. Optimal agents learn the tree topology and narrow the 16-disease Bayesian posterior in 4–5 targeted tests.</span>
-        <span lang="zh">16 种隐藏疾病位于一棵深度为 4 的秘密二元诊断树叶节点上，15 项真实检测与 <b>5 项纯随机诱饵检测</b>（恒为 50/50 掷硬币）混在一起，且真实检测自带 2% 传感器翻转噪声。最优智能体仅需 4–5 次高信息增益检测即可将 16 疾病后验精准收敛。</span>
-      </p>
-      <figure><div id="demo-b3" class="wbox"><div class="demo-loading">Loading B3 Diagnostic Lab...</div></div></figure>
-    </section>
-
-    <section id="task-b4">
-      <h2 class="task-h">
-        <span class="task-badge b">B4</span>
-        <span lang="en">Delayed Assembly</span><span lang="zh">延迟归因非线性装配</span>
-        <span class="mode-tag">interactive · len 5 masked → len 8 exact</span>
-      </h2>
-      <p>
-        <span lang="en">Twelve components each have a hidden base bit and one of three compatibility classes governed by a <b>non-XOR-separable 3×3 pairwise interaction matrix</b>. Adaptation gives only a single masked count at step 5 (never which steps were right); evaluation requires getting all <b>8 steps exact</b> (all-or-nothing).</span>
-        <span lang="zh">12 种零件各自隐藏一个基础位与 3 类兼容性标签，受一个<b>不可分 3×3 成对异或交互矩阵</b>控制。适配阶段 5 步走完后仅返回一个总正确数（绝不告知哪一步对错）；评测阶段则要求连续 <b>8 步全对</b>（错一步即零分）。</span>
-      </p>
-      <figure><div id="demo-b4" class="wbox"><div class="demo-loading">Loading B4 Delayed Assembly...</div></div></figure>
-    </section>
-
-    <!-- PART III: TRACK C -->
-    <div class="part track-c" id="part-c">
-      <span class="pk"><span lang="en">Part III · Track C</span><span lang="zh">第三部分 · 赛道 C</span></span>
-      <h2 class="pt">
-        <span lang="en">Tacit Semantics, Continuous Manifolds &amp; Compositional Vision</span>
-        <span lang="zh">隐式语义偏好、连续流形与组合视觉</span>
-      </h2>
-    </div>
-
-    <section id="task-c1">
-      <h2 class="task-h">
-        <span class="task-badge c">C1</span>
-        <span lang="en">Hidden Judge</span><span lang="zh">隐藏评审偏好（FM-Lift 标尺）</span>
-        <span class="mode-tag">supervised · held-out synonyms + negation</span>
-      </h2>
-      <p>
-        <span lang="en">Each world activates 8 hidden attributes from a 20-attribute design-review lexicon with secret linear + quadratic utility weights and 5% noise. Crucially, one-third of all phrasing synonyms are <b>strictly held out for evaluation</b> alongside syntactic negations—causing surface bag-of-words TF-IDF to collapse to 50% while pretrained language models extract semantic features cleanly.</span>
-        <span lang="zh">每个世界从 20 维工程评审词表中激活 8 个隐藏属性，并赋予秘密线性+二次效用权重与 5% 噪声。最关键的是，三分之一的同义表达<b>严格留作评测集独占</b>且混有句法否定——导致表层词袋 TF-IDF 停滞在 50% 附近，而预训练大模型凭借语义先验实现显著正增益（FM-Lift）。</span>
-      </p>
-      <figure><div id="demo-c1" class="wbox"><div class="demo-loading">Loading C1 Hidden Judge...</div></div></figure>
-    </section>
-
-    <section id="task-c2">
-      <h2 class="task-h">
-        <span class="task-badge c">C2</span>
-        <span lang="en">Folded Manifold</span><span lang="zh">折叠高维流形（No-FM 诚实锚点）</span>
-        <span class="mode-tag">supervised · ||z|| ≤ 2.5 → [2.6, 3.8] OOD</span>
-      </h2>
-      <p>
-        <span lang="en">An 8-D latent vector is embedded into 64 noisy sensor channels via an orthonormal map plus a sinusoidal fold, labeled by a secret quadratic + linear form with 8% flips. Training samples stay inside the inner ball <code>‖z‖ ≤ 2.5</code>; evaluation pushes outward to the shell <code>2.6 ≤ ‖z‖ ≤ 3.8</code> where quadratic curvature dominates—a pure continuous benchmark where language priors give zero free lunch.</span>
-        <span lang="zh">8 维潜变量经秘密正交矩阵与正弦折叠映射到 64 通道含噪传感器，标签由含 8% 翻转噪声的线性+二次型决定。训练样本局限于内球 <code>‖z‖ ≤ 2.5</code>，评测样本外推至外球壳 <code>2.6 ≤ ‖z‖ ≤ 3.8</code>，此时二次项曲率主导决策边界——这是检验“无语言先验红利”的纯粹连续诚实锚点。</span>
-      </p>
-      <figure><div id="demo-c2" class="wbox"><div class="demo-loading">Loading C2 Folded Manifold...</div></div></figure>
-    </section>
-
-    <section id="task-c3">
-      <h2 class="task-h">
-        <span class="task-badge c">C3</span>
-        <span lang="en">Glyph Machine</span><span lang="zh">噪声组合符号算术机</span>
-        <span class="mode-tag">supervised · 12×12 noisy · 8-cycle holdout</span>
-      </h2>
-      <p>
-        <span lang="en">Eight secret 10×10 stroke prototypes are rendered with pixel noise and <code>{-1, 0, +1}²</code> translation jitter on 12×12 grids, each mapped to a hidden value in <code>ℤ₈</code> under two nonce operators (<code>ADD</code> / <code>SUB</code>). Eight unordered pairs (an 8-cycle, 16 ordered pairs = 25%) are completely withheld in both orientations—so any model that memorizes pair lookup tables collapses to chance.</span>
-        <span lang="zh">8 个秘密 10×10 笔画原型以像素噪声与 <code>{-1, 0, +1}²</code> 平移抖动渲染到 12×12 网格，并秘密映射到 <code>ℤ₈</code> 整数与两个无意义运算符（加/减）。一个随机 8-环上的 8 组无序对（正反共 16 组有序对，占 25%）被双方向完全留作评测——任何死记硬背输入对的模型都会彻底失效。</span>
-      </p>
-      <figure><div id="demo-c3" class="wbox"><div class="demo-loading">Loading C3 Glyph Machine...</div></div></figure>
-    </section>
-
-    <footer class="site-foot">
-      <span lang="en"><b>FewRun Benchmark</b> · All interactive worlds above are exported verbatim from real procedural world seeds (<code>dev</code> split worlds 0–2) and 354 verified <code>split=dev</code> receipts (<code>verify.py</code>).</span>
-      <span lang="zh"><b>FewRun Benchmark</b> · 本页所有交互数据均直接导出自真实程序化世界种子（<code>dev</code> 集世界 0–2）及 354 份经 <code>verify.py</code> 校验的 <code>split=dev</code> 收据。</span>
-    </footer>
-  </main>
-</div>
-
+<footer class="foot"><div class="page">
+  <span lang="en">FewRun · Xingyu Dang</span><span lang="zh">FewRun · 党星宇</span>
+</div></footer>
+<div id="tip" role="status" hidden></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

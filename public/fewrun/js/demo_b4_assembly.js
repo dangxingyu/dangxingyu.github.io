@@ -10,9 +10,9 @@
 const STYLE_ID = 'fr-style-b4';
 
 const C = {
-  O: '#1f5db8', I: '#c8661a', P: '#0f766e', E: '#c0392b', BASE: '#b6bdc8', SLATE: '#6b7482',
-  INK: '#10151c', TEXT: '#2e3540', MUTED: '#667080', FAINT: '#98a1ae',
-  RULE: '#e4e7ec', RULE2: '#cdd3dc', PANEL: '#f3f5f8', WO: '#eef4fc', WI: '#fbf1e7', WP: '#e2f0ee', WE: '#f8e6e4',
+  O: '#0b57d0', I: '#c45a08', P: '#0f766e', E: '#c0392b', BASE: '#b6bdc8', SLATE: '#6b7482',
+  INK: '#1f1f1f', TEXT: '#3c4043', MUTED: '#5f6368', FAINT: '#9aa0a6',
+  RULE: '#dadce0', RULE2: '#c4c7c5', PANEL: '#f1f3f4', WO: '#e8f0fe', WI: '#fdeadb', WP: '#e2f0ee', WE: '#f8e6e4',
 };
 const CLASS_COL = [C.O, C.I, C.P];
 
@@ -62,7 +62,7 @@ const CSS = `
 .fr-b4-pulse { transform-box: fill-box; transform-origin: center; animation: fr-b4-pulse 1.5s ease-out infinite; }
 @keyframes fr-b4-pulse { 0% { opacity: .85; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 
-.fr-b4-verdict { margin: 6px 16px 12px; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--rule); background: #fafbfc;
+.fr-b4-verdict { margin: 6px 16px 12px; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--rule); background: #f8f9fa;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12.5px; line-height: 1.5; color: var(--text); min-height: 50px; }
 .fr-b4-verdict b { color: var(--ink); }
 .fr-b4-verdict .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -97,7 +97,7 @@ const CSS = `
 .fr-b4-eq { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; font: 12px/1.3 var(--mono); font-variant-numeric: tabular-nums; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
 .fr-b4-eq > div { padding: 6px 10px; border-bottom: 1px solid var(--rule); }
 .fr-b4-eq > div:nth-last-child(-n+2) { border-bottom: 0; }
-.fr-b4-eq .k { color: var(--muted); background: #fafbfc; border-right: 1px solid var(--rule); white-space: nowrap; font-family: var(--sans); font-size: 11.5px; }
+.fr-b4-eq .k { color: var(--muted); background: #f8f9fa; border-right: 1px solid var(--rule); white-space: nowrap; font-family: var(--sans); font-size: 11.5px; }
 .fr-b4-eq .v { color: var(--ink); }
 .fr-b4-eq .v b { font-size: 13px; }
 .fr-b4-eq .hl { background: var(--wash-o); }
@@ -122,9 +122,9 @@ const CSS = `
 .fr-b4-mx .corner { font: 600 8.5px/1.15 var(--sans); color: var(--faint); text-align: center; }
 .fr-b4-mx .c { position: relative; display: grid; place-items: center; border-radius: 7px; font: 700 15px/1 var(--mono); background: var(--panel); color: var(--muted);
   transition: box-shadow .2s, transform .2s; }
-.fr-b4-mx .c.one { background: var(--wash-i); color: var(--I); box-shadow: inset 0 0 0 1px rgba(200,102,26,.3); }
+.fr-b4-mx .c.one { background: var(--wash-i); color: var(--I); box-shadow: inset 0 0 0 1px rgba(196,90,8,.3); }
 .fr-b4-mx .c.q { background: repeating-linear-gradient(135deg, #f4f6f8 0 5px, #e9ecf0 5px 10px); color: var(--faint); font-size: 13px; }
-.fr-b4-mx .c.act { box-shadow: 0 0 0 2.5px var(--O), 0 2px 8px rgba(31,93,184,.25); transform: scale(1.06); z-index: 1; }
+.fr-b4-mx .c.act { box-shadow: 0 0 0 2.5px var(--O), 0 2px 8px rgba(11,87,208,.25); transform: scale(1.06); z-index: 1; }
 .fr-b4-mx .c.act.bad { box-shadow: 0 0 0 2.5px var(--err), 0 2px 8px rgba(192,57,43,.25); }
 .fr-b4-mx .c small { position: absolute; top: 3px; right: 5px; font: 600 8.5px/1 var(--mono); opacity: .7; }
 .fr-b4-sep { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
@@ -321,7 +321,7 @@ export function mountB4(container, data, ctx) {
       const isSel = t === sel;
       P.push(`<g class="fr-b4-slot" data-t="${t}" tabindex="0" role="button" aria-label="${esc(`t=${t}${shown ? ` ${sname(s.symbol)}` : ''}`)}">`);
       if (!shown) {
-        P.push(`<rect class="fr-b4-box" x="${x0}" y="${Y0}" width="${bw}" height="${BH}" rx="9" fill="#fafbfc" stroke="${C.RULE2}" stroke-width="1.1" stroke-dasharray="4 3"/>`);
+        P.push(`<rect class="fr-b4-box" x="${x0}" y="${Y0}" width="${bw}" height="${BH}" rx="9" fill="#f8f9fa" stroke="${C.RULE2}" stroke-width="1.1" stroke-dasharray="4 3"/>`);
         P.push(`<text x="${x0 + 8}" y="${Y0 + 16}" font-size="9.5" fill="${C.FAINT}">t=${t}</text>`);
         P.push(`<text x="${x}" y="${Y0 + BH / 2 + 4}" text-anchor="middle" font-size="16" fill="${C.RULE2}">…</text>`);
         P.push(`<text x="${x}" y="${Y0 + BH / 2 + 22}" text-anchor="middle" font-size="9" fill="${C.FAINT}">${T('incoming', '待到达')}</text>`);

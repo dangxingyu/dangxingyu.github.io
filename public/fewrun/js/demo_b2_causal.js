@@ -3,8 +3,8 @@
 
 const STYLE_ID = 'fr-style-b2';
 const C = {
-  ink: '#10151c', text: '#2e3540', muted: '#667080', faint: '#98a1ae', rule: '#e4e7ec', rule2: '#cdd3dc',
-  panel: '#f3f5f8', O: '#1f5db8', I: '#c8661a', peer: '#0f766e', err: '#c0392b', base: '#b6bdc8', edge: '#8e98a7',
+  ink: '#1f1f1f', text: '#3c4043', muted: '#5f6368', faint: '#9aa0a6', rule: '#dadce0', rule2: '#c4c7c5',
+  panel: '#f1f3f4', O: '#0b57d0', I: '#c45a08', peer: '#0f766e', err: '#c0392b', base: '#b6bdc8', edge: '#8e98a7',
 };
 const YID = 11;
 
@@ -30,7 +30,7 @@ const CSS = `
 .wbar-dark .wbtn.fr-b2-case[aria-pressed="true"]{background:#fff;color:var(--ink)}
 .fr-b2-casesum{margin-left:auto;font:600 11px/1.3 var(--mono);color:#aab3c0}
 .fr-b2-casesum b{color:#fff}
-.fr-b2-modebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;padding:12px 16px;background:#fafbfc;border-bottom:1px solid var(--rule);align-items:stretch}
+.fr-b2-modebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;padding:12px 16px;background:#f8f9fa;border-bottom:1px solid var(--rule);align-items:stretch}
 .fr-b2-mbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:10px 14px 11px;border-radius:10px;border:1.5px solid var(--rule-2);background:#fff;transition:background .25s,border-color .25s,color .25s,box-shadow .25s;min-width:0}
 .fr-b2-mbtn:hover{border-color:var(--ink)}
 .fr-b2-mbtn .t{display:flex;align-items:center;gap:8px;font:700 10.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -38,7 +38,7 @@ const CSS = `
 .fr-b2-mbtn .f{font:600 15px/1.25 var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fr-b2-mbtn .s{font:12px/1.35 var(--sans);color:var(--muted)}
 .fr-b2-mbtn[data-mode="obs"][aria-pressed="true"]{background:var(--ink);border-color:var(--ink);box-shadow:0 2px 10px rgba(16,21,28,.18)}
-.fr-b2-mbtn[data-mode="do"][aria-pressed="true"]{background:var(--I);border-color:var(--I);box-shadow:0 2px 12px rgba(200,102,26,.3)}
+.fr-b2-mbtn[data-mode="do"][aria-pressed="true"]{background:var(--I);border-color:var(--I);box-shadow:0 2px 12px rgba(196,90,8,.3)}
 .fr-b2-mbtn[aria-pressed="true"] .t,.fr-b2-mbtn[aria-pressed="true"] .s{color:rgba(255,255,255,.82)}
 .fr-b2-mbtn[aria-pressed="true"] .f{color:#fff}
 .fr-b2-mbtn[aria-pressed="true"] .t i{background:#fff;border-color:#fff}
@@ -48,7 +48,7 @@ const CSS = `
 .fr-b2-qchip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;font:600 12px/1.2 var(--mono);border:1px solid var(--rule-2);background:#fff;color:var(--ink);transition:background .3s,color .3s,border-color .3s}
 .fr-b2-qchip i{font-style:normal;font-weight:500;color:var(--faint);transition:color .3s}
 .fr-b2-qchip b{font-weight:700}
-.fr-b2-do .fr-b2-qchip{background:var(--wash-i);border-color:rgba(200,102,26,.45);color:var(--I)}
+.fr-b2-do .fr-b2-qchip{background:var(--wash-i);border-color:rgba(196,90,8,.45);color:var(--I)}
 .fr-b2-do .fr-b2-qchip i{color:var(--I);opacity:.7}
 .fr-b2-qstat{margin-left:auto;font:600 11.5px/1.2 var(--mono);padding:4px 9px;border-radius:6px;background:var(--panel);color:var(--ink)}
 .fr-b2-qstat.cut{background:var(--wash-e);color:var(--err)}
@@ -87,7 +87,7 @@ const CSS = `
 .fr-b2-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 16px;border-top:1px solid var(--rule);font:11.5px/1.35 var(--sans);color:var(--muted);background:#fff}
 .fr-b2-legend span{display:inline-flex;align-items:center;gap:6px}
 .fr-b2-legend svg{flex:none}
-.fr-b2-inspect{display:flex;align-items:flex-start;gap:10px;padding:8px 16px 9px;min-height:42px;border-top:1px solid var(--rule);background:#fafbfc;font:12.5px/1.5 var(--sans);color:var(--muted)}
+.fr-b2-inspect{display:flex;align-items:flex-start;gap:10px;padding:8px 16px 9px;min-height:42px;border-top:1px solid var(--rule);background:#f8f9fa;font:12.5px/1.5 var(--sans);color:var(--muted)}
 .fr-b2-inspect b{color:var(--ink)}
 .fr-b2-inspect .ik{flex:none;font:700 9.5px/1.9 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .fr-b2-inspect code{font:600 11.5px var(--mono);background:none;padding:0}
@@ -577,7 +577,7 @@ export function mountB2(container, data, ctx) {
         <div class="fr-b2-hd">
           <div>
             <div class="wtitle">B2 · ${t('Causal Lab', '因果干涉实验室')}</div>
-            <div class="wsub">${t(`World ${S.w} · 12-variable noisy Boolean SCM · target`, `世界 ${S.w} · 12 变量含噪布尔 SCM · 目标`)} <b style="color:#fff">Y = ${esc(nameOf(YID))}</b></div>
+            <div class="wsub">${t(`World ${S.w} · 12-variable noisy Boolean SCM · target`, `世界 ${S.w} · 12 变量含噪布尔 SCM · 目标`)} <b>Y = ${esc(nameOf(YID))}</b></div>
           </div>
           <div class="fr-b2-hctl">
             <span class="fr-b2-grp"><span class="fr-b2-k">${t('World', '世界')}</span><span class="wseg" role="group" aria-label="${t('World', '世界')}">${worlds.map((_, i) => `<button type="button" class="wbtn" data-world="${i}" aria-pressed="${S.w === i}">W${i}</button>`).join('')}</span></span>

@@ -30,26 +30,16 @@ Each file exports a single mount function:
 }
 ```
 
-## 2. Visual Design & CSS Tokens (Shared `site/styles.css`)
+## 2. Visual design
 
-Use the editorial house theme inspired by `mujoco-in-qwen`:
-- Surfaces: `--bg (#ffffff)`, `--panel (#f3f5f8)`, `--rule (#e4e7ec)`, `--rule-2 (#cdd3dc)`, `--ink (#10151c)`, `--text (#2e3540)`, `--muted (#667080)`, `--faint (#98a1ae)`
-- Semantic colors:
-  - `--O (#1f5db8)` + `--wash-o (#eef4fc)`: Cobalt — Oracle, Active World Model, Agent, Certified Pass
-  - `--I (#c8661a)` + `--wash-i (#fbf1e7)`: Amber — Foundation Models (Qwen), Opponent, Highlighted Mutation / Intervention
-  - `--peer (#0f766e)` + `--wash-p`: Teal — Free Deductions, Classical ML, Verified / On-path
-  - `--err (#c0392b)` + `--wash-e`: Crimson — Confounded / Failure / Overflow / Fizzle / Flipped Noise
-  - `--base (#b6bdc8)`: Cool Slate — Random Floor / Inactive / Decoy
-- Fonts: `--read` (serif), `--sans` (UI), `--mono` (`JetBrains Mono`, always use `font-variant-numeric: tabular-nums` for numbers).
-- Shared shell classes available in `site/styles.css`:
-  - `.wbox` (outer `1.5px solid var(--ink)` rounded-14px frame)
-  - `.wbar` / `.wbar-dark` (top control header with `.wtitle`, `.wsub`)
-  - `.wseg` + `.wbtn[aria-pressed="true"]` (segmented toggle buttons)
-  - `.wbtn-sm` / `.wbtn-sm.primary` (play/step/reveal action buttons)
-  - `.wctrl` (bottom transport/slider bar with `.wstat` / `.wstat.err` monospace pill)
-  - `.fr-bench-strip` (subtle bottom footer showing Day-1 verified receipts from `ctx.receipts`)
-- Scoped styles: Inject a `<style id="fr-style-<id>">` once into `document.head`, prefixing ALL custom selectors with `.fr-<id>-` (e.g. `.fr-a1-`, `.fr-b2-`) so there are zero collisions across the 10 widgets.
-- Clean responsive layout: Look razor-sharp at `880px` wide (figure breakout width) AND collapse cleanly below `720px` (no horizontal clipping or overlapping labels).
+`site/styles.css` holds the page style: white page, Hanken Grotesk, hairline rules, `--blue` for the structured solver and
+`--orange` for general methods. The demos read the older token names (`--O`, `--I`, `--peer`, `--err`, `--base`), which map to
+the same palette. The page scales each demo by 1.2 at desktop width, hides `.wtitle` and `.fr-bench-strip`, and mounts a demo
+the first time its task is selected (`#task-a1` to `#task-c3`).
+
+Figures live in `site/js/charts.js` and read `site/data/results.json`, built by
+`python3 scripts/build_site_results.py ROUND4_DIR`. Task names, descriptions and thumbnails live in `site/js/tasks.js`.
+`ctx.receipts` is derived from the same file. `site/data/leaderboard.json` is the December 16 export and feeds only `scripts/`.
 
 ## 3. Exact JSON Schemas (`data` argument = `{ spec, worlds }`)
 
@@ -104,6 +94,6 @@ Every `data` has `data.spec` (`task_id`, `name`, `track`, `mode`, `target_score`
 ## 4. Non-Negotiable Quality Bar
 1. Every interactive control must actually work and cleanly manage timers (cancel `setInterval`/`requestAnimationFrame` when switching worlds, pausing, or re-rendering).
 2. Always include a **World 0 / 1 / 2** switcher and a **"Reveal Secret Rule"** toggle (default: off or clearly framed so the viewer can feel the agent's fog-of-war first, OR clearly switch between "Agent View" and "Oracle / Secret Rule View").
-3. Include a concise real-data benchmark footer (`.fr-bench-strip`) derived live from `ctx.receipts`, comparing the top verified solvers on that task (e.g., `active_world_model`, `classical_ml`, `qwen_*`, `random_floor`).
+3. Keep benchmark scores in the page text and figures, outside the demos.
 4. Full EN / 中文 bilingual support via `ctx.t(en, zh)` and `ctx.onLangChange(...)` preserving user interaction state on language switch.
 5. Zero external imports, zero console warnings/errors, crisp SVG/Canvas rendering (handle `devicePixelRatio` on Canvas!).

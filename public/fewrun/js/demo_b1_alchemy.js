@@ -3,9 +3,9 @@
 
 const STYLE_ID = 'fr-style-b1';
 const C = {
-  ink: '#10151c', text: '#2e3540', muted: '#667080', faint: '#98a1ae', rule: '#e4e7ec', rule2: '#cdd3dc',
-  panel: '#f3f5f8', O: '#1f5db8', I: '#c8661a', peer: '#0f766e', err: '#c0392b', base: '#b6bdc8',
-  washO: '#eef4fc', washI: '#fbf1e7', washP: '#e3f1ef', washE: '#f9e9e7',
+  ink: '#1f1f1f', text: '#3c4043', muted: '#5f6368', faint: '#9aa0a6', rule: '#dadce0', rule2: '#c4c7c5',
+  panel: '#f1f3f4', O: '#0b57d0', I: '#c45a08', peer: '#0f766e', err: '#c0392b', base: '#b6bdc8',
+  washO: '#e8f0fe', washI: '#fdeadb', washP: '#e3f1ef', washE: '#f9e9e7',
 };
 const STATION_COLOR = [C.O, C.I];
 const STATION_WASH = [C.washO, C.washI];
@@ -26,12 +26,12 @@ const CSS = `
 .fr-b1-legend b{font-weight:600;color:var(--ink)}
 .fr-b1-sw{width:18px;height:3px;border-radius:2px;display:inline-block}
 .fr-b1-box{width:14px;height:10px;border-radius:3px;display:inline-block;border:1.3px solid var(--rule-2);background:#fff}
-.fr-b1-box.ghost{border-style:dashed;background:#fafbfc}
+.fr-b1-box.ghost{border-style:dashed;background:#f8f9fa}
 .fr-b1-box.dep{border-color:var(--err);background:var(--wash-e)}
 .fr-b1-tag{font:700 9px/1 var(--sans);letter-spacing:.06em;padding:3px 5px;border-radius:2px;color:#fff;background:var(--ink)}
 .fr-b1-tag.goal{background:var(--O)}
 .fr-b1-mode{margin-left:auto;font:600 11px/1.2 var(--mono);color:var(--muted);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:3px 9px}
-.fr-b1-mode.on{color:var(--I);background:var(--wash-i);border-color:rgba(200,102,26,.3)}
+.fr-b1-mode.on{color:var(--I);background:var(--wash-i);border-color:rgba(196,90,8,.3)}
 .fr-b1-svgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff}
 .fr-b1-svgwrap svg{display:block;width:100%;min-width:600px;height:auto;font-family:var(--sans)}
 .fr-b1-svgwrap text{font-variant-numeric:tabular-nums}
@@ -49,7 +49,7 @@ const CSS = `
 @keyframes fr-b1-dash{to{stroke-dashoffset:-24}}
 @keyframes fr-b1-breathe{0%,100%{opacity:.16}50%{opacity:.34}}
 @keyframes fr-b1-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
-.fr-b1-inspect{display:flex;align-items:flex-start;gap:10px;padding:8px 16px 9px;min-height:44px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:#fafbfc;font:12.5px/1.5 var(--sans);color:var(--muted)}
+.fr-b1-inspect{display:flex;align-items:flex-start;gap:10px;padding:8px 16px 9px;min-height:44px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:#f8f9fa;font:12.5px/1.5 var(--sans);color:var(--muted)}
 .fr-b1-inspect b{color:var(--ink)}
 .fr-b1-inspect .fr-b1-ik{flex:none;font:700 9.5px/1.9 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .fr-b1-inspect .s0{color:var(--O);font-weight:600}.fr-b1-inspect .s1{color:var(--I);font-weight:600}
@@ -62,8 +62,8 @@ const CSS = `
 .fr-b1-eq{display:flex;flex-wrap:wrap;align-items:center;gap:7px 7px;min-height:30px;font:13px/1.2 var(--sans)}
 .fr-b1-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;border:1px solid var(--rule-2);background:#fff;font-weight:600;color:var(--ink);white-space:nowrap}
 .fr-b1-chip i{font:500 10.5px/1 var(--mono);color:var(--faint);font-style:normal}
-.fr-b1-chip.st0{background:var(--wash-o);border-color:rgba(31,93,184,.4);color:var(--O)}
-.fr-b1-chip.st1{background:var(--wash-i);border-color:rgba(200,102,26,.4);color:var(--I)}
+.fr-b1-chip.st0{background:var(--wash-o);border-color:rgba(11,87,208,.4);color:var(--O)}
+.fr-b1-chip.st1{background:var(--wash-i);border-color:rgba(196,90,8,.4);color:var(--I)}
 .fr-b1-chip.st0 i,.fr-b1-chip.st1 i{color:inherit;opacity:.7}
 .fr-b1-chip.ok{background:var(--wash-p);border-color:rgba(15,118,110,.45);color:var(--peer)}
 .fr-b1-chip.ok i{color:var(--peer);opacity:.75}
@@ -87,7 +87,7 @@ const CSS = `
 .fr-b1-cell.goal{border-color:var(--peer);box-shadow:inset 0 0 0 1px var(--peer)}
 .fr-b1-cell.dep{border-color:rgba(192,57,43,.4);background:var(--wash-e)}
 .fr-b1-cell.dep .nm{color:var(--err);text-decoration:line-through;opacity:.8}
-.fr-b1-cell.chg{box-shadow:0 0 0 2px rgba(31,93,184,.18)}
+.fr-b1-cell.chg{box-shadow:0 0 0 2px rgba(11,87,208,.18)}
 .fr-b1-dl{position:absolute;top:5px;right:6px;font:700 10.5px/1 var(--mono)}
 .fr-b1-dl.neg{color:var(--err)}.fr-b1-dl.pos{color:var(--peer)}
 .fr-b1-pips{display:flex;align-items:center;gap:3px;font:600 10.5px/1 var(--mono);color:var(--muted)}
@@ -482,7 +482,7 @@ export function mountB1(container, data, ctx) {
     const produced = fr.kind === 'craft' && k === fr.product;
     const goalDone = isGoal && cnt > 0;
     let fill = '#fff', stroke = C.rule2, sw = 1.2, dash = '', nameCol = C.ink;
-    if (!known) { fill = '#fafbfc'; dash = '4 3'; nameCol = C.faint; stroke = C.base; }
+    if (!known) { fill = '#f8f9fa'; dash = '4 3'; nameCol = C.faint; stroke = C.base; }
     else if (!base && !everHeld) { fill = '#fff'; stroke = C.base; nameCol = C.text; }
     if (cnt > 0 && !base) { fill = C.washP; stroke = 'rgba(15,118,110,.55)'; }
     if (depleted) { fill = C.washE; stroke = 'rgba(192,57,43,.55)'; nameCol = C.err; }
@@ -682,7 +682,7 @@ export function mountB1(container, data, ctx) {
       <div class="wbar-dark">
         <div>
           <div class="wtitle">B1 · ${t('Alchemy Tech Tree', '炼金合成科技树')}</div>
-          <div class="wsub">${t(`World ${S.w} · 16 nonce items · 2 stations · goal`, `世界 ${S.w} · 16 种原料 · 2 个工坊 · 目标`)} <b style="color:#fff">${esc(w.item_names[D.fr.f.target])}</b></div>
+          <div class="wsub">${t(`World ${S.w} · 16 nonce items · 2 stations · goal`, `世界 ${S.w} · 16 种原料 · 2 个工坊 · 目标`)} <b>${esc(w.item_names[D.fr.f.target])}</b></div>
         </div>
         <div class="fr-b1-hctl">
           <span class="fr-b1-grp"><span class="fr-b1-k">${t('World', '世界')}</span><span class="wseg" role="group" aria-label="${t('World', '世界')}">${worlds.map((_, i) => `<button type="button" class="wbtn" data-world="${i}" aria-pressed="${S.w === i}">W${i}</button>`).join('')}</span></span>

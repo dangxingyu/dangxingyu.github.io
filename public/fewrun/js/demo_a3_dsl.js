@@ -21,13 +21,13 @@ const CSS = `
 .fr-a3-reveal i::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .16s}
 .fr-a3-reveal[aria-pressed="true"]{background:var(--I);border-color:var(--I);color:#fff}
 .fr-a3-reveal[aria-pressed="true"] i::after{transform:translateX(11px)}
-.fr-a3-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 16px;background:#fafbfc;border-bottom:1px solid var(--rule);font:12px/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.fr-a3-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 16px;background:#f8f9fa;border-bottom:1px solid var(--rule);font:12px/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .fr-a3-sum b{color:var(--ink)}
 .fr-a3-sum .ovc{color:var(--err);font-weight:700}
 .fr-a3-body{display:grid;grid-template-columns:164px minmax(0,1fr) minmax(0,284px)}
 .fr-a3-tape{padding:12px 10px 12px 14px;border-right:1px solid var(--rule);min-width:0}
 .fr-a3-mid{padding:12px 16px;border-right:1px solid var(--rule);min-width:0;display:flex;flex-direction:column;gap:10px}
-.fr-a3-spec{padding:12px 14px;min-width:0;background:#fcfcfd}
+.fr-a3-spec{padding:12px 14px;min-width:0;background:#ffffff}
 .fr-a3-h{font:700 10.5px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .fr-a3-h em{font-style:normal;font:600 10.5px/1 var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
 .fr-a3-ins{display:grid;grid-template-columns:14px 18px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;padding:5px 7px;margin:0 0 3px;border:1px solid transparent;border-radius:7px;background:transparent;font:12px/1.25 var(--mono);color:var(--text);cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
@@ -38,7 +38,7 @@ const CSS = `
 .fr-a3-ins .op{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fr-a3-ins .op small{display:block;font:600 9.5px/1.2 var(--mono);color:var(--muted);margin-top:1px}
 .fr-a3-ins .ov{font:700 10px/1 var(--mono);color:#fff;background:var(--err);border-radius:4px;padding:2px 4px}
-.fr-a3-ins.on{background:var(--wash-o);border-color:rgba(31,93,184,.35)}
+.fr-a3-ins.on{background:var(--wash-o);border-color:rgba(11,87,208,.35)}
 .fr-a3-ins.on .op{color:var(--O)}
 .fr-a3-ins.fut{opacity:.5}
 .fr-a3-ins.init .op{color:var(--muted)}
@@ -48,7 +48,7 @@ const CSS = `
 .fr-a3-ok{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;border:1px dashed var(--rule-2);color:var(--muted);font:600 12px/1.35 var(--mono)}
 @keyframes fr-a3-flash{0%{box-shadow:0 0 0 0 rgba(192,57,43,.75);transform:scale(1.02)}25%{background:#e0493a}100%{box-shadow:0 0 0 12px rgba(192,57,43,0);transform:scale(1)}}
 .fr-a3-vm{display:grid;grid-template-columns:minmax(70px,92px) minmax(0,1fr) minmax(70px,92px);gap:12px;align-items:end}
-.fr-a3-alu{border:1px solid var(--rule);border-radius:9px;background:#fafbfc;padding:8px 12px;display:grid;gap:3px}
+.fr-a3-alu{border:1px solid var(--rule);border-radius:9px;background:#f8f9fa;padding:8px 12px;display:grid;gap:3px}
 .fr-a3-alu .lbl{font:700 9.5px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .fr-a3 .wctrl label span{white-space:nowrap}
 .fr-a3-tapehint{font:11px/1.4 var(--sans);color:var(--faint);margin-top:6px}
@@ -56,7 +56,7 @@ const CSS = `
 .fr-a3-res.bad{color:var(--err)}
 .fr-a3-col{display:flex;flex-direction:column;align-items:stretch;gap:5px}
 .fr-a3-colh{font:700 10px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center}
-.fr-a3-slots{display:flex;flex-direction:column-reverse;gap:4px;padding:5px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 9px 9px;background:#fafbfc;min-height:${SLOTS * 46 + 10}px}
+.fr-a3-slots{display:flex;flex-direction:column-reverse;gap:4px;padding:5px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 9px 9px;background:#f8f9fa;min-height:${SLOTS * 46 + 10}px}
 .fr-a3-slot{position:relative;height:42px;border-radius:7px;border:1px solid var(--rule-2);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .fr-a3-slot b{font:700 17px/1 var(--mono);color:var(--ink)}
 .fr-a3-slot small{font:500 9.5px/1 var(--mono);color:var(--faint);margin-top:3px;letter-spacing:.06em}
@@ -330,7 +330,7 @@ export function mountA3(container, data, ctx) {
         : `<div class="fr-a3-ovf" role="status"><span class="tag">OVERFLOW</span><span>${t(`step ${st.step}: ??? wrap anomaly`, `第 ${st.step} 步：??? 回绕异常`)}<small>${t('the result does not follow plain modular arithmetic', '结果不符合普通模运算')}</small></span></div>`)
       : `<div class="fr-a3-ok">✓ ${t(`step ${st.step}: result stays inside [0, ${m - 1}] — no overflow`, `第 ${st.step} 步：结果位于 [0, ${m - 1}] 内 —— 无溢出`)}</div>`;
 
-    const arrow = `<svg class="fr-a3-arrow" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="7" x2="94" y2="7" stroke="${bad ? '#c0392b' : '#10151c'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M90,2 L98,7 L90,12" fill="none" stroke="${bad ? '#c0392b' : '#10151c'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+    const arrow = `<svg class="fr-a3-arrow" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="7" x2="94" y2="7" stroke="${bad ? '#c0392b' : '#1f1f1f'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M90,2 L98,7 L90,12" fill="none" stroke="${bad ? '#c0392b' : '#1f1f1f'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
     return `
       ${banner}
       <div class="fr-a3-vm">

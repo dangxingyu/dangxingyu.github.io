@@ -5,8 +5,8 @@
 const STYLE_ID = 'fr-style-c2';
 
 const COL = {
-  ink: '#10151c', text: '#2e3540', muted: '#667080', faint: '#98a1ae', rule: '#e4e7ec', rule2: '#cdd3dc',
-  O: '#1f5db8', I: '#c8661a', peer: '#0f766e', err: '#c0392b', base: '#b6bdc8',
+  ink: '#1f1f1f', text: '#3c4043', muted: '#5f6368', faint: '#9aa0a6', rule: '#dadce0', rule2: '#c4c7c5',
+  O: '#0b57d0', I: '#c45a08', peer: '#0f766e', err: '#c0392b', base: '#b6bdc8',
 };
 const CLS = [COL.O, COL.I];
 const TRAIN_R = 2.5;
@@ -21,7 +21,7 @@ const CSS = `
 .fr-c2-flipbtn.wbtn[aria-pressed="true"] { background: var(--err) !important; color: #fff !important; }
 .fr-c2-body { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
 .fr-c2-plot { padding: 12px 14px 10px; min-width: 0; }
-.fr-c2-side { padding: 14px 16px; border-left: 1px solid var(--rule); background: #fcfcfd; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.fr-c2-side { padding: 14px 16px; border-left: 1px solid var(--rule); background: #ffffff; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .fr-c2-cwrap { position: relative; width: 100%; }
 .fr-c2-cwrap canvas { display: block; width: 100%; cursor: crosshair; touch-action: manipulation; border-radius: 6px; }
 .fr-c2-cwrap canvas:focus-visible { outline: 2px solid var(--O); outline-offset: 2px; }
@@ -290,16 +290,16 @@ export function mountC2(container, data, ctx) {
     c.arc(g.cx, g.cy, SHELL[1] * g.unit, 0, Math.PI * 2);
     c.arc(g.cx, g.cy, SHELL[0] * g.unit, 0, Math.PI * 2, true);
     if (ov !== 'bayes') {
-      c.fillStyle = 'rgba(200,102,26,0.055)';
+      c.fillStyle = 'rgba(196,90,8,0.055)';
       c.fill('evenodd');
     }
     c.setLineDash([3, 3]);
     c.lineWidth = 1;
-    c.strokeStyle = 'rgba(200,102,26,0.65)';
+    c.strokeStyle = 'rgba(196,90,8,0.65)';
     for (const r of SHELL) { c.beginPath(); c.arc(g.cx, g.cy, r * g.unit, 0, Math.PI * 2); c.stroke(); }
     c.setLineDash([5, 3]);
     c.lineWidth = 1.3;
-    c.strokeStyle = 'rgba(31,93,184,0.8)';
+    c.strokeStyle = 'rgba(11,87,208,0.8)';
     c.beginPath(); c.arc(g.cx, g.cy, TRAIN_R * g.unit, 0, Math.PI * 2); c.stroke();
     c.setLineDash([]);
 
@@ -445,8 +445,8 @@ export function mountC2(container, data, ctx) {
     const X = (z) => l + ((z - lo) / (hi - lo)) * (W - l - r);
     const jit = (i, a, b) => a + (((i * 0.6180339887) % 1) * (b - a));
     const parts = [];
-    parts.push(`<rect x="${X(lo)}" y="4" width="${X(TRAIN_R) - X(lo)}" height="46" fill="#eef4fc"/>`);
-    parts.push(`<rect x="${X(SHELL[0])}" y="4" width="${X(SHELL[1]) - X(SHELL[0])}" height="46" fill="#fbf1e7"/>`);
+    parts.push(`<rect x="${X(lo)}" y="4" width="${X(TRAIN_R) - X(lo)}" height="46" fill="#e8f0fe"/>`);
+    parts.push(`<rect x="${X(SHELL[0])}" y="4" width="${X(SHELL[1]) - X(SHELL[0])}" height="46" fill="#fdeadb"/>`);
     parts.push(`<line x1="${X(TRAIN_R)}" y1="2" x2="${X(TRAIN_R)}" y2="52" stroke="${COL.O}" stroke-dasharray="3 2"/>`);
     for (const z of SHELL) parts.push(`<line x1="${X(z)}" y1="2" x2="${X(z)}" y2="52" stroke="${COL.I}" stroke-dasharray="3 2"/>`);
     parts.push(`<line x1="${l}" y1="27" x2="${W - r}" y2="27" stroke="${COL.rule}"/>`);

@@ -33,7 +33,7 @@ const CSS = `
 .fr-a2-reveal[aria-pressed="true"] i::after{transform:translateX(11px)}
 .fr-a2-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
 .fr-a2-left{padding:14px 16px 12px;border-right:1px solid var(--rule);min-width:0}
-.fr-a2-right{padding:14px 16px 12px;min-width:0;background:#fcfcfd;display:flex;flex-direction:column;gap:10px}
+.fr-a2-right{padding:14px 16px 12px;min-width:0;background:#ffffff;display:flex;flex-direction:column;gap:10px}
 .fr-a2-prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .fr-a2-kpi{border:1px solid var(--rule);border-radius:9px;padding:7px 10px;background:#fff}
 .fr-a2-kpi span{display:block;font:700 9.5px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,13 +62,13 @@ const CSS = `
 .fr-a2-tree{display:block;margin:0 auto;max-width:100%;height:auto}
 .fr-a2-tree .nd{cursor:pointer}
 .fr-a2-tree .nd rect.bx{transition:stroke .12s,stroke-width .12s,fill .12s}
-.fr-a2-tree .nd:hover rect.bx,.fr-a2-tree .nd.foc rect.bx{stroke:#10151c;stroke-width:2.2}
+.fr-a2-tree .nd:hover rect.bx,.fr-a2-tree .nd.foc rect.bx{stroke:#1f1f1f;stroke-width:2.2}
 .fr-a2-tree .nd.foc rect.bx{fill:#fff8ec}
-.fr-a2-tree .nd.sub rect.bx{stroke:#c8661a}
+.fr-a2-tree .nd.sub rect.bx{stroke:#c45a08}
 .fr-a2-tree path.e{transition:stroke .12s}
-.fr-a2-tree path.e.sub{stroke:#c8661a;stroke-width:1.8}
+.fr-a2-tree path.e.sub{stroke:#c45a08;stroke-width:1.8}
 .fr-a2-tree .nd:focus-visible{outline:none}
-.fr-a2-tree .nd:focus-visible rect.bx{stroke:#1f5db8;stroke-width:2.6}
+.fr-a2-tree .nd:focus-visible rect.bx{stroke:#0b57d0;stroke-width:2.6}
 .fr-a2-info{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--text)}
 .fr-a2-eq{font:700 14px/1.4 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .fr-a2-eq .o{color:var(--muted);font-weight:600}
@@ -288,17 +288,17 @@ export function mountA2(container, data, ctx) {
     const need = new Set(neededCells().filter((x) => x.op === op).map((x) => `${x.r},${x.c}`));
     const out = [];
     // corner label + axes
-    out.push(`<text x="${LB - 4}" y="${TB - 5}" text-anchor="end" font-size="7.5" font-family="var(--mono)" fill="#98a1ae">L╲R</text>`);
+    out.push(`<text x="${LB - 4}" y="${TB - 5}" text-anchor="end" font-size="7.5" font-family="var(--mono)" fill="#9aa0a6">L╲R</text>`);
     for (let i = 0; i < 8; i += 1) {
       const isC = fc && fc.op === op && fc.c === i;
       const isR = fc && fc.op === op && fc.r === i;
-      out.push(`<text x="${LB + i * CS + CS / 2 + 1}" y="${TB - 5}" text-anchor="middle" font-size="8.6" font-weight="${isC ? 800 : 600}" font-family="var(--mono)" fill="${isC ? '#c8661a' : '#667080'}">${esc(sym(i))}</text>`);
-      out.push(`<text x="${LB - 3}" y="${TB + i * CS + CS / 2 + 4}" text-anchor="end" font-size="8.6" font-weight="${isR ? 800 : 600}" font-family="var(--mono)" fill="${isR ? '#c8661a' : '#667080'}">${esc(sym(i))}</text>`);
+      out.push(`<text x="${LB + i * CS + CS / 2 + 1}" y="${TB - 5}" text-anchor="middle" font-size="8.6" font-weight="${isC ? 800 : 600}" font-family="var(--mono)" fill="${isC ? '#c45a08' : '#5f6368'}">${esc(sym(i))}</text>`);
+      out.push(`<text x="${LB - 3}" y="${TB + i * CS + CS / 2 + 4}" text-anchor="end" font-size="8.6" font-weight="${isR ? 800 : 600}" font-family="var(--mono)" fill="${isR ? '#c45a08' : '#5f6368'}">${esc(sym(i))}</text>`);
     }
     // crosshair bands for focused cell
     if (fc && fc.op === op) {
-      out.push(`<rect x="${LB + 1}" y="${TB + fc.r * CS + 1}" width="${8 * CS}" height="${CS}" fill="#c8661a" fill-opacity="0.10"/>`);
-      out.push(`<rect x="${LB + fc.c * CS + 1}" y="${TB + 1}" width="${CS}" height="${8 * CS}" fill="#c8661a" fill-opacity="0.10"/>`);
+      out.push(`<rect x="${LB + 1}" y="${TB + fc.r * CS + 1}" width="${8 * CS}" height="${CS}" fill="#c45a08" fill-opacity="0.10"/>`);
+      out.push(`<rect x="${LB + fc.c * CS + 1}" y="${TB + 1}" width="${CS}" height="${8 * CS}" fill="#c45a08" fill-opacity="0.10"/>`);
     }
     const lastDed = new Map();
     if (last && last.op === op) (last.deduced || []).forEach((d, k) => { const [r, c] = d.length >= 4 ? [d[1], d[2]] : [d[0], d[1]]; lastDed.set(`${r},${c}`, k); });
@@ -308,7 +308,7 @@ export function mountA2(container, data, ctx) {
         const x = LB + c * CS + 1; const y = TB + r * CS + 1;
         const k = known(op, r, c);
         const v = tab[r][c];
-        const fill = !k ? '#e6eaf0' : k.kind === 'q' ? '#1f5db8' : '#0f766e';
+        const fill = !k ? '#e6eaf0' : k.kind === 'q' ? '#0b57d0' : '#0f766e';
         const inf = p.info[op][r][c];
         const how = !k
           ? t(`unknown at q=${st.q} (learned at q=${inf ? inf.q : '?'})`, `q=${st.q} 时未知（于 q=${inf ? inf.q : '?'} 获得）`)
@@ -316,10 +316,10 @@ export function mountA2(container, data, ctx) {
         out.push(`<g class="c"><rect x="${x + 0.6}" y="${y + 0.6}" width="${CS - 1.2}" height="${CS - 1.2}" rx="2.5" fill="${fill}"/>`);
         if (k) out.push(`<text x="${x + CS / 2}" y="${y + CS / 2 + 3.2}" text-anchor="middle" font-size="8.4" font-weight="700" font-family="var(--mono)" fill="#fff">${esc(sym(v))}</text>`);
         else if (st.reveal) out.push(`<text x="${x + CS / 2}" y="${y + CS / 2 + 3.2}" text-anchor="middle" font-size="8.4" font-weight="500" font-family="var(--mono)" fill="#8b95a3">${esc(sym(v))}</text>`);
-        if (need.has(`${r},${c}`)) out.push(`<rect x="${x + 1.4}" y="${y + 1.4}" width="${CS - 2.8}" height="${CS - 2.8}" rx="2" fill="none" stroke="#10151c" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 1.6"/>`);
+        if (need.has(`${r},${c}`)) out.push(`<rect x="${x + 1.4}" y="${y + 1.4}" width="${CS - 2.8}" height="${CS - 2.8}" rx="2" fill="none" stroke="#1f1f1f" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="2 1.6"/>`);
         out.push(`<title>${esc(`${opName(op)}(${sym(r)}, ${sym(c)}) = ${k || st.reveal ? sym(v) : '?'} · ${how}`)}</title></g>`);
         if (last && last.op === op && last.r === r && last.c === c) {
-          anim.push(`<rect x="${x - 0.6}" y="${y - 0.6}" width="${CS + 1.2}" height="${CS + 1.2}" rx="3.5" fill="none" stroke="#10151c" stroke-width="2"/><rect class="fr-a2-ring" x="${x - 2.5}" y="${y - 2.5}" width="${CS + 5}" height="${CS + 5}" rx="5" fill="none" stroke="#1f5db8"/>`);
+          anim.push(`<rect x="${x - 0.6}" y="${y - 0.6}" width="${CS + 1.2}" height="${CS + 1.2}" rx="3.5" fill="none" stroke="#1f1f1f" stroke-width="2"/><rect class="fr-a2-ring" x="${x - 2.5}" y="${y - 2.5}" width="${CS + 5}" height="${CS + 5}" rx="5" fill="none" stroke="#0b57d0"/>`);
         } else if (lastDed.has(`${r},${c}`)) {
           const kk = lastDed.get(`${r},${c}`);
           anim.push(`<rect x="${x - 0.2}" y="${y - 0.2}" width="${CS + 0.4}" height="${CS + 0.4}" rx="3" fill="none" stroke="#0f766e" stroke-width="1.6"/><rect class="fr-a2-casc" style="animation-delay:${120 + kk * 70}ms" x="${x - 1}" y="${y - 1}" width="${CS + 2}" height="${CS + 2}" rx="4" fill="none" stroke="#14b8a6" stroke-width="2.4"/>`);
@@ -329,7 +329,7 @@ export function mountA2(container, data, ctx) {
     out.push(...anim);
     if (fc && fc.op === op) {
       const x = LB + fc.c * CS + 1; const y = TB + fc.r * CS + 1;
-      out.push(`<rect x="${x - 1.4}" y="${y - 1.4}" width="${CS + 2.8}" height="${CS + 2.8}" rx="4" fill="none" stroke="#c8661a" stroke-width="2.6"/>`);
+      out.push(`<rect x="${x - 1.4}" y="${y - 1.4}" width="${CS + 2.8}" height="${CS + 2.8}" rx="4" fill="none" stroke="#c45a08" stroke-width="2.6"/>`);
     }
     return `<svg class="fr-a2-tsvg" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="${esc(t(`Cayley table ${opName(op)}`, `${opName(op)} 运算表`))}">${out.join('')}</svg>`;
   }
@@ -383,17 +383,17 @@ export function mountA2(container, data, ctx) {
     for (const n of nodes) {
       const x = xOf(n); const y = yOf(n);
       if (n.kind === 'leaf') {
-        out.push(`<g class="nd leaf" data-id="${n.id}"><rect class="bx" x="${x - LFW / 2}" y="${y - LFH / 2}" width="${LFW}" height="${LFH}" rx="4" fill="#f3f5f8" stroke="#cdd3dc" stroke-width="1"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="600" font-family="var(--mono)" fill="#10151c">${esc(sym(n.val))}</text><title>${esc(t(`leaf symbol ${sym(n.val)}`, `叶子符号 ${sym(n.val)}`))}</title></g>`);
+        out.push(`<g class="nd leaf" data-id="${n.id}"><rect class="bx" x="${x - LFW / 2}" y="${y - LFH / 2}" width="${LFW}" height="${LFH}" rx="4" fill="#f1f3f4" stroke="#c4c7c5" stroke-width="1"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="600" font-family="var(--mono)" fill="#1f1f1f">${esc(sym(n.val))}</text><title>${esc(t(`leaf symbol ${sym(n.val)}`, `叶子符号 ${sym(n.val)}`))}</title></g>`);
         continue;
       }
       const r = res[n.id];
-      const vcol = r.ok ? (r.cell.kind === 'q' ? '#1f5db8' : '#0f766e') : '#98a1ae';
+      const vcol = r.ok ? (r.cell.kind === 'q' ? '#0b57d0' : '#0f766e') : '#9aa0a6';
       const vtxt = r.ok || st.reveal ? sym(n.val) : '?';
       const isRoot = n.id === 0;
       out.push(`<g class="nd op" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(`${opName(n.op)} → ${r.ok ? sym(n.val) : '?'}`)}">
-        <rect class="bx" x="${x - OPW / 2}" y="${y - OPH / 2}" width="${OPW}" height="${OPH}" rx="${OPH / 2}" fill="#fff" stroke="${isRoot ? '#10151c' : '#9aa4b2'}" stroke-width="${isRoot ? 1.8 : 1.1}"/>
-        <line x1="${x + 1}" y1="${y - OPH / 2 + 3}" x2="${x + 1}" y2="${y + OPH / 2 - 3}" stroke="#e4e7ec"/>
-        <text x="${x - 11.5}" y="${y + 3.4}" text-anchor="middle" font-size="9.2" font-weight="700" font-family="var(--sans)" fill="#667080">${esc(opName(n.op))}</text>
+        <rect class="bx" x="${x - OPW / 2}" y="${y - OPH / 2}" width="${OPW}" height="${OPH}" rx="${OPH / 2}" fill="#fff" stroke="${isRoot ? '#1f1f1f' : '#9aa4b2'}" stroke-width="${isRoot ? 1.8 : 1.1}"/>
+        <line x1="${x + 1}" y1="${y - OPH / 2 + 3}" x2="${x + 1}" y2="${y + OPH / 2 - 3}" stroke="#dadce0"/>
+        <text x="${x - 11.5}" y="${y + 3.4}" text-anchor="middle" font-size="9.2" font-weight="700" font-family="var(--sans)" fill="#5f6368">${esc(opName(n.op))}</text>
         <text x="${x + 13.5}" y="${y + 3.6}" text-anchor="middle" font-size="10.2" font-weight="700" font-family="var(--mono)" fill="${vcol}" ${!r.ok && st.reveal ? 'font-style="italic" opacity="0.7"' : ''}>${esc(vtxt)}</text>
       </g>`);
     }
@@ -403,9 +403,9 @@ export function mountA2(container, data, ctx) {
     const okRoot = res[0].ok;
     const ex = examples()[st.ex];
     const match = rootN.val === ex.y;
-    out.push(`<path d="M${rx + 2},${ry} L${rx + 12},${ry}" stroke="#10151c" stroke-width="1.4"/><path d="M${rx + 9},${ry - 3.5} L${rx + 13},${ry} L${rx + 9},${ry + 3.5}" fill="none" stroke="#10151c" stroke-width="1.4"/>`);
+    out.push(`<path d="M${rx + 2},${ry} L${rx + 12},${ry}" stroke="#1f1f1f" stroke-width="1.4"/><path d="M${rx + 9},${ry - 3.5} L${rx + 13},${ry} L${rx + 9},${ry + 3.5}" fill="none" stroke="#1f1f1f" stroke-width="1.4"/>`);
     const bx = rx + 15;
-    out.push(`<rect x="${bx}" y="${ry - 12}" width="${ansW - 6}" height="24" rx="6" fill="${okRoot ? '#10151c' : '#fff'}" stroke="#10151c" stroke-width="1.4" ${okRoot ? '' : 'stroke-dasharray="3 2"'}/><text x="${bx + (ansW - 6) / 2}" y="${ry + 4}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="${okRoot ? '#fff' : '#667080'}">y=${esc(okRoot || st.reveal ? sym(rootN.val) : '?')}${okRoot && match ? ' ✓' : ''}</text>`);
+    out.push(`<rect x="${bx}" y="${ry - 12}" width="${ansW - 6}" height="24" rx="6" fill="${okRoot ? '#1f1f1f' : '#fff'}" stroke="#1f1f1f" stroke-width="1.4" ${okRoot ? '' : 'stroke-dasharray="3 2"'}/><text x="${bx + (ansW - 6) / 2}" y="${ry + 4}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--mono)" fill="${okRoot ? '#fff' : '#5f6368'}">y=${esc(okRoot || st.reveal ? sym(rootN.val) : '?')}${okRoot && match ? ' ✓' : ''}</text>`);
     return `<svg class="fr-a2-tree" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(t('Expression tree, leaves on the left flow into the root on the right', '表达式树：叶子在左，向右汇入根节点'))}">${out.join('')}</svg>`;
   }
 
@@ -490,8 +490,8 @@ export function mountA2(container, data, ctx) {
             <span><i style="background:#e6eaf0"></i>${t('unobserved', '未观测')}</span>
             <span><i style="background:var(--O)"></i>${t('directly queried', '直接查询')}</span>
             <span><i style="background:var(--peer)"></i>${t('free Latin deduction', '拉丁方免费推导')}</span>
-            <span><i style="background:#fff;border:2px solid #10151c"></i>${t('newest query', '最新查询')}</span>
-            <span><i style="background:#fff;border:1.5px dashed #667080"></i>${t('needed by expression', '表达式所需')}</span>
+            <span><i style="background:#fff;border:2px solid #1f1f1f"></i>${t('newest query', '最新查询')}</span>
+            <span><i style="background:#fff;border:1.5px dashed #5f6368"></i>${t('needed by expression', '表达式所需')}</span>
             <span><i style="background:#fff;border:2.5px solid var(--I)"></i>${t('inspected cell', '检视中')}</span>
           </div>
           <div class="fr-a2-note">${t('Every row and column of a Latin square is a permutation of the 8 symbols — once a line is pinned down, its remaining cells come for free.', '拉丁方的每行每列都是 8 个符号的置换——一旦某行或列被约束到唯一，剩余格即可免费推出。')}</div>
