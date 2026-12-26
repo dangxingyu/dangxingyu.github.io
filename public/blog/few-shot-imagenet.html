@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LLM-Written Code vs. ResNet on Few-Shot ImageNet</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="GPT-6.3 Astra wrote a 457-line image classifier with no neural net. With 5 ImageNet images per class it beats a tuned ResNet-18 trained on the same images. At 50 the ResNet catches up." data-zh="GPT-6.3 Astra 写了一个 457 行、没有神经网络的图像分类器。ImageNet 每类只有 5 张图时，它胜过用同样图片训练、仔细调过的 ResNet-18；到 50 张时，ResNet 追了上来。">
+<link rel="canonical" href="https://dangxingyu.github.io/blog/few-shot-imagenet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Xingyu Dang">
+<meta property="og:title" content="LLM-Written Code vs. ResNet on Few-Shot ImageNet">
+<meta property="og:description" content="GPT-6.3 Astra wrote a 457-line image classifier with no neural net. With 5 ImageNet images per class it beats a tuned ResNet-18 trained on the same images. At 50 the ResNet catches up.">
+<meta property="og:url" content="https://dangxingyu.github.io/blog/few-shot-imagenet.html">
+<meta property="og:image" content="https://dangxingyu.github.io/covers/og-few-shot-imagenet.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@xingyudang">
+<meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-few-shot-imagenet.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310151c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%231f5db8'/%3E%3C/svg%3E">
+<script>
+// Select the language before the browser lays out the article or follows a fragment.
+(() => {
+  const query = new URLSearchParams(location.search).get('lang');
+  let saved, legacy;
+  try {
+    saved = localStorage.getItem('lang');
+    legacy = localStorage.getItem('lil-lang');
+  } catch {}
+  const lang = [query, saved, legacy].find(v => v === 'zh' || v === 'en') || 'en';
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&amp;family=JetBrains+Mono:wght@400;500&amp;family=STIX+Two+Text:ital,wght@0,400;1,400&amp;display=swap">
+<style>
+/* Layout: a 680px reading column. Figures, tables and the card row break out to 840px on wide screens, and sit on the page without boxes. */
+:root {
+  --bg: #ffffff;
+  --ink: #10151c;
+  --text: #2e3540;
+  --muted: #667080;
+  --faint: #98a1ae;
+  --rule: #e4e7ec;
+  --rule-2: #cdd3dc;
+  --panel: #f3f5f8;
+  --link: #1f5db8;
+  --a-hl: rgba(31, 93, 184, .13);
+
+  --read: "Iowan Old Style BT", "Iowan Old Style", "Source Serif 4", Georgia, serif;   /* prose and headings */
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;                              /* figures, tables, labels */
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --col: 680px;
+  --wide: 840px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 18px/1.6 var(--read);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+::selection { background: var(--a-hl); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: var(--col); margin: 0 auto; }
+
+.masthead { padding-top: clamp(40px, 8vw, 72px); }
+h1 { font-size: clamp(32px, 5.4vw, 42px); line-height: 1.14; letter-spacing: -0.005em; font-weight: 600; color: var(--ink); margin: 0; text-wrap: balance; }
+.dek { font-size: clamp(19px, 2.4vw, 21px); line-height: 1.45; color: var(--text); margin: 12px 0 0; text-wrap: pretty; }
+.byline { margin: 18px 0 0; font: 14px/1.5 var(--sans); color: var(--muted); }
+.byline b { color: var(--ink); font-weight: 500; }
+
+/* prose */
+main section { padding-top: 8px; }
+h2 { font-size: 25px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 60px 0 0; text-wrap: balance; }
+section > h3 { margin: 36px 0 0; font-size: 20px; line-height: 1.35; color: var(--ink); font-weight: 600; text-wrap: balance; }
+p { margin: 16px 0 0; text-wrap: pretty; }
+strong { color: var(--ink); font-weight: 600; }
+ul.tight { margin: 14px 0 0; padding-left: 20px; }
+ul.tight li { margin-top: 8px; }
+ul.tight li::marker { color: var(--faint); }
+
+/* figures and tables */
+figure { margin: 40px 0; font-family: var(--sans); }
+figure + p { margin-top: 0; }
+.fig-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.fig-title h3 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.card { position: relative; }
+figcaption { margin-top: 12px; max-width: var(--col); font-size: 13.5px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+figcaption b { color: var(--ink); font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.data tr:last-child td { border-bottom: 0; }
+table.data th { font-weight: 700; color: var(--ink); font-size: 13px; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data td.neg { color: var(--ink); font-weight: 700; }
+#ood-curve .ci { display: block; color: var(--muted); font-size: .9em; }
+/* results table: heavy rules at top and bottom, the way the paper sets it */
+.tbl table.data { font-size: 15px; }
+.tbl table.data thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule-2); }
+.tbl table.data tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+.tbl table.data th:first-child, .tbl table.data td:first-child { padding-left: 2px; }
+.tbl table.data th:last-child, .tbl table.data td:last-child { padding-right: 2px; }
+
+.tldr { margin-top: 36px; background: var(--panel); border-radius: 10px; padding: 18px 24px 22px; }
+.tldr .k { font: 700 12px var(--sans); letter-spacing: .05em; color: var(--muted); }
+.tldr p { font-size: 17px; line-height: 1.58; margin-top: 10px; }
+.tldr .k + p { margin-top: 6px; }
+.teaser { font-family: var(--sans); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 14px; margin-top: 20px; }
+.tcard { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 12px; min-width: 0; border: 1px solid var(--rule); border-radius: 10px; padding: 15px 16px 17px; color: var(--text); background: var(--bg); transition: border-color .15s; }
+.tcard, .tcard:hover { text-decoration: none; }
+.tcard:hover { border-color: var(--rule-2); }
+.tcard .tk { display: flex; justify-content: space-between; font: 700 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.tcard .tk::after { content: "→"; color: var(--faint); transition: color .15s; }
+.tcard:hover .tk::after { color: var(--ink); }
+.tcard .tq { font-size: 14.5px; line-height: 1.4; font-weight: 700; color: var(--ink); text-wrap: pretty; }
+.tcard .tn { font-size: 25px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tcard .tn small { font-size: 15px; font-weight: 500; color: var(--muted); margin: 0 2px; }
+.tcard .ts { font-size: 13px; line-height: 1.4; color: var(--muted); margin-top: 4px; text-wrap: pretty; }
+@media (max-width: 640px) {
+  .teaser { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 12px; }
+  .tcard { grid-row: auto; grid-template-rows: none; }
+}
+
+/* video */
+.trailer .card { overflow: hidden; border-radius: 10px; background: var(--panel); }
+.trailer video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; background: var(--panel); }
+.episodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .episodes { grid-template-columns: minmax(0, 1fr); } }
+figure a, figure picture, figure img { display: block; }
+figure img { width: 100%; height: auto; }
+figure a, .post-banner { cursor: zoom-in; }
+
+.pending { margin: 20px 0 0; padding: 16px 20px 18px; border: 1px dashed var(--rule-2); border-radius: 10px; background: var(--panel); }
+.pending .k { font: 700 11.5px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--link); }
+.pending h3 { margin: 6px 0 0; color: var(--ink); font-size: 18px; line-height: 1.35; font-weight: 600; }
+.pending p { font-size: 16.5px; line-height: 1.58; margin: 4px 0 0; }
+.foot { display: flex; justify-content: flex-end; margin: 40px 0 72px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .tldr { padding: 14px 16px 16px; }
+  .tldr p { font-size: 16.5px; }
+  h2 { font-size: 22.5px; margin-top: 48px; }
+  table.data { font-size: 13px; }
+  table.data th, table.data td { padding: 8px 9px; }
+  .tbl table.data { font-size: 13.5px; }
+  .tbl table.data th, .tbl table.data td { padding: 9px 7px; }
+  .tbl table.data td:first-child { white-space: normal; min-width: 92px; }
+  .tbl table.data th { white-space: normal; vertical-align: bottom; }
+  :is(#fixed-probe, #low-data, #ood-curve, #robosuite, #extension) table.data td:first-child { min-width: 0; }
+  :is(#fixed-probe, #low-data, #ood-curve, #robosuite, #extension) table.data :is(th, td) { padding-inline: 3px; }
+}
+@media (min-width: 900px) {
+  figure, .teaser { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); }
+  /* the TL;DR panel lines up with the card row below it; its text stays in the reading column */
+  .tldr { margin-left: calc((var(--col) - var(--wide)) / 2); margin-right: calc((var(--col) - var(--wide)) / 2); padding-left: calc((var(--wide) - var(--col)) / 2); padding-right: calc((var(--wide) - var(--col)) / 2); }
+}
+/* Contents: a list under the masthead on narrow screens, a fixed column left of the figures on wide ones.
+   A rail runs beside the list: grey for the whole post, blue down to the section being read, a thicker mark on that section. */
+.toc { font-family: var(--sans); max-width: var(--col); margin: 26px auto 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { color: var(--muted); text-decoration: none; border: 0; }
+.toc .toc-h { display: block; margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.toc > ol { display: block; position: relative; padding-left: 2px; }
+.toc > ol::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--link), var(--link)) 0 0 / 100% var(--p0, 0px) no-repeat var(--rule); opacity: .55; }
+.toc > ol::after { content: ""; position: absolute; left: -1px; top: var(--p0, 0px); width: 4px; height: var(--p1, 0px); border-radius: 4px; background: var(--link);
+  transition: top .22s ease, height .22s ease; }
+.toc > ol > li > a { display: block; padding: 5px 10px 5px 14px; margin: 1px 0; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.35;
+  transition: color .15s, background-color .15s; }
+.toc > ol > li > a.read { color: var(--text); }
+.toc > ol > li > a:hover { color: var(--ink); background: var(--panel); }
+.toc > ol > li > a.active { color: var(--link); font-weight: 600; background: #eef4fc; }
+@media (min-width: 1180px) {
+  .toc { position: fixed; top: 96px; left: max(12px, calc(50% - var(--wide) / 2 - 248px)); width: min(208px, calc(50vw - var(--wide) / 2 - 28px)); max-width: none; margin: 0; padding: 0;
+         z-index: 30; max-height: calc(100vh - 128px); overflow-y: auto; scrollbar-width: thin; }
+  .toc > ol > li > a { font-size: 13px; }
+}
+@media (min-width: 1400px) { .toc > ol > li > a { font-size: 13.5px; } }
+@media print { .toc { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.site-back { display: inline-flex; align-items: center; gap: 8px; font: 14px/1 var(--sans); color: var(--muted); text-decoration: none; padding: 8px 10px; margin-left: -10px; border-radius: 6px; }
+.site-back:hover { color: var(--ink); background: var(--panel); }
+.site-back svg { width: 16px; height: 16px; }
+
+html[data-lang="en"] [lang="zh"], html[data-lang="zh"] [lang="en"] { display: none !important; }
+[lang="zh"] { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", var(--sans); }
+html[data-lang="zh"] body { line-height: 1.85; }
+html[data-lang="zh"] th { word-break: keep-all; }
+@media (max-width: 360px) {
+  html[data-lang="zh"] .tbl table.data :is(th, td) { padding-inline: 3px; }
+  html[data-lang="zh"] .tbl table.data td:first-child { min-width: 0; }
+}
+html[data-lang="zh"] h1 { line-height: 1.3; word-break: keep-all; }
+html[data-lang="zh"] :is(.dek, .tldr p, figcaption, .tcard .ts, .pending p) { line-height: 1.7; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.langsw { display: flex; align-items: center; gap: 3px; font: 13px var(--sans); color: var(--faint); }
+.langsw button { color: var(--muted); background: none; font: 600 14px var(--sans); border: 0; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
+.langsw button:hover { background: var(--panel); }
+.langsw button[aria-pressed="true"] { color: var(--link); }
+@media print { .topbar { display: none; } }
+
+/* Fit the three illustrated panels in the site banner. The link opens the complete figure. */
+.post-banner { display: block; border-bottom: 1px solid var(--rule); }
+.post-banner img { display: block; width: 60%; height: auto; margin: 0 auto; aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 58%; }
+@media (max-width: 640px) { .post-banner img { width: 100%; } }
+.post-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px #E3DDD2; margin: 0 0 20px; }
+</style>
+<style>.four text { font-size: 14px; } @media (max-width: 560px) { .four text { font-size: 20px; } }</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header class="col masthead">
+    <div class="topbar"><a class="site-back" href="/blog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span lang="en">All posts</span><span lang="zh">全部文章</span></a><div class="langsw" role="group" aria-label="Language" data-zh="语言"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">|</span><button type="button" data-set-lang="zh" aria-pressed="false">中文</button></div></div>
+    <h1><span lang="en">LLM-Written Code vs. ResNet on Few-Shot ImageNet</span><span lang="zh">少样本 ImageNet：LLM 写的代码和 ResNet</span></h1>
+    <p class="dek"><span lang="en">With 5 images per class, a program with no neural net does better than a tuned ResNet-18.</span><span lang="zh">每类只有 5 张图时，一个没有神经网络的程序比仔细调过的 ResNet-18 更准。</span></p>
+    <p class="byline"><span lang="en"><b>Xingyu Dang</b> · Dec 26, 2026</span><span lang="zh"><b>党星宇</b> · 2026 年 12 月 26 日</span></p>
+  </header>
+  <nav class="toc" aria-label="Contents" data-zh="目录"><div class="toc-h"><span lang="en">Contents</span><span lang="zh">目录</span></div><ol><li><a href="#result"><span lang="en">The result</span><span lang="zh">结果</span></a></li><li><a href="#code"><span lang="en">What the code does</span><span lang="zh">代码做了什么</span></a></li><li><a href="#how"><span lang="en">How it was written</span><span lang="zh">怎么写出来的</span></a></li><li><a href="#resnet"><span lang="en">The ResNet had to be good</span><span lang="zh">ResNet 也得够强</span></a></li><li><a href="#ridge"><span lang="en">Where the ResNet wins</span><span lang="zh">ResNet 赢的地方</span></a></li><li><a href="#limits"><span lang="en">Before you quote this</span><span lang="zh">引用之前</span></a></li><li><a href="#open"><span lang="en">Code</span><span lang="zh">代码</span></a></li></ol></nav>
+</div>
+<main class="wrap"><div class="col">
+<figure><a href="/blog/few-shot-imagenet/main.webp"><img src="/blog/few-shot-imagenet/main.webp" width="2000" height="1200" style="border-radius:10px" alt="Top-1 accuracy at 5, 10, 20 and 50 images per class. Code by GPT-6.3 Astra: 20.8, 29.3, 38.9, 49.0 percent. ResNet-18 heavily tuned for few-shot: 14.8, 23.6, 34.4, 48.5 percent." data-zh="每类 5、10、20、50 张图时的 Top-1 准确率。GPT-6.3 Astra 写的代码：20.8、29.3、38.9、49.0%。为少样本仔细调过的 ResNet-18：14.8、23.6、34.4、48.5%。"></a><figcaption><span lang="en">The small pictures are real training images: every flamingo the program sees at each size.</span><span lang="zh">下面的小图是真实的训练图：每一档里，程序见过的火烈鸟全在这里。</span></figcaption></figure>
+<section id="result">
+<p><span lang="en">Take a handful of images from each of the 1,000 ImageNet classes and throw the rest away. What can still be learned from them?</span><span lang="zh">从 ImageNet 的 1,000 个类别里，每类只留几张图，其余全部扔掉。剩下的还够学出什么？</span></p>
+<p><span lang="en">We compared two answers at 5, 10, 20 and 50 images per class. One is a ResNet-18 trained from random weights. The other is 457 lines of Python written by GPT-6.3 Astra in Codex. The program measures an image with fixed formulas and classifies it with one ridge regression. It contains no neural net and uses no gradients. Neither side gets pretrained weights or extra images.</span><span lang="zh">我们在每类 5、10、20、50 张图上比较了两种做法。一种是从随机权重开始训练的 ResNet-18。另一种是 GPT-6.3 Astra 在 Codex 里写的 457 行 Python：用固定的公式测量图片，再用一次岭回归分类，没有神经网络，也不用梯度。两边都没有预训练权重，也没有额外图片。</span></p>
+<p><span lang="en">With 5 images per class, the code is right on 20.8% of the test images and the ResNet on 14.8%. The gap closes as images are added. At 50 they are level.</span><span lang="zh">每类只有 5 张图时，代码答对 20.8%，ResNet 答对 14.8%。图越多，差距越小，到 50 张时打平。</span></p>
+</section>
+<section id="code"><h2><span lang="en">What the code does</span><span lang="zh">代码做了什么</span></h2>
+<ul class="tight"><li><span lang="en">Look at the image at several sizes, straight and tilted by ±15°, and cut it into small overlapping patches.</span><span lang="zh">把图片缩放成几种大小，除了正着看，还左右各转 15° 看，再切成很多互相重叠的小块。</span></li><li><span lang="en">Describe every patch with fixed formulas: edge directions, colour differences, stripes at several widths, fine texture.</span><span lang="zh">用写死的公式描述每个小块：边缘方向、颜色差别、不同宽度的条纹、细纹理。</span></li><li><span lang="en">Sort all patches of the training images into about 4,600 groups, without labels. An image is then described by how its patches differ from the average of each group. This is a Fisher vector, a standard tool from before deep learning.</span><span lang="zh">不看标签，把训练图里的小块分成大约 4,600 组。一张图就用"它的小块和每组平均差多少"来表示。这叫 Fisher vector，是深度学习之前常用的方法。</span></li><li><span lang="en">Compare the image with every training image, and turn the similarities into class scores with one ridge regression, solved in one step.</span><span lang="zh">拿这张图和每张训练图比相似度，再用一次岭回归直接算出每个类别的分数。</span></li></ul>
+<p><span lang="en">Everything that depends on data, such as the groups and the regression weights, is computed from the few training images of that run.</span><span lang="zh">分组、回归权重这些要从数据里算的东西，都只用这一次给的那几张训练图。</span></p>
+</section>
+<section id="how"><h2><span lang="en">How it was written</span><span lang="zh">它是怎么写出来的</span></h2>
+<p><span lang="en">We started from an older Codex program that scored 14.3% at 5 images per class. Four Codex agents then improved it in parallel. Each looked after one part and posted its results on a shared board. They changed one thing, ran it, read the score, and kept it or dropped it. After about 280 runs the score at 5 images was 20.8%. These four changes helped most:</span><span lang="zh">起点是 Codex 早先写的一个程序，每类 5 张图时是 14.3%。之后 4 个 Codex 同时改，每个负责一部分，结果都贴在同一个讨论区。每次只改一处，跑一遍，看分数，有用就留，没用就扔。跑了大约 280 次之后，5 张图的成绩到了 20.8%。帮助最大的四个改动：</span></p>
+<figure><div class="tablewrap tbl"><table class="data"><thead><tr><th><span lang="en">Points gained</span><span lang="zh">涨了多少分</span></th><th>5</th><th>10</th><th>20</th><th>50</th></tr></thead><tbody><tr><td><span lang="en">Whitening and a better similarity function</span><span lang="zh">去掉特征之间的重复，换更好的相似度函数</span></td><td>+0.9</td><td>+1.7</td><td>+2.3</td><td>+2.5</td></tr><tr><td><span lang="en">Views tilted by ±15°</span><span lang="zh">加入左右各转 15° 的视角</span></td><td>+0.8</td><td>+0.8</td><td>+1.6</td><td>+2.1</td></tr><tr><td><span lang="en">Larger image sizes, 288 and then 384 pixels</span><span lang="zh">加入更大的图，先 288 再到 384 像素</span></td><td>+1.2</td><td>+1.7</td><td>+1.4</td><td>+2.2</td></tr><tr><td><span lang="en">Stripe detectors (Gabor filters)</span><span lang="zh">条纹检测（Gabor 滤波）</span></td><td>+0.8</td><td>+0.8</td><td>+1.1</td><td>+1.0</td></tr></tbody></table></div><figcaption><span lang="en">Gain on the tuning split when each change was added, at 5, 10, 20 and 50 images per class.</span><span lang="zh">每个改动加进去时，在调参那组图片上涨的分数（每类 5、10、20、50 张）。</span></figcaption></figure>
+<p><span lang="en">This way of working comes from Jiayi Weng’s post <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets</a>, where GPT-6.3 Astra wrote a classifier for the full ImageNet, with 1.28 million training images.</span><span lang="zh">这种做法来自 Jiayi Weng 的文章 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets</a>。那篇文章里，GPT-6.3 Astra 给完整的 ImageNet（128 万张训练图）写了一个分类器。</span></p>
+</section>
+<section id="resnet"><h2><span lang="en">The ResNet had to be good</span><span lang="zh">ResNet 也得够强</span></h2>
+<p><span lang="en">Beating a weak baseline means nothing. Our first ResNet-18, trained with a standard recipe, scored 3.8% at 5 images per class. Four more Codex agents tuned it for about two hours and 70 runs. Much longer training, stronger image augmentation, two small changes to the architecture (ResNet-18-D) and a contrastive loss at 5 and 10 images brought it to 14.8%.</span><span lang="zh">赢一个很弱的对手没有意义。我们最初的 ResNet-18 用标准方法训练，每类 5 张图时只有 3.8%。另外 4 个 Codex 花了大约两小时、70 次实验来调它。训练时间拉长很多，图片增强加强，结构做了两处小改动（ResNet-18-D），5 和 10 张图时再加一个对比损失，最后到了 14.8%。</span></p>
+</section>
+<section id="ridge"><h2><span lang="en">Where the ResNet wins</span><span lang="zh">ResNet 赢的地方</span></h2>
+<p><span lang="en">The figure at the top uses the ResNet’s own output layer. The code gets a ridge regression, so we gave the ResNet one too. We froze the trained network, measured how strongly its channels vary together in each of its four stages, and fitted one ridge regression on that.</span><span lang="zh">最上面那张图里，ResNet 用的是它自己的输出层。代码用的是岭回归，所以我们也给 ResNet 配了一个：把训练好的网络固定住，在它的四个阶段里分别算通道之间的相关性，再用这些做一次岭回归。</span></p>
+<figure><div class="card"><svg viewBox="0 0 760 440" role="img" aria-label="Top-1 accuracy of four classifiers at 5, 10, 20 and 50 images per class; the numbers are in the table below." class="four" style="width:100%;height:auto;font-family:var(--sans)"><line x1="58" x2="505" y1="372.0" y2="372.0" stroke="#e4e7ec"/><text x="48" y="376.0" font-size="13" fill="#667080" text-anchor="end">0%</text><line x1="58" x2="505" y1="308.7" y2="308.7" stroke="#e4e7ec"/><text x="48" y="312.7" font-size="13" fill="#667080" text-anchor="end">10%</text><line x1="58" x2="505" y1="245.5" y2="245.5" stroke="#e4e7ec"/><text x="48" y="249.5" font-size="13" fill="#667080" text-anchor="end">20%</text><line x1="58" x2="505" y1="182.2" y2="182.2" stroke="#e4e7ec"/><text x="48" y="186.2" font-size="13" fill="#667080" text-anchor="end">30%</text><line x1="58" x2="505" y1="118.9" y2="118.9" stroke="#e4e7ec"/><text x="48" y="122.9" font-size="13" fill="#667080" text-anchor="end">40%</text><line x1="58" x2="505" y1="55.6" y2="55.6" stroke="#e4e7ec"/><text x="48" y="59.6" font-size="13" fill="#667080" text-anchor="end">50%</text><text x="58.0" y="396" font-size="13" fill="#667080" text-anchor="middle">5</text><text x="192.5" y="396" font-size="13" fill="#667080" text-anchor="middle">10</text><text x="327.1" y="396" font-size="13" fill="#667080" text-anchor="middle">20</text><text x="505.0" y="396" font-size="13" fill="#667080" text-anchor="middle">50</text><text x="281.5" y="426" font-size="13" fill="#667080" text-anchor="middle"><tspan lang="en">images per class</tspan><tspan lang="zh">每类图片数</tspan></text><polyline points="58.0,266.5 192.5,205.1 327.1,133.3 505.0,43.4" fill="none" stroke="#10151c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/><circle cx="58.0" cy="266.5" r="4.5" fill="#10151c" stroke="#fff" stroke-width="2"/><circle cx="192.5" cy="205.1" r="4.5" fill="#10151c" stroke="#fff" stroke-width="2"/><circle cx="327.1" cy="133.3" r="4.5" fill="#10151c" stroke="#fff" stroke-width="2"/><circle cx="505.0" cy="43.4" r="4.5" fill="#10151c" stroke="#fff" stroke-width="2"/><line x1="512" y1="43.4" x2="523" y2="43.4" stroke="#10151c"/><text x="528" y="47.9" font-size="13.5" fill="#10151c"><tspan lang="en">ResNet-18 + ridge</tspan><tspan lang="zh">ResNet-18 + 岭回归</tspan></text><polyline points="58.0,278.4 192.5,222.6 327.1,154.5 505.0,64.8" fill="none" stroke="#8b919c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58.0" cy="278.4" r="4.5" fill="#8b919c" stroke="#fff" stroke-width="2"/><circle cx="192.5" cy="222.6" r="4.5" fill="#8b919c" stroke="#fff" stroke-width="2"/><circle cx="327.1" cy="154.5" r="4.5" fill="#8b919c" stroke="#fff" stroke-width="2"/><circle cx="505.0" cy="64.8" r="4.5" fill="#8b919c" stroke="#fff" stroke-width="2"/><line x1="512" y1="64.8" x2="523" y2="91.4" stroke="#8b919c"/><text x="528" y="95.9" font-size="13.5" fill="#10151c"><tspan lang="en">ResNet-18</tspan><tspan lang="zh">ResNet-18</tspan></text><polyline points="58.0,293.4 192.5,256.7 327.1,210.1 505.0,160.9" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58.0" cy="293.4" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/><circle cx="192.5" cy="256.7" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/><circle cx="327.1" cy="210.1" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/><circle cx="505.0" cy="160.9" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/><line x1="512" y1="160.9" x2="523" y2="160.9" stroke="#2a78d6"/><text x="528" y="165.4" font-size="13.5" fill="#10151c"><tspan lang="en">Weng’s program</tspan><tspan lang="zh">Weng 的程序</tspan></text><polyline points="58.0,240.4 192.5,186.5 327.1,126.1 505.0,61.7" fill="none" stroke="#e34948" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="58.0" cy="240.4" r="4.5" fill="#e34948" stroke="#fff" stroke-width="2"/><circle cx="192.5" cy="186.5" r="4.5" fill="#e34948" stroke="#fff" stroke-width="2"/><circle cx="327.1" cy="126.1" r="4.5" fill="#e34948" stroke="#fff" stroke-width="2"/><circle cx="505.0" cy="61.7" r="4.5" fill="#e34948" stroke="#fff" stroke-width="2"/><line x1="512" y1="61.7" x2="523" y2="67.4" stroke="#e34948"/><text x="528" y="71.9" font-size="13.5" fill="#10151c" font-weight="700"><tspan lang="en">Code by GPT-6.3 Astra</tspan><tspan lang="zh">GPT-6.3 Astra 写的代码</tspan></text></svg></div><div class="tablewrap tbl"><table class="data"><thead><tr><th><span lang="en">Top-1 accuracy, %</span><span lang="zh">Top-1 准确率，%</span></th><th>5</th><th>10</th><th>20</th><th>50</th></tr></thead><tbody><tr><td><span lang="en">Code by GPT-6.3 Astra</span><span lang="zh">GPT-6.3 Astra 写的代码</span></td><td><strong>20.8</strong></td><td><strong>29.3</strong></td><td><strong>38.9</strong></td><td>49.0</td></tr><tr><td><span lang="en">ResNet-18, its own output layer</span><span lang="zh">ResNet-18，自己的输出层</span></td><td>14.8</td><td>23.6</td><td>34.4</td><td>48.5</td></tr><tr><td><span lang="en">ResNet-18, ridge on all four stages</span><span lang="zh">ResNet-18，四层特征加岭回归</span></td><td>16.7</td><td>26.4</td><td>37.7</td><td><strong>51.9</strong></td></tr><tr><td><span lang="en">Weng’s ImageNet program, refit</span><span lang="zh">Weng 的 ImageNet 程序，重新拟合</span></td><td>12.4</td><td>18.2</td><td>25.6</td><td>33.4</td></tr></tbody></table></div><figcaption><span lang="en">Mean of two splits that nobody tuned on, 10,000 test images each. The best number in each column is bold.</span><span lang="zh">两组没有用来调参的图片的平均，每组 1 万张测试图。每列最好的数字加粗。</span></figcaption></figure>
+<p><span lang="en">This adds 1.9 to 3.4 points. The ResNet is still 4.1 points behind at 5 images per class and 1.1 behind at 20, but at 50 it wins by 2.9 points. With both sides on a ridge regression, what differs is the features. Those the LLM wrote are better with few images. Those the network learned are better once it has 50 per class.</span><span lang="zh">这样能涨 1.9 到 3.4 分。每类 5 张图时，ResNet 还差 4.1 分，20 张时差 1.1 分，但 50 张时反过来赢 2.9 分。两边都用岭回归，差别就只在特征上：图少时，LLM 写的特征更好；到了每类 50 张，网络自己学的特征更好。</span></p>
+<p><span lang="en">We also refitted Weng’s program on our few images. It was designed for about 1,300 images per class, and we left out its last steps, which need many images per class. So this row shows how far that design carries over, not how good the program is.</span><span lang="zh">我们也把 Weng 的程序放到这几张图上重新拟合。它是为每类大约 1,300 张图设计的，最后几步需要每类很多图，我们没有用。所以这一行只说明那套设计搬到少样本上能剩多少，不代表那个程序的水平。</span></p>
+</section>
+<section id="limits"><h2><span lang="en">Before you quote this</span><span lang="zh">引用之前</span></h2>
+<ul class="tight">
+<li><span lang="en">Every number is the mean of one run on each of two splits. All tuning used a third split. Differences of a point or less could change with another run.</span><span lang="zh">每个数字都是两组图片上各跑一次的平均，调参用的是第三组。一分以内的差距，换一次运行就可能变。</span></li>
+<li><span lang="en">The test images were held out from the ImageNet training set. Scores on the official validation set would be lower, by 2 to 3 points in our earlier tests.</span><span lang="zh">测试图是从 ImageNet 训练集里留出来的。换成官方验证集，分数会更低，我们以前测过，大约低 2 到 3 分。</span></li>
+<li><span lang="en">Both sides were still improving when we froze these versions.</span><span lang="zh">定下这些版本的时候，两边都还在继续变好。</span></li>
+<li><span lang="en">We only compared with networks trained from scratch. A pretrained network would do much better than anything here.</span><span lang="zh">我们只和从头训练的网络比。用预训练网络，成绩会比这里所有方法高得多。</span></li></ul>
+</section>
+<section id="open"><h2><span lang="en">Code</span><span lang="zh">代码</span></h2>
+<p><span lang="en">The program, the ResNet, the image lists of all three splits and the scores are at <a href="https://github.com/dangxingyu/few-shot-imagenet">github.com/dangxingyu/few-shot-imagenet</a>.</span><span lang="zh">程序、ResNet、三组图片的文件名和全部分数都在 <a href="https://github.com/dangxingyu/few-shot-imagenet">github.com/dangxingyu/few-shot-imagenet</a>。</span></p>
+</section>
+<div class="foot"><a href="#top"><span lang="en">Back to top</span><span lang="zh">回到顶部</span></a></div>
+</div></main>
+<script>
+  // contents: the section being read is marked, and the rail beside the list is filled down to it
+  (function () {
+    const toc = document.querySelector('.toc'), ol = toc && toc.querySelector('ol'), banner = document.querySelector('.post-banner');
+    if (!ol) return;
+    const links = [...ol.querySelectorAll('a')], secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+    const mark = () => {
+      const fixed = getComputedStyle(toc).position === 'fixed', top = Math.max(96, banner ? banner.getBoundingClientRect().bottom + 32 : 0);
+      toc.style.top = fixed ? top + 'px' : ''; toc.style.maxHeight = fixed ? (innerHeight - top - 32) + 'px' : '';
+      let at = 0; const y = innerHeight * 0.3;
+      secs.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= y) at = i; });
+      if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight) at = links.length - 1;
+      links.forEach((a, i) => {
+        a.classList.toggle('active', i === at);
+        a.classList.toggle('read', i < at);
+        if (i === at) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+      ol.style.setProperty('--p0', links[at].offsetTop + 'px'); ol.style.setProperty('--p1', links[at].offsetHeight + 'px');
+    };
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('.langsw button');
+    // Keep a single copy of each image, video and landmark in the document.
+    const labels = [...document.querySelectorAll('[data-zh]')].map(el => {
+      const attr = el.matches('img') ? 'alt' : el.matches('meta') ? 'content' : 'aria-label';
+      return { el, attr, en: el.getAttribute(attr), zh: el.dataset.zh };
+    });
+    function setLang(lang) {
+      root.dataset.lang = lang;
+      root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = document.querySelector('h1 [lang="' + lang + '"]').textContent;
+      labels.forEach(label => label.el.setAttribute(label.attr, label[lang]));
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.setLang === lang)));
+      mark();
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const lang = button.dataset.setLang;
+      setLang(lang);
+      try {
+        localStorage.setItem('lang', lang);
+        localStorage.setItem('lil-lang', lang);
+      } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', lang);
+      history.replaceState(null, '', url);
+    }));
+    setLang(root.dataset.lang);
+    document.fonts.ready.then(mark);
+
+    let pending = false;
+    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; mark(); }); } }, { passive: true });
+    addEventListener('resize', mark); addEventListener('load', mark);
+  })();
+
+</script>
+</body>
+</html>
