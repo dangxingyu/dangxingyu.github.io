@@ -19,27 +19,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@xingyudang">
 <meta name="twitter:image" content="https://dangxingyu.github.io/covers/og-few-shot-imagenet.jpg">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0b0e'/%3E%3Cpath d='M6 24L26 9' stroke='%23ff5f57' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 27L27 13' stroke='%23e8710a' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M5 19L27 5' stroke='%231f5fbf' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root { --ink: #1f1f1f; --ink-2: #3c4043; --muted: #5f6368; --rule: #dadce0; --red: #d8433b; --sans: "Hanken Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; color-scheme: light; }
+:root { --ink: #1f1f1f; --ink-2: #3c4043; --muted: #5f6368; --rule: #dadce0; --accent: #1f5fbf; --sans: "Hanken Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: var(--ink-2); font: 400 18px/1.62 var(--sans); -webkit-font-smoothing: antialiased; }
 html[data-lang="en"] [lang="zh"], html[data-lang="zh"] [lang="en"] { display: none !important; }
 html[data-lang="zh"] body { line-height: 1.8; }
 .page { max-width: 1160px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
-a { color: inherit; } a:hover { color: var(--red); }
-:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+a { color: inherit; } a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .top { border-bottom: 1px solid var(--rule); }
 .top-in { display: flex; align-items: center; gap: 28px; height: 60px; font-size: 16px; }
 .top a { text-decoration: none; }
 .top-in > a:first-child { margin-right: auto; }
 .langs { display: flex; gap: 12px; }
 .langs button { border: 0; background: none; padding: 6px 2px; cursor: pointer; font: inherit; color: var(--muted); }
-.langs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: 0 2px 0 var(--red); }
+.langs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: 0 2px 0 var(--accent); }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 64px; align-items: end; padding: 56px 0 36px; }
 h1 { margin: 0; font-weight: 400; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
 h1 .nb { white-space: nowrap; }
@@ -47,7 +47,7 @@ html[data-lang="zh"] h1 { line-height: 1.22; letter-spacing: 0; }
 .lead { margin: 0; font-size: 19px; line-height: 1.52; color: var(--ink); text-wrap: pretty; }
 html[data-lang="zh"] .lead { line-height: 1.75; }
 .byline { margin: 12px 0 0; font-size: 16px; color: var(--muted); }
-figure { margin: 0; } figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+figure { margin: 8px 0 0; } figure img { display: block; width: 100%; max-width: 900px; height: auto; } figcaption b { font-weight: 600; color: var(--ink); }
 figcaption { max-width: 760px; margin-top: 14px; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
 h2 { margin: 72px 0 16px; font-weight: 500; font-size: 32px; line-height: 1.2; letter-spacing: -.018em; color: var(--ink); }
 section > p { max-width: 760px; margin: 0 0 16px; text-wrap: pretty; }
@@ -57,9 +57,9 @@ html[data-lang="zh"] .cells li { line-height: 1.7; }
 .cells b { display: block; margin-bottom: 8px; font-weight: 400; font-size: 24px; line-height: 1.2; color: var(--ink); }
 .go { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 96px; }
 .go a { padding: 11px 20px; background: #f1f3f4; color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 6px; }
-.go a:first-child { background: var(--ink); color: #fff; } .go a:hover { background: var(--red); color: #fff; }
+.go a:first-child { background: var(--ink); color: #fff; } .go a:hover { background: var(--accent); color: #fff; }
 @media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 36px 0 28px; } .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } h2 { margin-top: 56px; font-size: 28px; } }
-@media (max-width: 520px) { body { font-size: 17px; } .cells { grid-template-columns: minmax(0, 1fr); } figure a { display: block; margin: 0 calc(-1 * clamp(20px, 4vw, 40px)); } figure img { border-radius: 0; } }
+@media (max-width: 520px) { body { font-size: 17px; } .cells { grid-template-columns: minmax(0, 1fr); } figure a { display: block; margin: 0 -14px; } }
 </style>
 <script>
 (function () { var l; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang'); } catch (e) {} if (l !== 'en' && l !== 'zh') l = 'en'; document.documentElement.setAttribute('data-lang', l); document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; })();
@@ -76,8 +76,8 @@ html[data-lang="zh"] .cells li { line-height: 1.7; }
   <h1><span lang="en">LLM-Written Code vs. ResNet on <span class="nb">Few-Shot</span> ImageNet</span><span lang="zh">少样本 ImageNet：<span class="nb">LLM 写的代码</span> <span class="nb">vs. ResNet</span></span></h1>
   <div><p class="lead"><span lang="en">GPT-6.3 Astra wrote an image classifier in 457 lines of Python, with no neural net in it. We gave it and a ResNet-18 the same few ImageNet images. With 5 per class, the code gets 20.8% of the test images right and ResNet-18 14.8%. The gap closes as images are added. At 50 they are level.</span><span lang="zh">GPT-6.3 Astra 用 457 行 Python 写了一个图像分类器，里面没有神经网络。我们让它和 ResNet-18 用同样几张 ImageNet 图片来学。每类只有 5 张图时，代码答对 20.8%，ResNet-18 14.8%。图越多，差距越小，到 50 张时打平。</span></p><p class="byline"><span lang="en">Xingyu Dang · December 26, 2026</span><span lang="zh">党星宇 · 2026 年 12 月 26 日</span></p></div>
 </div>
-<figure><a href="/blog/few-shot-imagenet/main.webp"><img src="/blog/few-shot-imagenet/main.webp?v=1" width="2000" height="1200" alt="Top-1 accuracy at 5, 10, 20 and 50 images per class. Code by GPT-6.3 Astra: 20.8, 29.3, 38.9, 49.0 percent. ResNet-18: 14.8, 23.6, 34.4, 48.5 percent." data-zh="每类 5、10、20、50 张图时的 Top-1 准确率。GPT-6.3 Astra 写的代码：20.8、29.3、38.9、49.0%。ResNet-18：14.8、23.6、34.4、48.5%。"></a>
-<figcaption><span lang="en">All 1,000 ImageNet classes. Everything starts from scratch: no pretrained weights, no extra images. The flamingos are the real training images.</span><span lang="zh">ImageNet 全部 1,000 个类别。两边都从零开始：没有预训练权重，也没有额外图片。图里的火烈鸟就是真实的训练图。</span></figcaption></figure>
+<figure><a href="/blog/few-shot-imagenet/accuracy.svg"><img src="/blog/few-shot-imagenet/accuracy.svg?v=1" width="900" height="480" alt="Top-1 accuracy at 5, 10, 20 and 50 images per class. Code by GPT-6.3 Astra: 20.8, 29.3, 38.9, 49.0 percent. ResNet-18: 14.8, 23.6, 34.4, 48.5 percent." data-zh="每类 5、10、20、50 张图时的 Top-1 准确率。GPT-6.3 Astra 写的代码：20.8、29.3、38.9、49.0%。ResNet-18：14.8、23.6、34.4、48.5%。"></a>
+<figcaption><span lang="en"><b>Figure 1.</b> Accuracy on all 1,000 ImageNet classes. Everything starts from scratch, with no pretrained weights and no extra images. The ResNet is heavily tuned for this setting.</span><span lang="zh"><b>图 1.</b> ImageNet 全部 1,000 个类别上的准确率。两边都从零开始，没有预训练权重，也没有额外图片。ResNet 专门为少样本仔细调过。</span></figcaption></figure>
 <section id="how"><h2><span lang="en">How the code sees an image</span><span lang="zh">代码怎么看一张图</span></h2>
 <ol class="cells"><li><b><span lang="en">Cut</span><span lang="zh">切块</span></b><span lang="en">Take the image at seven sizes, upright and tilted 15° each way. Cut it into small overlapping patches.</span><span lang="zh">把图片缩放成 7 种大小，正着看，再左右各转 15° 看，切成很多互相重叠的小块。</span></li><li><b><span lang="en">Measure</span><span lang="zh">测量</span></b><span lang="en">Describe each patch with fixed formulas: edge directions, colours, stripes, fine texture.</span><span lang="zh">用固定的公式描述每个小块：边缘方向、颜色、条纹、细纹理。</span></li><li><b><span lang="en">Group</span><span lang="zh">分组</span></b><span lang="en">Sort the training patches into groups, without labels. An image becomes a list of how its patches differ from each group’s average.</span><span lang="zh">不看标签，把训练图里的小块分成很多组。一张图就用它的小块和每组平均的差别来表示。</span></li><li><b><span lang="en">Classify</span><span lang="zh">分类</span></b><span lang="en">Compare the image with every training image. One ridge regression turns the similarities into class scores.</span><span lang="zh">拿这张图和每张训练图比相似度，再用一次岭回归算出每个类别的分数。</span></li></ol>
 </section>
