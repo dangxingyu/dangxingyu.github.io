@@ -64,6 +64,7 @@ section > p { max-width: 760px; margin: 0 0 16px; text-wrap: pretty; }
 .clue { max-width: 760px; } .clue li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 64px; gap: 14px; align-items: center; padding: 6px 0; font-size: 16px; line-height: 1.3; } .clue i { height: 20px; background: #a9c4e8; border-radius: 0 4px 4px 0; } .clue .all i { background: var(--accent); } .clue b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 860px) { .exh { display: none; } .ex li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0; } .see { max-width: 420px; } .gr { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .votes { gap: 5px; } .clue li { grid-template-columns: 104px minmax(0, 1fr) 56px; gap: 10px; } }
+.thanks { max-width: 760px; margin: 40px 0 0; color: var(--muted); }
 .go { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 96px; }
 .go a { padding: 11px 20px; background: #f1f3f4; color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; border-radius: 6px; }
 .go a:first-child { background: var(--ink); color: #fff; } .go a:hover { background: var(--accent); color: #fff; }
@@ -106,6 +107,7 @@ section > p { max-width: 760px; margin: 0 0 16px; text-wrap: pretty; }
 <p><span lang="en">The code’s lead is a few-image result. The figure uses each ResNet’s own output layer. Fit a ridge regression on the features of ResNet-34 instead, as the code does with its own, and it reaches 54.2% at 50 images per class. At 20 the code still leads that version, but a stronger readout we tried while tuning put ResNet-34 ahead there too, 43.0% to 39.8% on the tuning images. At 5 and 10 the code beat every ResNet we tried. A pretrained network would beat everything here.</span><span lang="zh">代码的优势只在图很少的时候成立。图里的 ResNet 用的是自己的输出层；如果像代码那样，在 ResNet-34 的特征上做一次岭回归，每类 50 张图时它能到 54.2%。20 张图时，代码仍然领先这个版本；不过调参时我们试过更强的读出方式，在调参用的图片上，ResNet-34 也反超了，43.0% 比 39.8%。5 张和 10 张时，我们试过的所有 ResNet 都没有超过代码。用预训练网络，成绩会比这里所有方法都高。</span></p>
 <p><span lang="en">Each number is the mean of one run on each of two image sets that were not used for tuning, with 10,000 test images each. The test images come from the ImageNet training set, so scores on the official validation set would be lower, by 2 to 3 points in our earlier tests.</span><span lang="zh">每个数字都是两组图片上各跑一次的平均，这两组没有用来调参，每组 1 万张测试图。测试图取自 ImageNet 训练集，换成官方验证集，分数会更低，我们以前测过，大约低 2 到 3 分。</span></p>
 </section>
+<p class="thanks"><span lang="en">Thanks to Mingyang Deng and Kaiyue Wen for helpful discussions.</span><span lang="zh">感谢 Mingyang Deng 和 Kaiyue Wen 的讨论。</span></p>
 <div class="go"><a href="https://github.com/dangxingyu/few-shot-imagenet"><span lang="en">Code and all scores</span><span lang="zh">代码和全部分数</span></a></div>
 </main>
 <script>
