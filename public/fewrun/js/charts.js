@@ -177,7 +177,7 @@ export function mountFresh(root, data, t) {
     root.replaceChildren(el('thead', {}, el('tr', {}, ...h.map((x) => el('th', {}, x)))), el('tbody', {}, ...TASKS.map((k) => {
       const r = data.fresh[k.id];
       return el('tr', {}, el('td', {}, el('a', { href: `#task-${k.id}` }, t(k.en, k.zh))), el('td', {}, `${num(r.budget)} ${t(...k.unit)}`),
-        el('td', {}, el('div', { class: 'acc' }, el('b', {}, pct(r.mean, 1)), el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: `width:${r.mean * 100}%` }), el('u', { style: `left:${r.target * 100}%` })))), el('td', {}, pct(r.target)), el('td', {}, pct(r.random, 1)), el('td', {}, `${r.groups} / ${r.of}`));
+        el('td', {}, el('b', {}, pct(r.mean, 1))), el('td', {}, pct(r.target)), el('td', {}, pct(r.random, 1)), el('td', {}, `${r.groups} / ${r.of}`));
     })));
   };
   build();
