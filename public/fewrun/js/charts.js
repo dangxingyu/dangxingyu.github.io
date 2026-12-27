@@ -60,15 +60,13 @@ export function mountBudget(root, data, t) {
   const build = () => {
     const plot = el('div', { class: 'cols' }, ...[0, 0.25, 0.5, 0.75, 1].map((v) => el('div', { class: 'gl', style: `bottom:${v * 100}%` }, el('span', {}, pct(v)))),
       ...TASKS.map((k) => {
-        const g = el('div', { class: 'grp', tabindex: '0', 'data-id': k.id }, el('div', { class: 'bar llm' }, el('b')), el('div', { class: 'bar st' }, el('b')),
-          el('div', { class: 'target', style: `bottom:${data.fresh[k.id].target * 100}%` }));
+        const g = el('div', { class: 'grp', tabindex: '0', 'data-id': k.id }, el('div', { class: 'bar llm' }, el('b')), el('div', { class: 'bar st' }, el('b')));
         const over = (e) => {
           const d = data.grid[k.id], [v, s] = best(d, cur), r = g.getBoundingClientRect();
           showTip(e.clientX ?? r.left, e.clientY ?? r.top, `${t(k.en, k.zh)} · ${num(data.budgets[cur])}`, [
             { color: 'var(--blue)', value: fine(d.qwen_structured_v4[cur]), name: t(...NAMES.qwen_structured_v4) },
             { color: 'var(--orange)', value: fine(v), name: t(...NAMES[s]) },
-            { color: 'var(--grey)', value: fine(d.random_floor[cur]), name: t(...NAMES.random_floor) },
-            { color: 'var(--ink-2)', value: pct(data.fresh[k.id].target), name: t('Target', '目标') }]);
+            { color: 'var(--grey)', value: fine(d.random_floor[cur]), name: t(...NAMES.random_floor) }]);
         };
         g.addEventListener('pointermove', over); g.addEventListener('focus', over);
         g.addEventListener('pointerleave', hideTip); g.addEventListener('blur', hideTip);
@@ -77,8 +75,7 @@ export function mountBudget(root, data, t) {
     root.replaceChildren(
       el('div', { class: 'fig-head' }, legend([
         { color: 'var(--blue)', kind: 'box', name: t('Structured solver', '结构化求解器') },
-        { color: 'var(--orange)', kind: 'box', name: t('Best general Qwen3 method', '最好的通用 Qwen3 方法') },
-        { color: 'var(--ink-2)', kind: 'dash', name: t('Target', '目标') }]),
+        { color: 'var(--orange)', kind: 'box', name: t('Best general Qwen3 method', '最好的通用 Qwen3 方法') }]),
       stepper(data.budgets, cur, t('Examples', '样本数'), (i) => { clearTimeout(timer); played = true; set(i); })),
       el('div', { class: 'scroll' }, el('div', { class: 'cols-wrap' }, plot,
         el('div', { class: 'cats' }, ...TASKS.map((k) => el('a', { href: `#task-${k.id}` }, t(k.en, k.zh)))))));
@@ -153,15 +150,14 @@ export function mountCurves(root, data, t) {
     root.replaceChildren(el('div', { class: 'fig-head' }, legend([
       { color: 'var(--blue)', name: t('Structured solver', '结构化求解器') },
       { color: 'var(--orange)', name: t('Five general Qwen3 methods', '五种通用 Qwen3 方法') },
-      { color: 'var(--grey)', name: t('Classical ML', '传统机器学习') },
-      { color: 'var(--ink-2)', kind: 'dash', name: t('Target', '目标') }])));
+      { color: 'var(--grey)', name: t('Classical ML', '传统机器学习') }])));
     const grid = el('div', { class: 'multi' });
     root.append(grid);
     TASKS.forEach((k) => {
       const host = el('div'), g = data.grid[k.id];
       grid.append(el('div', {}, el('a', { href: `#task-${k.id}` }, t(k.en, k.zh)), host));
       const S = (s, color, w) => ({ v: g[s], color, w, name: t(...NAMES[s]) });
-      lines(host, { xs: data.budgets, height: 168, target: data.fresh[k.id].target, targetName: t('Target', '目标'), title: t(k.en, k.zh),
+      lines(host, { xs: data.budgets, height: 168, title: t(k.en, k.zh),
         fmtX: (v) => (v >= 1000 ? '1K' : v), pad: { l: 40, r: 12, b: 26 },
         series: [S('classical_ml', 'var(--grey)', 1.5), ...LLM.map((s) => S(s, 'var(--orange)', 1.5)), { ...S('qwen_structured_v4', 'var(--blue)', 3), end: true }] });
     });

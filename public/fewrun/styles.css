@@ -87,7 +87,6 @@ figcaption { max-width: 760px; margin-top: 16px; font-size: 16px; line-height: 1
 .grp[tabindex]:hover, .grp[tabindex]:focus-visible { background: linear-gradient(rgba(11, 87, 208, .05), rgba(11, 87, 208, .05)); }
 .cols:has(.grp[tabindex]:hover) .grp:not(:hover) .bar { opacity: .38; }
 .bar b { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: 15px; line-height: 1.2; font-weight: 500; background: #fff; border-radius: 3px; padding: 0 2px; z-index: 2; }
-.target { position: absolute; left: 14%; right: 14%; height: 0; border-top: 2px dashed var(--ink-2); z-index: 1; }
 .cats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; font-size: 15.5px; line-height: 1.25; text-align: center; color: var(--ink); }
 .cats > * { padding: 0 8px; text-wrap: balance; }
 
