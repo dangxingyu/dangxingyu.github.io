@@ -102,6 +102,38 @@ function receipts(data, id, spec) {
     task_id: spec.task_id, solver_name: s, budget: data.budgets[i], score, std: data.spread[id]?.[s]?.[i] ?? 0, split: 'dev', num_worlds: 5, certified: false, base_model: '', solver_sha: '' })));
 }
 
+// Header: progress along the page and the section in view.
+{
+  const links = [...document.querySelectorAll('.top nav a[href^="#"]')], secs = links.map((a) => $(a.hash.slice(1))), prog = $('prog');
+  let tick = 0;
+  const mark = () => {
+    tick = 0;
+    const max = root.scrollHeight - innerHeight;
+    prog.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+    let on = -1;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) on = i; });
+    if (secs[0] && secs[0].querySelector('h2').getBoundingClientRect().top > innerHeight * 0.6) on = -1;
+    links.forEach((a, i) => a.classList.toggle('on', i === on));
+  };
+  const ask = () => { tick ||= requestAnimationFrame(mark); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); mark();
+}
+
+// Figures rise in the first time they are seen, and their lines draw.
+function reveal() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    e.target.classList.add('seen', 'drawing');
+    setTimeout(() => e.target.classList.remove('drawing'), 1700);
+  }), { threshold: 0.12 });
+  document.querySelectorAll('figure, .tbl, #cite .bibcard').forEach((n) => {
+    if (n.getBoundingClientRect().top < innerHeight * 0.9) return;
+    n.classList.add('rv'); io.observe(n);
+  });
+}
+
 const data = await json('results.json');
 listeners.add(mountBudget($('fig-budget'), data, t));
 listeners.add(mountCurves($('fig-curves'), data, t));
@@ -109,4 +141,5 @@ listeners.add(mountFresh($('tbl-fresh'), data, t));
 listeners.add(mountFolds($('fig-folds'), data, t));
 listeners.add(mountExact($('fig-exact'), data, t));
 mountTasks(data);
+reveal();
 track('c').then((c) => listeners.add(mountSearch($('fig-search'), data, c.c3.worlds[0], t)));

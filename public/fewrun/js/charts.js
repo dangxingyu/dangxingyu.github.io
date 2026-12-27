@@ -127,7 +127,8 @@ function lines(host, { xs, series, height, target, targetName, refs = [], yMax =
     if (at != null) svg.append(sv('line', { x1: x(xs[at]), x2: x(xs[at]), y1: p.t, y2: H - p.b, class: 'cur' }));
     for (const s of series) {
       const pts = xs.map((v, i) => [v, s.v[i]]).filter((q) => q[1] != null);
-      svg.append(sv('path', { d: pts.map((q, i) => `${i ? 'L' : 'M'}${x(q[0]).toFixed(1)} ${y(q[1]).toFixed(1)}`).join(''), fill: 'none', stroke: s.color, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': s.dash || 'none' }));
+      svg.append(sv('path', { d: pts.map((q, i) => `${i ? 'L' : 'M'}${x(q[0]).toFixed(1)} ${y(q[1]).toFixed(1)}`).join(''), class: 'ln', ...(s.dash ? {} : { pathLength: 1 }), fill: 'none', stroke: s.color, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': s.dash || 'none' }));
+      if (s.end) svg.append(sv('circle', { cx: x(pts.at(-1)[0]), cy: y(pts.at(-1)[1]), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 1.5 }));
       if (s.dots) pts.forEach((q) => svg.append(sv('circle', { cx: x(q[0]), cy: y(q[1]), r: 4.5, fill: s.color, stroke: '#fff', 'stroke-width': 2 })));
       if (ends) svg.append(sv('text', { x: x(pts.at(-1)[0]) + 12, y: y(pts.at(-1)[1]) + 5 + (s.dy || 0), class: 'end' }, s.name));
     }
@@ -162,7 +163,7 @@ export function mountCurves(root, data, t) {
       const S = (s, color, w) => ({ v: g[s], color, w, name: t(...NAMES[s]) });
       lines(host, { xs: data.budgets, height: 168, target: data.fresh[k.id].target, targetName: t('Target', '目标'), title: t(k.en, k.zh),
         fmtX: (v) => (v >= 1000 ? '1K' : v), pad: { l: 40, r: 12, b: 26 },
-        series: [S('classical_ml', 'var(--grey)', 1.5), ...LLM.map((s) => S(s, 'var(--orange)', 1.5)), S('qwen_structured_v4', 'var(--blue)', 3)] });
+        series: [S('classical_ml', 'var(--grey)', 1.5), ...LLM.map((s) => S(s, 'var(--orange)', 1.5)), { ...S('qwen_structured_v4', 'var(--blue)', 3), end: true }] });
     });
   };
   build();
@@ -176,7 +177,7 @@ export function mountFresh(root, data, t) {
     root.replaceChildren(el('thead', {}, el('tr', {}, ...h.map((x) => el('th', {}, x)))), el('tbody', {}, ...TASKS.map((k) => {
       const r = data.fresh[k.id];
       return el('tr', {}, el('td', {}, el('a', { href: `#task-${k.id}` }, t(k.en, k.zh))), el('td', {}, `${num(r.budget)} ${t(...k.unit)}`),
-        el('td', {}, el('b', {}, pct(r.mean, 1))), el('td', {}, pct(r.target)), el('td', {}, pct(r.random, 1)), el('td', {}, `${r.groups} / ${r.of}`));
+        el('td', {}, el('div', { class: 'acc' }, el('b', {}, pct(r.mean, 1)), el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: `width:${r.mean * 100}%` }), el('u', { style: `left:${r.target * 100}%` })))), el('td', {}, pct(r.target)), el('td', {}, pct(r.random, 1)), el('td', {}, `${r.groups} / ${r.of}`));
     })));
   };
   build();

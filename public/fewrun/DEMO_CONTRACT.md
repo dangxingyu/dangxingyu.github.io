@@ -37,6 +37,11 @@ Each file exports a single mount function:
 the same palette. The page scales each demo by 1.2 at desktop width, hides `.wtitle` and `.fr-bench-strip`, and mounts a demo
 the first time its task is selected (`#task-a1` to `#task-c3`).
 
+Figures, the table and the demo box sit in panels (1px border, 16px radius, soft shadow). The header shows reading progress and marks the
+section in view (`app.js`). A figure below the first screen rises in when first seen and its lines draw once (`.rv`, `.drawing`); none of
+this runs under `prefers-reduced-motion`. The Citation card is the one shared with the other posts (`.bibcard`); its rules are in `styles.css`
+and its copy button is the inline script after the card.
+
 Figures live in `site/js/charts.js` and read `site/data/results.json`, built by
 `python3 scripts/build_site_results.py ROUND4_DIR`. Task names, descriptions and thumbnails live in `site/js/tasks.js`.
 `ctx.receipts` is derived from the same file. `site/data/leaderboard.json` is the December 16 export and feeds only `scripts/`.
