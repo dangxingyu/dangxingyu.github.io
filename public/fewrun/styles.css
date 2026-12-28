@@ -101,8 +101,10 @@ figcaption b { font-weight: 500; color: var(--ink); }
 .hero .foot-row { display: flex; justify-content: space-between; gap: 20px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-2); }
 .hl { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s, stroke-width .2s; }
 .hit { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
-.badge circle { fill: var(--paper); stroke: var(--faint); stroke-width: 1; } .badge text { font: 11px var(--sans); fill: var(--ink-2); text-anchor: middle; }
+/* badge */ .badge text { font: 11px var(--sans); fill: var(--ink-2); text-anchor: middle; }
 .tlab { font: 13px var(--serif); fill: var(--ink-2); }
+.band-l { font: italic 14px var(--serif); fill: var(--gen-ink); }
+.badge { cursor: pointer; } .badge circle { fill: var(--paper); stroke: var(--ink-2); stroke-width: .9; } .endpt { transition: opacity .2s; }
 
 /* column charts */
 .cols-wrap { min-width: 880px; padding-left: 46px; }

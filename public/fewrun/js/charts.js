@@ -311,32 +311,60 @@ export function mountHero(root, data, t) {
     });
     host = el('div', { class: 'hero-plot' });
     const foot = el('div', { class: 'foot-row' });
-    foot.innerHTML = `<span>${t('Each line is one task: <b class="c-st">structured solver</b> and <b class="c-gen">best general Qwen3 method</b>. Five worlds per point.',
-      '每条线是一个任务：<b class="c-st">结构化求解器</b>与<b class="c-gen">最好的通用 Qwen3 方法</b>。每个点为五个世界的平均。')}</span><span>${t('Point at a line or a note.', '把鼠标移到线或注释上。')}</span>`;
+    foot.innerHTML = `<span>${t('Each <b class="c-st">purple line</b> is the structured solver on one task. The <b class="c-gen">ochre band</b> spans the best general Qwen3 method across all ten tasks. Five worlds per point.',
+      '每条<b class="c-st">紫线</b>是结构化求解器在一个任务上的结果；<b class="c-gen">赭色区域</b>是最好的通用 Qwen3 方法在全部十个任务上的范围。每个点为五个世界的平均。')}</span><span>${t('Point at a line or a note.', '把鼠标移到线或注释上。')}</span>`;
     root.replaceChildren(el('div', { class: 'hero-in' }, l, host, r), foot);
     svg = sv('svg', { role: 'img', 'aria-label': t('Accuracy against examples for ten tasks', '十个任务的准确率随样本数变化') });
     host.append(svg);
     new ResizeObserver(draw).observe(host);
     draw();
   };
+  // Monotone cubic through equally spaced points (Fritsch–Carlson), so jumps read as smooth S-curves without overshoot.
+  const smooth = (pts) => {
+    const n = pts.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (!d[i]) { m[i] = m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+      if (h > 9) { const k = 3 / Math.sqrt(h); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+    }
+    let path = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = (pts[i + 1][0] - pts[i][0]) / 3;
+      path += `C${(pts[i][0] + h).toFixed(1)} ${(pts[i][1] + m[i] * h).toFixed(1)} ${(pts[i + 1][0] - h).toFixed(1)} ${(pts[i + 1][1] - m[i + 1] * h).toFixed(1)} ${pts[i + 1][0].toFixed(1)} ${pts[i + 1][1].toFixed(1)}`;
+    }
+    return path;
+  };
   const draw = () => {
-    const W = host.clientWidth, H = Math.max(360, Math.min(470, W * 0.68));
+    const W = host.clientWidth, H = Math.max(360, Math.min(480, W * 0.7));
     if (!W) return;
-    const p = { l: 40, r: 12, t: 14, b: 34 };
+    const p = { l: 40, r: 14, t: 16, b: 34 };
     x = (i) => p.l + (i / (B.length - 1)) * (W - p.l - p.r);
     y = (v) => p.t + (1 - v) * (H - p.t - p.b);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
     svg.replaceChildren();
+    const defs = sv('defs', {});
+    const grad = sv('linearGradient', { id: 'gen-wash', x1: 0, y1: 0, x2: 0, y2: 1 });
+    grad.append(sv('stop', { offset: 0, 'stop-color': 'var(--gen)', 'stop-opacity': 0.22 }), sv('stop', { offset: 1, 'stop-color': 'var(--gen)', 'stop-opacity': 0.06 }));
+    defs.append(grad); svg.append(defs);
     for (const v of [0, 0.5, 1]) svg.append(sv('line', { x1: p.l, x2: W - p.r, y1: y(v), y2: y(v), class: 'g' }), sv('text', { x: p.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'ax' }, pct(v)));
     B.forEach((b, i) => svg.append(sv('text', { x: x(i), y: H - 10, 'text-anchor': i ? (i === B.length - 1 ? 'end' : 'middle') : 'start', class: 'ax' }, i === B.length - 1 ? t(`${num(b)} examples`, `${num(b)} 个样本`) : num(b))));
-    const curve = (v) => v.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(q).toFixed(1)}`).join('');
+    const curve = (v) => smooth(v.map((q, i) => [x(i), y(q)]));
+    // where the general methods live: the band between the lowest and highest of their ten curves
+    const gens = TASKS.map((k) => gen(k.id)), hi = B.map((_, i) => Math.max(...gens.map((g) => g[i]))), lo = B.map((_, i) => Math.min(...gens.map((g) => g[i])));
+    const top = curve(hi), bottom = smooth(lo.map((q, i) => [x(i), y(q)]).reverse());
+    svg.append(sv('path', { d: `${top}L${bottom.slice(1)}Z`, fill: 'url(#gen-wash)', stroke: 'none' }));
+    const bandLabel = sv('text', { x: x(0) + 14, y: y(0.34), class: 'band-l' }, t('general Qwen3 methods, all ten tasks', '通用 Qwen3 方法，全部十个任务'));
+    svg.append(bandLabel);
     const marked = new Map(NOTES.map((n) => [`${n.id}-${n.who}`, n]));
-    // faint lines first, then the noted ones on top
-    const order = [...series].sort((a, b) => marked.has(key(a)) - marked.has(key(b)));
+    const order = [...series].sort((a, b) => (a.who === 'st') - (b.who === 'st') || marked.has(key(a)) - marked.has(key(b)));
     for (const s of order) {
-      const k = key(s), on = marked.has(k), c = s.who === 'st' ? 'var(--st)' : 'var(--gen)';
+      const k = key(s), on = marked.has(k), isSt = s.who === 'st';
+      if (!isSt && !on) continue; // unmarked general curves are inside the band
       const g = sv('g', { 'data-k': k });
-      g.append(sv('path', { d: curve(s.v), class: 'hl ln', pathLength: 1, stroke: c, 'stroke-width': on ? 2 : 1.25, opacity: on ? 0.95 : 0.3 }), sv('path', { d: curve(s.v), class: 'hit' }));
+      g.append(sv('path', { d: curve(s.v), class: 'hl ln', pathLength: 1, stroke: isSt ? 'var(--st)' : 'var(--gen-ink)', 'stroke-width': on ? 2.25 : 1.25, opacity: on ? 0.95 : 0.32 }), sv('path', { d: curve(s.v), class: 'hit' }));
       g.addEventListener('pointerenter', () => setFocus(k));
       g.addEventListener('pointermove', (e) => {
         const kk = task(s.id), i = Math.round(((e.clientX - svg.getBoundingClientRect().left) - p.l) / ((W - p.l - p.r) / (B.length - 1)));
@@ -347,11 +375,27 @@ export function mountHero(root, data, t) {
       });
       g.addEventListener('pointerleave', () => { setFocus(null); hideTip(); });
       svg.append(g);
+      if (isSt) {
+        const end = sv('circle', { cx: x(B.length - 1), cy: y(s.v.at(-1)), r: on ? 3.5 : 2.5, fill: 'var(--st)', opacity: on ? 1 : 0.4, 'data-k': k, class: 'endpt' });
+        svg.append(end);
+      }
     }
+    // badges sit on their curve, slid along it until they clear one another
+    const placed = [];
     for (const n of NOTES) {
-      const v = (n.who === 'st' ? st : gen)(n.id), cx = (x(n.seg) + x(n.seg + 1)) / 2, cy = (y(v[n.seg]) + y(v[n.seg + 1])) / 2;
+      const path = svg.querySelector(`g[data-k="${n.id}-${n.who}"] .hl`), L = path.getTotalLength();
+      const atX = (X) => { let lo2 = 0, hi2 = L; for (let it = 0; it < 30; it++) { const mid = (lo2 + hi2) / 2; if (path.getPointAtLength(mid).x < X) lo2 = mid; else hi2 = mid; } return path.getPointAtLength(lo2); };
+      let best = null;
+      for (const f of [0.5, 0.36, 0.64, 0.24, 0.76, 0.12, 0.88]) {
+        const q = atX(x(n.seg) + f * (x(n.seg + 1) - x(n.seg)));
+        const dmin = Math.min(Infinity, ...placed.map((r) => Math.hypot(r.x - q.x, r.y - q.y)));
+        if (!best || dmin > best.d) best = { x: q.x, y: q.y, d: dmin };
+        if (dmin > 30) break;
+      }
+      placed.push(best);
       const b = sv('g', { class: 'badge', 'data-k': `${n.id}-${n.who}` });
-      b.append(sv('circle', { cx, cy, r: 8.5 }), sv('text', { x: cx, y: cy + 3.8 }, n.n));
+      b.append(sv('circle', { cx: best.x, cy: best.y, r: 9 }), sv('text', { x: best.x, y: best.y + 3.8 }, n.n));
+      b.addEventListener('pointerenter', () => setFocus(b.dataset.k)); b.addEventListener('pointerleave', () => setFocus(null));
       svg.append(b);
     }
     setFocus(focus);
@@ -363,10 +407,12 @@ export function mountHero(root, data, t) {
     svg.querySelectorAll('g[data-k]').forEach((g) => {
       const path = g.querySelector('.hl');
       if (!path) { g.style.opacity = !k || g.dataset.k === k ? 1 : 0.25; return; }
+      const dot = svg.querySelector(`.endpt[data-k="${g.dataset.k}"]`);
+      if (dot) dot.style.opacity = !k ? '' : g.dataset.k === k ? 1 : 0.15;
       const base = +path.getAttribute('opacity') > 0.5;
       path.style.opacity = !k ? '' : g.dataset.k === k ? 1 : base ? 0.25 : 0.12;
       path.style.strokeWidth = g.dataset.k === k ? 2.75 : '';
-      if (g.dataset.k === k) g.parentNode.insertBefore(g, svg.querySelector('.badge'));
+      if (g.dataset.k === k) g.parentNode.insertBefore(g, svg.querySelector('.badge, .endpt'));
     });
   };
   build();
