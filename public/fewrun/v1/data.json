@@ -1,0 +1,326 @@
+{
+ "intro": [
+  {
+   "p": "V0, the first ten tasks, is a warm-up quiz: once the hidden switches of a world are known, a short exact program is optimal. V1 starts where V0 ends. The rules of every world are printed, and the difficulty is in playing well."
+  },
+  {
+   "p": "Status on 2026-12-27: rules, plus a small search pilot for Upkeep and Switch Crossing (last section). No depth claim has been tested with a trained policy."
+  }
+ ],
+ "scoring": [
+  {
+   "ul": [
+    "A task is a family of worlds. A world is revealed after the submission is frozen.",
+    "The submission then practises in a sealed box: 0, 1, 4, 16 or 64 units of compute, self-play included. In Blind Claims and Code Reef the same ladder also releases example maps or trial battles, because their worlds have a hidden part.",
+    "Thinking time per move is the same at every rung, including 0.",
+    "There is no target. Two-player tasks give a rating against a frozen ladder that later winners join; Seed Forge gives a raw score.",
+    "Two-player games are played in pairs with sides swapped and the same deal, map or start."
+   ]
+  },
+  {
+   "p": "A world is accepted only if (1) the last fourfold increase of practice still wins clearly, (2) a policy trained on this world clearly beats an equally funded policy trained on other worlds, and (3) the best scripted simple plan stays far behind."
+  }
+ ],
+ "tasks": [
+  {
+   "n": 1,
+   "name": "Upkeep",
+   "rules": "13x13 board. Players alternate: place a stone or pass. Orthogonally connected stones of one colour form a chain; its liberties are the empty points next to it. The world prints u(s), the liberties a chain of s stones needs. After a placement, enemy chains that fall short are removed together; if a chain of your own then falls short, the move is illegal. A placement may not recreate an earlier position. Two consecutive passes end the game. You score your stones, plus empty regions that touch your stones and no enemy stones. The second player receives a half-integer compensation set per world.",
+   "rest": [
+    {
+     "ul": [
+      "Go is u(s) = 1. Worlds change the table.",
+      "World A: u = 3 for one or two stones, 2 for three or four, 1 from five on. Small groups are weak: connect, and cut.",
+      "World B: u(s) = 1 + floor(s/3). Long chains starve: live in many small colonies.",
+      "Skill: what \"alive\" means when the law of capture changes."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "name": "Switch Crossing",
+   "rules": "15x15 points. Black joins north to south, White west to east. Alternate placing one permanent stone; after the first stone White may swap sides. Orthogonal neighbours connect. Every unit square has three voter points at fixed offsets from its north-west corner, each with a sign. A stone there votes for its owner (+) or for the other player (-). The colour with more votes may also connect diagonally across the square. Offsets that leave the board are reflected back (-1 becomes 0), and each of the three votes counts even if two fall on the same point. After every move, the player with a connected path wins.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the stencil: three offsets and three signs, the same for every square.",
+      "World A: positive votes behind the front, so support matters.",
+      "World B: negative votes, so your own reinforcement can cut your bridge and an empty point can be worth defending.",
+      "Skill: connection when an extra stone of your own can hurt you."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "name": "Blind Claims",
+   "rules": "13x13 board. Every point hides a value from -3 to +3. In turn, probe an empty point (you alone learn its value, the opponent sees where you looked), place a stone, or pass. Capture works as in Go. A player may probe a point once, and 40 points in all. A placement may not recreate an earlier position. Two consecutive passes end the game. Your points are your stones and the empty regions that touch your stones and no enemy stones; you score their hidden values.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the hidden source that draws a new map for every game. The values of a map sum to a positive number.",
+      "World A: rich points form long thin veins, so a second probe gives the vein away.",
+      "World B: rich points are ringed by poison, so a good probe is a warning about its neighbours.",
+      "Hidden: the source. Example maps are released with the practice ladder.",
+      "Skill: when to pay a turn for knowledge, and what a rival's look tells you."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "name": "False Colours",
+   "rules": "7x7 board, eight tokens a side on fixed squares. Each player secretly makes three of them type A, three B and two C, and marks one of the eight as the crown. The world prints four jump vectors for each type, turned round for the second player; some vectors are shared. In turn, move one token by any printed vector to a square on the board without a token of your own. The opponent may challenge; then the token's type is shown, not whether it is the crown. If the type lacks the vector, the move is undone and you pay the lie price. Otherwise the move stands and the challenger pays the doubt price. Landing on an enemy token captures it and shows its type. Losing the crown loses the game. A player without a legal move passes. After 120 turns, extra moves included, more tokens wins and a tie is half.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the vectors and the prices. Lie price: the token, or one extra enemy move. Doubt price: a token of the challenger's choice, or one extra enemy move.",
+      "World A: lies are cheap and doubt is dear, so everyone bluffs and defence must cover every type.",
+      "World B: a lie costs the token, so moves are mostly honest and shared vectors, which keep the secret, become precious.",
+      "Skill: a false story told over many moves."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "name": "Code Reef",
+   "rules": "Memory is a ring of 8,191 cells, each blank or holding one instruction (operation, x, y); addresses are relative. Your program of at most 40 cells and seven residents start at random places with one thread each. All programs run side by side: an operation keeps its program busy for a printed number of rounds, and the program's threads take turns. COPY k cells from x to y; ADD to the y field of a cell; JUMP to x; SKIP the next instruction if two cells are equal; FORK a thread at x (nothing happens at T threads). A thread dies on a blank cell, or on a cell written less than w rounds ago; starting cells count as old. A program without threads is dead, and the program that last wrote the fatal cell gets the kill. After 50,000 rounds you score your kills if you are still alive, and zero otherwise.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the operation times, k, T and w, and the 64 hidden residents, which evolved together for a long time.",
+      "World A: fast copying and small w, so spread.",
+      "World B: slow copying and large w, so a fresh write is a weapon long before it is a body: hide, search, strike once.",
+      "Trial battles use half of the residents, scoring the other half. A trial returns the scores and where your threads died.",
+      "Skill: writing a program that survives and hunts in an unknown ecology."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "name": "Prize Ferries",
+   "rules": "Sixteen harbours, each with three roads and one one-way ferry. Each side starts with twelve crews on twelve random harbours. There are 24 rounds, and prizes are announced three rounds ahead. Both players secretly order every crew: stay, walk one road, or go to a prize harbour (this one or one road away) and bid. More bidding crews take the prize, and all winning bidders are carried off by that harbour's ferry. Losing and tied bidders stay where they bid. A tied or unclaimed prize is added to that harbour's prize next round, and is lost after round 24. Everything is public after each round. More prize money wins.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change roads, ferries and the law that draws the prizes.",
+      "World A: ferries lead to the next prizes, so winning builds momentum.",
+      "World B: ferries lead away from them, so a win can cost you the district and losing on purpose can pay.",
+      "Skill: hidden simultaneous allocation, with a price on winning."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "name": "Freight Hands",
+   "rules": "Four players in two partnerships, 60 cards, five suits, ranks 1-12, all dealt. A printed table gives every suit and rank band (1-3, 4-6, 7-9, 10-12) a cargo suit, each suit appearing four times. Normal trick play: follow suit if you can, the highest card of the led suit wins and leads next; the first leader is drawn. The winning partnership first delivers from its public warehouse every card whose cargo is the led suit, +1 each, and then loads the four cards just played. After the last trick, every undelivered card costs 1 to the partnership that played it. Partners are two copies of one submission that share nothing but the cards played.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the cargo table.",
+      "World A: suits mostly carry themselves, so establish one long suit and keep it.",
+      "World B: cargo runs in a cycle of suits, so entries and passing the lead at the right moment decide.",
+      "Skill: long-range sequencing, and telling your partner something with a card you must play anyway."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "name": "Road Claims",
+   "rules": "13x13 hexagonal cells with 18 ports, six letters on three ports each. No stone may stand on a port. In turn, place one stone on an empty cell or cash one of your connected groups. Cashing scores every pair of equal letters that the group touches and that nobody has scored before, and then removes the whole group. A cash must score. A player who can do neither passes. After 70 turns each, more pairs wins and a tie is half.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the ports and letters.",
+      "World A: equal letters lie in two distant clusters, so build a trunk and delay.",
+      "World B: short races overlap, so keep your groups apart on purpose.",
+      "Skill: knowing when to destroy your own work."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "name": "Seed Forge",
+   "rules": "A two-state cellular automaton on an unbounded grid, printed in full: birth and survival depend on the pattern of the eight neighbours, up to rotation and reflection, and nothing is born from an empty neighbourhood. Submit one seed of at most 256 live cells inside a 64x64 box. Score: log2(1 + live cells) after 8,192 steps.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change the rule. A rule is accepted only if a day of automatic search over seeds stays under 10,000 cells while a hand-checked construction is known to grow past that.",
+      "World A: small moving patterns exist and debris dies, so collide them until one reaction keeps firing.",
+      "World B: growth runs along fuses, so shape a front that feeds itself.",
+      "Skill: finding the particles of an unknown physics and building machines from them."
+     ]
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "name": "Crowded Auction",
+   "rules": "Two partnerships, 32 cards, eight each. Four printed themes give every card a weight, and listed pairs of cards add a bonus when the two partners hold one each. A contract is a level 1-7 and a theme, ordered by level, then theme. In turn, pass, bid a higher contract, or double the opponents' last bid (once per contract). The auction ends after three passes in a row following a bid; four opening passes score zero. No cards are played: the last bidder's side adds up its strength in the theme, earns the reward of the level if it reaches the threshold and otherwise loses a penalty that grows with the shortfall. A double doubles both. Partners are two copies of one submission that share nothing but the bids.",
+   "rest": [
+    {
+     "ul": [
+      "Worlds change weights, pairs, thresholds and penalties.",
+      "World A: failing is cheap, so jump high and take away room.",
+      "World B: failing is dear and split pairs decide, so ask step by step.",
+      "Skill: designing a language in which every word also uses up space and informs the enemy."
+     ]
+    }
+   ]
+  }
+ ],
+ "kill": {
+  "Upkeep": "scattered single stones are strong in worlds with cheap singles. Search beats them only with a large budget (see the pilot).",
+  "False Colours": "each side has only 4,480 secret arrangements, so exact belief tracking with search may go far.",
+  "Prize Ferries": "a value for each crew position plus repeated best responses may play well.",
+  "Freight Hands": "sampling hidden hands and solving each one is strong in trick games.",
+  "Seed Forge": "nobody knows how many random rules pass the acceptance test.",
+  "Crowded Auction": "the panel split. One family of models rated its depth 8.5, the other 4.0."
+ },
+ "panel": [
+  {
+   "task": "Upkeep",
+   "first": 14,
+   "second": 12,
+   "depth": 8.9
+  },
+  {
+   "task": "Switch Crossing",
+   "first": 13,
+   "second": 12,
+   "depth": 8.3
+  },
+  {
+   "task": "Blind Claims",
+   "first": 12,
+   "second": 12,
+   "depth": 8.3
+  },
+  {
+   "task": "False Colours",
+   "first": 13,
+   "second": 12,
+   "depth": 7.4
+  },
+  {
+   "task": "Code Reef",
+   "first": 13,
+   "second": 10,
+   "depth": 7.2
+  },
+  {
+   "task": "Prize Ferries",
+   "first": 5,
+   "second": 10,
+   "depth": 6.9
+  },
+  {
+   "task": "Freight Hands",
+   "first": 10,
+   "second": 9,
+   "depth": 7.1
+  },
+  {
+   "task": "Road Claims",
+   "first": 4,
+   "second": 9,
+   "depth": 6.8
+  },
+  {
+   "task": "Seed Forge",
+   "first": 7,
+   "second": 8,
+   "depth": 7.4
+  },
+  {
+   "task": "Crowded Auction",
+   "first": 3,
+   "second": 7,
+   "depth": 6.6
+  }
+ ],
+ "chosen": [
+  {
+   "p": "Sixteen agents proposed 48 tasks independently. After merging duplicates and dropping rule-heavy ones, 28 went to a panel of 14 that saw neither authors nor each other's answers. Fifteen survivors were rewritten and attacked again by a panel of 12."
+  },
+  {
+   "p": "Depth is the panel's guess from 0 to 10. The scoring rules of Code Reef and Freight Hands, the prices in False Colours and the end rule of Blind Claims were changed after the second panel, using fixes that panelists suggested, and have not been attacked again."
+  }
+ ],
+ "reserves": [
+  {
+   "ul": [
+    "**Split Map.** Two teams of two place stones on cells whose worth is split between partners, with a partner trained by somebody else. The only candidate about strangers. It needs strong, varied partners.",
+    "**Avalanche Duel.** One chip per turn on a sandpile; a cell's first topple paints it for good. Simplest rules of all, but players may be able to stall."
+   ]
+  }
+ ],
+ "pilot": {
+  "text": [
+   {
+    "p": "Tree search with random playouts, no learning, on small boards (Upkeep 9x9, Switch Crossing 11x11). Every game starts with four random moves and colours alternate. The numbers are simulations per move. \"Scatter\" is a script that places single stones on one colour of the checkerboard and captures when it can. Code: `scripts/v1_pilot/pilot.cpp`."
+   },
+   {
+    "p": "What it shows: more search kept winning up to the largest budget tried, and scattering, which fails completely in World A, is a real strength in World B that search overcomes only slowly. Raising the needs of single stones to two liberties made scattering stronger, so it is not a repair. What it does not show: whether a trained policy goes far beyond search, on these boards or at full size. The 6,400 row has ten games only."
+   }
+  ],
+  "rows": [
+   [
+    "Switch Crossing, positive votes",
+    "400 vs 100, 1,600 vs 400, 6,400 vs 1,600",
+    "59, 58, 59 of 60"
+   ],
+   [
+    "Switch Crossing, mostly negative votes",
+    "400 vs 100, 1,600 vs 400, 6,400 vs 1,600",
+    "58, 57, 60 of 60"
+   ],
+   [
+    "Upkeep, World A",
+    "400 vs 100, 1,600 vs 400",
+    "35, 39 of 40"
+   ],
+   [
+    "Upkeep, World A",
+    "400 vs scatter",
+    "40 of 40"
+   ],
+   [
+    "Upkeep, u = 1 (Go)",
+    "400 vs scatter, 1,600 vs scatter",
+    "33, 39 of 40"
+   ],
+   [
+    "Upkeep, World B",
+    "400 vs 100",
+    "34 of 40"
+   ],
+   [
+    "Upkeep, World B",
+    "400 vs scatter",
+    "13 of 40"
+   ],
+   [
+    "Upkeep, World B",
+    "1,600 vs scatter",
+    "13 of 24"
+   ],
+   [
+    "Upkeep, World B",
+    "6,400 vs scatter",
+    "8 of 10"
+   ],
+   [
+    "Upkeep, u = 2 + floor(s/3)",
+    "400 vs scatter, 1,600 vs scatter",
+    "1, 11 of 24"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FewRun V1 draft: ten tasks that stay hard after the rules are known</title>
+<meta name="description" content="Draft rules for FewRun V1, ten tasks chosen by two agent panels, each with a working diagram of its rule.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500&display=swap">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <nav aria-label="Sections">
+      <a href="../"><span lang="en">FewRun V0</span><span lang="zh">FewRun V0</span></a>
+      <a href="#scoring"><span lang="en">Scoring</span><span lang="zh">计分</span></a>
+      <a href="#t1"><span lang="en">The ten tasks</span><span lang="zh">十道题</span></a>
+      <a href="#pilot"><span lang="en">Pilot</span><span lang="zh">试验</span></a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" id="btn-lang-en" aria-pressed="true">EN</button>
+      <button type="button" id="btn-lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <article>
+    <div class="col head">
+      <p class="crumb"><a href="../">← FewRun</a> · <span lang="en">Draft, December 27, 2026</span><span lang="zh">草稿，2026 年 12 月 27 日</span></p>
+      <h1><span lang="en">FewRun V1: ten tasks that stay hard after the rules are known</span><span lang="zh">FewRun V1：知道规则之后依然很难的十道题</span></h1>
+      <p class="dek"><span lang="en">V0 is a warm-up quiz: once a world's hidden switches are known, a short program is optimal. In V1 the rules of every world are printed, and the difficulty is in playing well.</span><span lang="zh">V0 是一个热身小测验：一旦知道了世界的隐藏开关，一段很短的程序就是最优解。V1 把每个世界的规则都印出来，难点在于下得好。</span></p>
+      <div class="v1-status">
+        <p><b><span lang="en">Status.</span><span lang="zh">现状。</span></b> <span lang="en">These are draft rules chosen by two agent panels. None of the ten is implemented yet. "Deep" is the panels' judgement; only Upkeep and Switch Crossing have a small search pilot, and no task has been tested with a trained policy. The diagrams below follow the rules, but most of their parameters are examples, marked under each diagram.</span><span lang="zh">这些是两轮 agent panel 选出的规则草稿，十道题都还没有实现。「有深度」是 panel 的判断；只有 Upkeep 和 Switch Crossing 跑过一个小的搜索试验，还没有任何一道题用训练出来的 policy 检验过。下面的示意图按规则运作，但多数参数是示例，每张图下面都有标注。</span></p>
+      </div>
+    </div>
+
+    <section class="col" id="intro">
+      <h2><span lang="en">Where V1 starts</span><span lang="zh">V1 从哪里开始</span></h2>
+      <div id="v1-intro" class="v1-text"></div>
+    </section>
+
+    <section class="col" id="scoring">
+      <h2><span lang="en">How a task is scored</span><span lang="zh">怎样计分</span></h2>
+      <p lang="zh" class="v1-en">以下为英文原文。</p>
+      <div id="v1-scoring" class="v1-text"></div>
+    </section>
+
+    <figure class="wide">
+      <div id="fig-panel"></div>
+      <figcaption><span lang="en"><b>Figure 1.</b> How many panelists picked each task for the final ten. The first panel of 14 judged 28 candidates; the second panel of 12 attacked the 15 survivors after their rules were rewritten.</span><span lang="zh"><b>图 1.</b> 每道题被多少位评审选入最终十道。第一轮 14 位评审看 28 道候选；第二轮 12 位评审在规则重写后专门攻击剩下的 15 道。</span></figcaption>
+    </figure>
+
+    <div id="v1-tasks"></div>
+
+    <section class="col" id="pilot">
+      <h2><span lang="en">Pilot: plain search on two tasks</span><span lang="zh">试验：两道题上的纯搜索</span></h2>
+      <div id="v1-pilot-text" class="v1-text"></div>
+    </section>
+    <figure class="mid"><div id="fig-pilot"></div>
+      <figcaption><span lang="en"><b>Figure 12.</b> The pilot table from the draft, drawn as bars. Numbers are simulations per move; "scatter" is the scripted single-stone player.</span><span lang="zh"><b>图 12.</b> 草稿里的试验表，画成条形。数字是每步的模拟次数；scatter 是只下单颗子的脚本玩家。</span></figcaption>
+    </figure>
+
+    <section class="col" id="reserves">
+      <h2><span lang="en">Reserves</span><span lang="zh">替补题</span></h2>
+      <div id="v1-reserves" class="v1-text"></div>
+      <h2><span lang="en">How the ten were chosen</span><span lang="zh">十道题是怎么选出来的</span></h2>
+      <div id="v1-chosen" class="v1-text"></div>
+      <p class="v1-cap"><span lang="en">Source: projects/fewrun/V1_TASKS.md in the wuji repository. Rule text on this page is copied from it word for word.</span><span lang="zh">来源：wuji 仓库的 projects/fewrun/V1_TASKS.md。本页的规则文字逐字摘自该文件。</span></p>
+    </section>
+  </article>
+</main>
+<footer class="foot"><div class="foot-in">
+  <span><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span>
+  <nav aria-label="Footer"><a href="../">FewRun V0</a><a href="#top"><span lang="en">Back to top</span><span lang="zh">回到顶部</span></a></nav>
+</div></footer>
+<script type="module" src="../js/v1.js"></script>
+</body>
+</html>
