@@ -76,8 +76,8 @@ function switchCrossing(box) {
     svg.append(sv('rect', { x: M - 6, y: M - 18, width: (N - 1) * S + 12, height: 5, fill: '#1d272a' }), sv('rect', { x: M - 6, y: M + (N - 1) * S + 13, width: (N - 1) * S + 12, height: 5, fill: '#1d272a' }),
       sv('rect', { y: M - 6, x: M - 18, height: (N - 1) * S + 12, width: 5, fill: '#7d3089' }), sv('rect', { y: M - 6, x: M + (N - 1) * S + 13, height: (N - 1) * S + 12, width: 5, fill: '#7d3089' }));
     for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++) {
-      const z = diag(i, j), sq = sv('rect', { x: M + j * S, y: M + i * S, width: S, height: S, fill: hov && hov[0] === i && hov[1] === j ? 'rgba(201,138,23,.18)' : z > 0 ? 'rgba(29,39,42,.06)' : z < 0 ? 'rgba(125,48,137,.06)' : 'transparent', stroke: '#d8d3c6', 'stroke-width': 1 });
-      sq.addEventListener('pointerenter', () => { hov = [i, j]; draw(); });
+      const z = diag(i, j), sq = sv('rect', { x: M + j * S, y: M + i * S, width: S, height: S, fill: z > 0 ? 'rgba(29,39,42,.06)' : z < 0 ? 'rgba(125,48,137,.06)' : 'transparent', stroke: '#d8d3c6', 'stroke-width': 1 });
+      sq.addEventListener('pointerenter', () => { hov = [i, j]; paintHover(); });
       svg.append(sq);
       for (const [a, c, e, d] of [[i, j, i + 1, j + 1], [i, j + 1, i + 1, j]]) {
         const col = b[a][c]; if (col && b[e][d] === col && z * col > 0) svg.append(sv('line', { x1: M + c * S, y1: M + a * S, x2: M + d * S, y2: M + e * S, stroke: col > 0 ? '#1d272a' : '#7d3089', 'stroke-width': 4, 'stroke-linecap': 'round', style: 'pointer-events:none' }));
@@ -86,19 +86,30 @@ function switchCrossing(box) {
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       if (b[i][j]) for (const [a, c] of [[i + 1, j], [i, j + 1]]) if (a < N && c < N && b[a][c] === b[i][j]) svg.append(sv('line', { x1: M + j * S, y1: M + i * S, x2: M + c * S, y2: M + a * S, stroke: b[i][j] > 0 ? '#1d272a' : '#7d3089', 'stroke-width': 4, style: 'pointer-events:none' }));
     }
-    if (hov) votes(hov[0], hov[1]).forEach((v) => svg.append(sv('circle', { cx: M + v.c * S, cy: M + v.r * S, r: 17, fill: 'none', stroke: v.sg > 0 ? '#1f7a6d' : '#b3261e', 'stroke-width': 2.5, 'stroke-dasharray': v.sg > 0 ? 'none' : '4 3', style: 'pointer-events:none' })));
+    const over = sv('g', { style: 'pointer-events:none' }); svg.append(over);
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const p = sv('circle', { cx: M + j * S, cy: M + i * S, r: b[i][j] ? 12 : 4, fill: b[i][j] > 0 ? '#1d272a' : b[i][j] < 0 ? '#7d3089' : '#cfcbc0', style: 'cursor:pointer' });
       const hit = sv('circle', { cx: M + j * S, cy: M + i * S, r: 15, fill: 'transparent', style: 'cursor:pointer' });
       hit.addEventListener('click', () => { b[i][j] = b[i][j] === 0 ? 1 : b[i][j] === 1 ? -1 : 0; draw(); });
       svg.append(p, hit);
     }
-    svg.addEventListener('pointerleave', () => { hov = null; draw(); });
-    let read = t('Point at a square to see its three voters: solid teal rings count for the stone\'s owner, dashed red rings for the other side.', '把鼠标移到一个方格上，会圈出它的三个投票点：青色实线圈投给棋子主人，红色虚线圈投给对方。');
+    svg.addEventListener('pointerleave', () => { hov = null; paintHover(); });
+    const readP = el('p');
+    const paintHover = () => {
+      over.replaceChildren();
+      if (hov) {
+        over.append(sv('rect', { x: M + hov[1] * S, y: M + hov[0] * S, width: S, height: S, fill: 'rgba(201,138,23,.2)' }));
+        votes(hov[0], hov[1]).forEach((v) => over.append(sv('circle', { cx: M + v.c * S, cy: M + v.r * S, r: 17, fill: 'none', stroke: v.sg > 0 ? '#1f7a6d' : '#b3261e', 'stroke-width': 2.5, 'stroke-dasharray': v.sg > 0 ? 'none' : '4 3' })));
+      }
+      readP.textContent = readText();
+    };
+    const readText = () => { let read = t('Point at a square to see its three voters: solid teal rings count for the stone\'s owner, dashed red rings for the other side.', '把鼠标移到一个方格上，会圈出它的三个投票点：青色实线圈投给棋子主人，红色虚线圈投给对方。');
     if (hov) { const z = diag(hov[0], hov[1]); read = z > 0 ? t('Black has more votes here and may cross this square diagonally.', '这里黑方票多，黑方可以斜着穿过这个方格。') : z < 0 ? t('Purple has more votes here and may cross this square diagonally.', '这里紫方票多，紫方可以斜着穿过这个方格。') : t('The votes are tied here: no one may cross diagonally.', '这里票数持平，谁都不能斜穿。'); }
+    return read; };
     const win = connected(1) ? t('Black connects north to south.', '黑方已经连通南北。') : connected(-1) ? t('Purple connects west to east.', '紫方已经连通东西。') : t('No one connects yet.', '还没有人连通。');
+    paintHover();
     box.replaceChildren(el('div', { class: 'fig-head' }, seg(t('Stencil', '投票模板'), [t('World A: + + +', '世界 A：+ + +'), t('World B: − − +', '世界 B：− − +')], w, (i) => { w = i; draw(); }), btn(t('Reset', '重置'), () => { reset(); draw(); })),
-      el('div', { class: 'v1-two' }, svg, el('div', { class: 'v1-side' }, el('p', {}, read), el('p', { class: 'v1-big' }, win),
+      el('div', { class: 'v1-two' }, svg, el('div', { class: 'v1-side' }, readP, el('p', { class: 'v1-big' }, win),
         el('p', {}, t('Black joins north to south, purple west to east (white in the rules). Click a point to cycle empty, black, purple. The two stencils are the ones used in the search pilot.', '黑方连通南北，紫方（规则里的白方）连通东西。点击交叉点在空、黑、紫之间切换。两个投票模板就是搜索试验里用的那两个。')))));
   };
   draw(); return draw;
