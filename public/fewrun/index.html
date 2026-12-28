@@ -12,19 +12,19 @@
 <meta property="og:description" content="Ten tasks with fresh hidden rules in every world, and a strict limit on how many examples a solver may use.">
 <meta property="og:url" content="https://dangxingyu.github.io/fewrun/">
 <meta property="article:published_time" content="2026-12-14">
-<meta property="article:modified_time" content="2026-12-21">
+<meta property="article:modified_time" content="2026-12-27">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@xingyudang">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='17' width='6' height='10' rx='1.5' fill='%239aa0a6'/%3E%3Crect x='13' y='11' width='6' height='16' rx='1.5' fill='%23e8710a'/%3E%3Crect x='21' y='5' width='6' height='22' rx='1.5' fill='%230b57d0'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C9 24 11 9 16 8s6 10 12 9' fill='none' stroke='%237d3089' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M4 27c6-1 14-3 24-5' fill='none' stroke='%23c98a17' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Google+Sans+Code:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top">
-  <div class="page top-in">
-    <a class="mark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="17" width="6" height="10" rx="1.5" fill="#9aa0a6"/><rect x="13" y="11" width="6" height="16" rx="1.5" fill="#e8710a"/><rect x="21" y="5" width="6" height="22" rx="1.5" fill="#0b57d0"/></svg>FewRun</a>
+  <div class="top-in">
+    <a class="mark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26C9 24 11 9 16 8s6 10 12 9" fill="none" stroke="#7d3089" stroke-width="3" stroke-linecap="round"/><path d="M4 27c6-1 14-3 24-5" fill="none" stroke="#c98a17" stroke-width="3" stroke-linecap="round"/></svg>FEWRUN</a>
     <nav aria-label="Sections">
       <a href="#results"><span lang="en">Results</span><span lang="zh">结果</span></a>
       <a href="#more-data"><span lang="en">More data, worse learner</span><span lang="zh">数据越多越差</span></a>
@@ -39,117 +39,162 @@
   <i class="prog" id="prog" aria-hidden="true"></i>
 </header>
 
+<nav class="toc" aria-label="Contents">
+  <a href="#results"><span lang="en">Results</span><span lang="zh">结果</span></a>
+  <a href="#fresh"><span lang="en">800 new worlds per task</span><span lang="zh">每个任务 800 个新世界</span></a>
+  <a href="#solver"><span lang="en">What the structured solver is</span><span lang="zh">结构化求解器是什么</span></a>
+  <a href="#more-data"><span lang="en">A learner that gets worse with more data</span><span lang="zh">数据越多反而越差</span></a>
+  <a href="#one-character"><span lang="en">One character from Qwen</span><span lang="zh">Qwen 的一个字符</span></a>
+  <a href="#ten-examples"><span lang="en">Ten examples for 90%</span><span lang="zh">十个样本达到 90%</span></a>
+  <a href="#tasks"><span lang="en">The ten tasks</span><span lang="zh">十个任务</span></a>
+  <a href="#cite"><span lang="en">Citation</span><span lang="zh">引用</span></a>
+</nav>
+
 <main id="top">
-  <div class="page">
-    <section class="hero">
-      <h1>
-        <span lang="en">How few samples does genuine OOD generalization take?</span>
-        <span lang="zh">真正的 OOD 泛化究竟需要多少样本？</span>
-      </h1>
-      <div class="hero-side">
-        <p class="lead">
-          <span lang="en">FewRun is a benchmark of ten tasks. Every world draws its own hidden rules. A solver gets a limited number of examples, questions or moves to work them out, and is then tested on cases unlike the ones it saw.</span>
-          <span lang="zh">FewRun 是一个包含十个任务的基准。每个世界都会重新抽取一套隐藏规则，求解器只能用有限的样本、提问或操作把规则找出来，然后在与训练情形不同的题目上接受测试。</span>
-        </p>
-        <p class="byline">
-          <span lang="en">Xingyu Dang · December 16, 2026 · Updated December 21</span>
-          <span lang="zh">党星宇 · 2026 年 12 月 16 日 · 12 月 21 日更新</span>
-        </p>
-      </div>
-    </section>
+  <article>
+    <div class="col head">
+      <p class="crumb"><a href="/blog">← <span lang="en">All posts</span><span lang="zh">全部文章</span></a> · <span lang="en">December 16, 2026 · Updated December 27</span><span lang="zh">2026 年 12 月 16 日 · 12 月 27 日更新</span></p>
+      <h1><span lang="en">FewRun: How few samples does genuine OOD generalization take?</span><span lang="zh">FewRun：真正的 OOD 泛化<br>究竟需要多少样本？</span></h1>
+      <p class="dek"><span lang="en">Ten tasks, each with fresh hidden rules in every world. A solver gets a limited number of examples, questions or moves, and is then tested on cases unlike the ones it saw.</span><span lang="zh">十个任务，每个世界都重新抽取一套隐藏规则。求解器只能用有限的样本、提问或操作把规则找出来，然后在与训练情形不同的题目上接受测试。</span></p>
+    </div>
 
-    <section id="results">
-      <figure class="fig-main">
-        <div id="fig-budget"></div>
-        <figcaption>
-          <span lang="en"><b>Figure 1.</b> Accuracy on held-out cases after a given number of examples. Orange takes the best of five Qwen3 methods on each task: in-context learning, embedding regression, LoRA fine-tuning, test-time LoRA training and model-written features. Each bar averages the same five development worlds.</span>
-          <span lang="zh"><b>图 1.</b> 使用给定样本数之后，在留出题目上的准确率。橙色在每个任务上取五种 Qwen3 方法中的最高分：上下文学习、嵌入回归、LoRA 微调、测试时 LoRA 训练，以及由模型编写特征。每根柱子都是同样五个开发世界的平均。</span>
-        </figcaption>
-      </figure>
+    <figure class="hero" id="fig-hero"></figure>
 
+    <div class="col byline">
+      <span class="k"><span lang="en">Author</span><span lang="zh">作者</span></span>
+      <span><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span>
+    </div>
+
+    <section id="results" class="col">
+      <p class="first">
+        <span lang="en">Each task draws a new world from a seed the solver never sees. A separate process meters every example, query and move, and then scores the solver on held-out cases chosen to differ from training: longer programs, unseen pairs, items never requested, a shell of points outside the training ball. We compare two kinds of solver. The <b class="c-st">structured solver</b> holds one algorithm written for each task. The <b class="c-gen">general Qwen3 methods</b> apply one method to all ten: in-context learning, embedding regression, LoRA fine-tuning, test-time LoRA training and model-written features.</span>
+        <span lang="zh">每个任务都从一个求解器看不到的种子生成新世界。一个独立进程统计每个样本、查询和操作，然后在刻意与训练不同的留出题目上打分：更长的程序、没见过的组合、从未点名过的物品、训练球之外的一层点。我们比较两类求解器。<b class="c-st">结构化求解器</b>为每个任务各写了一套算法；<b class="c-gen">通用 Qwen3 方法</b>用同一种方法做全部十个任务：上下文学习、嵌入回归、LoRA 微调、测试时 LoRA 训练，以及由模型编写特征。</span>
+      </p>
       <h2><span lang="en">Results</span><span lang="zh">结果</span></h2>
       <p>
-        <span lang="en">With 1,024 examples, the five general Qwen3 methods miss the target on all ten tasks. The structured solver reaches it on nine, and reaches the tenth, Diagnostic Lab, with 2,048. It is a single program holding one algorithm designed for each task. On Hidden Judge that algorithm calls Qwen3-4B to read the text.</span>
-        <span lang="zh">用 1,024 个样本时，五种通用 Qwen3 方法在十个任务上全部没有达到目标。结构化求解器达到了其中九个，第十个任务「诊断实验室」在 2,048 个样本时达到。它是一个程序，内部为每个任务各设计了一套算法，其中「隐藏评审」会调用 Qwen3-4B 来读文本。</span>
+        <span lang="en">With 1,024 examples, the general Qwen3 methods stay below 70% on every task. The structured solver is above 84% on nine of them, and reaches 92% on the tenth, Diagnostic Lab, with 2,048.</span>
+        <span lang="zh">用 1,024 个样本时，通用 Qwen3 方法在每个任务上都低于 70%。结构化求解器在其中九个任务上高于 84%，第十个任务「诊断实验室」在 2,048 个样本时达到 92%。</span>
       </p>
-      <figure>
-        <div id="fig-curves"></div>
-        <figcaption>
-          <span lang="en"><b>Figure 2.</b> Accuracy against the number of examples, on a log scale, for the same worlds as Figure 1.</span>
-          <span lang="zh"><b>图 2.</b> 准确率随样本数的变化，横轴为对数刻度，世界与图 1 相同。</span>
-        </figcaption>
-      </figure>
+    </section>
 
-      <h3><span lang="en">The same solver on 800 new worlds per task</span><span lang="zh">同一个求解器在每个任务 800 个新世界上的表现</span></h3>
+    <figure class="wide" id="fig-budget-wrap">
+      <div id="fig-budget"></div>
+      <figcaption>
+        <span lang="en"><b>Figure 1.</b> Accuracy on held-out cases after a given number of examples. Ochre takes the best of the five general Qwen3 methods on each task. Each bar averages the same five development worlds. Hover a pair of bars for the method behind the ochre one.</span>
+        <span lang="zh"><b>图 1.</b> 使用给定样本数之后，在留出题目上的准确率。赭色在每个任务上取五种通用 Qwen3 方法中的最高分。每根柱子都是同样五个开发世界的平均。把鼠标移到一组柱子上，可以看到赭色那根来自哪种方法。</span>
+      </figcaption>
+    </figure>
+
+    <figure class="wide">
+      <div id="fig-curves"></div>
+      <figcaption>
+        <span lang="en"><b>Figure 2.</b> Accuracy against the number of examples, on a log scale, for the same worlds as Figure 1. Every general method is drawn, each as a thin ochre line.</span>
+        <span lang="zh"><b>图 2.</b> 准确率随样本数的变化，横轴为对数刻度，世界与图 1 相同。每种通用方法都画出来了，各是一条细赭色线。</span>
+      </figcaption>
+    </figure>
+
+    <section id="fresh" class="col">
+      <h3><span lang="en">The same solver on 800 new worlds per task</span><span lang="zh">同一个求解器在每个任务 800 个新世界上</span></h3>
       <p>
-        <span lang="en">We froze the solver and its budgets, then ran it on 800 development worlds per task that had played no part in choosing them. A group of 20 worlds passes a task when its mean and its one-sided 95% lower bound both reach the target. Out of 400 such checks, 399 passed. The sealed test worlds remain unused.</span>
-        <span lang="zh">我们冻结了求解器和各任务的预算，然后在每个任务 800 个没有参与过调整的开发世界上运行。每 20 个世界为一组，组内平均分和单侧 95% 置信下界都达到目标才算通过。400 次检查中有 399 次通过。密封的测试世界至今没有使用。</span>
+        <span lang="en">We froze the solver and its budgets, then ran it on 800 development worlds per task that had played no part in choosing them. A group of 20 worlds passes a task when its mean and its one-sided 95% lower bound both reach the task's target. Out of 400 such checks, 399 passed. The sealed test worlds remain unused.</span>
+        <span lang="zh">我们冻结了求解器和各任务的预算，然后在每个任务 800 个没有参与过调整的开发世界上运行。每 20 个世界为一组，组内平均分和单侧 95% 置信下界都达到该任务的目标才算通过。400 次检查中有 399 次通过。密封的测试世界至今没有使用。</span>
       </p>
       <div class="tbl"><div class="scroll"><table id="tbl-fresh"></table></div></div>
     </section>
 
-    <section id="more-data">
+    <section id="solver" class="col">
+      <h2><span lang="en">What the structured solver is</span><span lang="zh">结构化求解器是什么</span></h2>
+      <p>
+        <span lang="en">It is one Python file. It reads the task name and hands the world to an algorithm written for that task, so it knows, for instance, that Alien Algebra is built from Latin squares and that Glyph Machine adds modulo 8. Only Hidden Judge calls a language model. The comparison above is therefore between algorithms that know each task's structure and methods that do not.</span>
+        <span lang="zh">它是一个 Python 文件。它读取任务名，把世界交给为该任务写的算法，所以它知道「外星代数」由拉丁方构成、「字形机器」做模 8 加法，等等。只有「隐藏评审」调用了语言模型。因此上面的比较，是懂得每个任务结构的算法与不懂的通用方法之间的比较。</span>
+      </p>
+      <dl class="algo" id="algo"></dl>
+    </section>
+
+    <section id="more-data" class="col">
       <h2><span lang="en">A learner that gets worse with more data</span><span lang="zh">数据越多反而越差的学习器</span></h2>
       <p>
-        <span lang="en">In Glyph Machine, each example shows two noisy glyphs and an operator, and the answer is a sum or difference modulo 8. Of the 64 ordered glyph pairs, 16 never appear in training. The test uses only those 16.</span>
+        <span lang="en">In Glyph Machine, each example shows two noisy glyphs and an operator, and the answer is their sum or difference modulo 8. Of the 64 ordered glyph pairs, 16 never appear in training. The test uses only those 16.</span>
         <span lang="zh">在「字形机器」中，每个样本是两个带噪声的字形和一个运算符，答案是它们代表的数之和或之差，再对 8 取模。64 个有序字形对中有 16 个从不出现在训练里，而测试只考这 16 个。</span>
       </p>
       <p>
-        <span lang="en">We gave this task to an automatic model search, which tries standard classifiers and keeps the one with the best four-fold cross-validation score. Going from 64 to 1,024 examples doubled its cross-validation accuracy from 25% to 50%. Its test accuracy fell from 5% to 2%, where guessing gives 12.5%.</span>
-        <span lang="zh">我们把这个任务交给一个自动模型搜索：它尝试一批标准分类器，保留四折交叉验证分数最高的那个。样本从 64 个增加到 1,024 个，交叉验证准确率从 25% 翻倍到 50%，测试准确率却从 5% 降到 2%，而瞎猜也有 12.5%。</span>
+        <span lang="en">We gave this task to an automatic model search, which tries standard classifiers and keeps the one with the best four-fold cross-validation score. Going from 64 to 1,024 examples doubled its <b class="c-st">cross-validation accuracy</b> from 25% to 50%. Its <b class="c-gen">test accuracy</b> fell from 5% to 2%, where guessing gives 12.5%.</span>
+        <span lang="zh">我们把这个任务交给一个自动模型搜索：它尝试一批标准分类器，保留四折交叉验证分数最高的那个。样本从 64 个增加到 1,024 个，<b class="c-st">交叉验证准确率</b>从 25% 翻倍到 50%，<b class="c-gen">测试准确率</b>却从 5% 降到 2%，而瞎猜也有 12.5%。</span>
       </p>
-      <figure>
-        <div id="fig-search"></div>
-        <figcaption>
-          <span lang="en"><b>Figure 3.</b> Left: glyph pairs covered by one simulated draw of N training examples. The two halves of a cell are the two operators. Right: measured accuracy of the model search, averaged over 20 worlds.</span>
-          <span lang="zh"><b>图 3.</b> 左：模拟抽取 N 个训练样本后覆盖到的字形对，每格的两半对应两个运算符。右：模型搜索的实测准确率，20 个世界平均。</span>
-        </figcaption>
-      </figure>
+    </section>
+
+    <figure class="wide">
+      <div id="fig-search"></div>
+      <figcaption>
+        <span lang="en"><b>Figure 3.</b> Left: glyph pairs covered by one simulated draw of N training examples; the two halves of a cell are the two operators. Hover a cell for its counts. Right: measured accuracy of the model search, averaged over 20 worlds.</span>
+        <span lang="zh"><b>图 3.</b> 左：模拟抽取 N 个训练样本后覆盖到的字形对，每格的两半对应两个运算符，鼠标移上去可以看到次数。右：模型搜索的实测准确率，20 个世界平均。</span>
+      </figcaption>
+    </figure>
+
+    <section class="col">
       <p>
         <span lang="en">Random folds let the same pair land on both sides of the split. Training contains 48 pairs and 2 operators, so 96 combinations. A validation item's combination also appears in its training folds with probability 1 − (95/96)<sup>3<i>N</i>/4</sup>, which is 40% at <i>N</i> = 64 and 99.97% at <i>N</i> = 1,024. Cross-validation then rewards models that memorize pairs, and a memorized pair is no help on a new one.</span>
         <span lang="zh">随机分折会让同一个字形对同时落在训练折和验证折里。训练集有 48 个字形对和 2 个运算符，共 96 种组合。一道验证题的组合也出现在训练折中的概率是 1 − (95/96)<sup>3<i>N</i>/4</sup>：<i>N</i> = 64 时为 40%，<i>N</i> = 1,024 时为 99.97%。于是交叉验证会奖励死记字形对的模型，而记住旧的字形对对新的字形对没有帮助。</span>
       </p>
       <p>
-        <span lang="en">To test this, we took a larger model library that includes one able to learn modular arithmetic, and changed only how the folds are split. When each glyph pair stays inside a single fold, accuracy at 1,024 examples goes from 0.2% to 54%.</span>
-        <span lang="zh">为了验证这一点，我们换用一个更大的模型库，其中包含能学会模运算的模型，然后只改变分折方式。让每个字形对只出现在一个折里之后，1,024 个样本时的准确率从 0.2% 升到 54%。</span>
+        <span lang="en">To test this, we took a larger model library that includes one able to learn modular arithmetic, and changed only how the folds are split. With <b class="c-gen">random folds</b> accuracy at 1,024 examples is 0.2%. When <b class="c-st">each glyph pair stays inside a single fold</b>, it is 54%.</span>
+        <span lang="zh">为了验证这一点，我们换用一个更大的模型库，其中包含能学会模运算的模型，然后只改变分折方式。<b class="c-gen">随机分折</b>时，1,024 个样本的准确率是 0.2%；<b class="c-st">让每个字形对只出现在一个折里</b>之后，是 54%。</span>
       </p>
-      <figure class="narrow">
-        <div id="fig-folds"></div>
-        <figcaption>
-          <span lang="en"><b>Figure 4.</b> Test accuracy of the same model library under two ways of splitting folds, on 40 new worlds.</span>
-          <span lang="zh"><b>图 4.</b> 同一个模型库在两种分折方式下的测试准确率，40 个新世界。</span>
-        </figcaption>
-      </figure>
-      <p>
-        <span lang="en">Reading the task description can also point to the right model. We asked Qwen3-4B to propose models for the search in 160 runs, and it gave only two distinct answers, which differ in one character. With the description it asked for 8 glyph clusters, and without it for 4. Test accuracy at 256 examples was 58% and 3%.</span>
-        <span lang="zh">读懂任务说明也能指向正确的模型。我们让 Qwen3-4B 为搜索提出候选模型，160 次运行里它只给出过两种不同的回答，彼此只差一个字符：看到说明时它要 8 个字形簇，看不到时要 4 个。256 个样本时的测试准确率分别是 58% 和 3%。</span>
-      </p>
-
-      <h3><span lang="en">Ten examples for 90%</span><span lang="zh">十个样本达到 90%</span></h3>
-      <p>
-        <span lang="en">Glyph Machine can be learned from very little. A new solver scores all 8! ways of assigning values to glyphs, under both readings of the operators, against every example it has seen. It reaches 90% with 10 examples, where the previous solver scored 54%. From 8 to 14 examples it stays within one point of an ideal learner that is told which glyph is which.</span>
-        <span lang="zh">「字形机器」其实只需要很少的样本。新的求解器会把字形取值的全部 8! 种分配方式，连同运算符的两种解读，逐一对照见过的每个样本打分。它用 10 个样本达到 90%，之前的求解器此时只有 54%。在 8 到 14 个样本之间，它与一个被直接告知字形身份的理想学习器相差不到一个百分点。</span>
-      </p>
-      <figure class="narrow">
-        <div id="fig-exact"></div>
-        <figcaption>
-          <span lang="en"><b>Figure 5.</b> Test accuracy on Glyph Machine over 100 new worlds.</span>
-          <span lang="zh"><b>图 5.</b>「字形机器」在 100 个新世界上的测试准确率。</span>
-        </figcaption>
-      </figure>
     </section>
 
-    <section id="tasks">
+    <figure class="mid">
+      <div id="fig-folds"></div>
+      <figcaption>
+        <span lang="en"><b>Figure 4.</b> Test accuracy of the same model library under two ways of splitting folds, on 40 new worlds.</span>
+        <span lang="zh"><b>图 4.</b> 同一个模型库在两种分折方式下的测试准确率，40 个新世界。</span>
+      </figcaption>
+    </figure>
+
+    <section id="one-character" class="col">
+      <h3><span lang="en">One character from Qwen</span><span lang="zh">Qwen 的一个字符</span></h3>
+      <p>
+        <span lang="en">Reading the task description can also point to the right model. We asked Qwen3-4B to propose two models for the search in 160 runs. It gave only two distinct answers, and they differ in one character: the number of glyph clusters. Without the description it asked for <b class="c-gen">4</b>, which can never produce the labels 4 to 7. With it, it asked for <b class="c-st">8</b>.</span>
+        <span lang="zh">读懂任务说明也能指向正确的模型。我们让 Qwen3-4B 为搜索提出两个候选模型，共 160 次运行。它只给出过两种不同的回答，彼此只差一个字符，也就是字形簇的个数：看不到说明时它要 <b class="c-gen">4</b> 个，这样永远输出不了 4 到 7 这几个答案；看到说明时它要 <b class="c-st">8</b> 个。</span>
+      </p>
+    </section>
+
+    <figure class="mid">
+      <div id="fig-plans"></div>
+      <figcaption>
+        <span lang="en"><b>Figure 5.</b> Qwen3-4B's response with and without the task description, and the test accuracy of the search that used it, on 20 new worlds. Line breaks are added; the text is otherwise as generated.</span>
+        <span lang="zh"><b>图 5.</b> Qwen3-4B 在有无任务说明时的回答，以及使用该回答的搜索在 20 个新世界上的测试准确率。只加了换行，其余与模型输出一致。</span>
+      </figcaption>
+    </figure>
+
+    <section id="ten-examples" class="col">
+      <h3><span lang="en">Ten examples for 90%</span><span lang="zh">十个样本达到 90%</span></h3>
+      <p>
+        <span lang="en">Glyph Machine can be learned from very little. A <b class="c-st">new solver</b> scores all 8! ways of assigning values to glyphs, under both readings of the operators, against every example it has seen. It reaches 90% with 10 examples, where the <b class="c-grey">previous solver</b> scored 54%. From 8 to 14 examples it stays within one point of an <b class="c-teal">ideal learner</b> that is told which glyph is which.</span>
+        <span lang="zh">「字形机器」其实只需要很少的样本。<b class="c-st">新的求解器</b>会把字形取值的全部 8! 种分配方式，连同运算符的两种解读，逐一对照见过的每个样本打分。它用 10 个样本达到 90%，<b class="c-grey">之前的求解器</b>此时只有 54%。在 8 到 14 个样本之间，它与一个被直接告知字形身份的<b class="c-teal">理想学习器</b>相差不到一个百分点。</span>
+      </p>
+    </section>
+
+    <figure class="mid">
+      <div id="fig-exact"></div>
+      <figcaption>
+        <span lang="en"><b>Figure 6.</b> Test accuracy on Glyph Machine over 100 new worlds.</span>
+        <span lang="zh"><b>图 6.</b>「字形机器」在 100 个新世界上的测试准确率。</span>
+      </figcaption>
+    </figure>
+
+    <section id="tasks" class="col">
       <h2><span lang="en">The ten tasks</span><span lang="zh">十个任务</span></h2>
       <p>
         <span lang="en">Each demo replays worlds exported from the benchmark. You start with what the solver sees and can reveal the hidden rules.</span>
         <span lang="zh">每个演示都来自基准导出的真实世界。你一开始看到的是求解器的视角，可以随时揭示隐藏规则。</span>
       </p>
+    </section>
+    <div class="wide tasks">
       <div id="task-picker" role="tablist" aria-label="Tasks"></div>
       <div id="task-stage"></div>
-    </section>
+    </div>
 
-    <section id="cite"><h2><span lang="en">Citation</span><span lang="zh">引用</span></h2>
+    <div class="col"><section id="cite"><h2><span lang="en">Citation</span><span lang="zh">引用</span></h2>
     <div class="bibcard"><div class="bibbar"><span class="bibtag">BibTeX</span><button id="copy-bib" type="button" aria-label="Copy BibTeX"><svg class="cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lab"><span lang="en">Copy</span><span lang="zh">复制</span></span></button></div>
     <pre class="bib" id="bib"><span class="bt">@misc</span>{dang2026fewrun,
   <span class="bf">title        =</span> {FewRun: How Few Samples Does Genuine OOD Generalization Take?},
@@ -160,12 +205,13 @@
   <span class="bf">note         =</span> {Blog post}
 }</pre></div>
     <script>(function(){var cb=document.getElementById("copy-bib"),el=document.getElementById("bib");if(!cb||!el)return;var lab=cb.querySelector(".lab"),t0=lab.innerHTML;cb.addEventListener("click",function(){var done=function(){cb.classList.add("done");lab.textContent="Copied";setTimeout(function(){cb.classList.remove("done");lab.innerHTML=t0;},1600);};var fallback=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);lab.textContent="Selected, press \u2318C";};try{navigator.clipboard.writeText(el.textContent).then(done,fallback);}catch(e){fallback();}});})();</script>
-    </section>
-  </div>
+    </section></div>
+  </article>
 </main>
 
-<footer class="foot"><div class="page foot-in">
-  <span class="foot-who"><a class="mark" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="17" width="6" height="10" rx="1.5" fill="#9aa0a6"/><rect x="13" y="11" width="6" height="16" rx="1.5" fill="#e8710a"/><rect x="21" y="5" width="6" height="22" rx="1.5" fill="#0b57d0"/></svg>FewRun</a><span>·</span><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span>
+<footer class="foot"><div class="foot-in">
+  <a class="mark" href="#top">FEWRUN</a>
+  <span><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span>
   <nav aria-label="Footer">
     <a href="/blog"><span lang="en">All posts</span><span lang="zh">全部文章</span></a>
     <a href="#top"><span lang="en">Back to top</span><span lang="zh">回到顶部</span></a>

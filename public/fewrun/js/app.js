@@ -1,6 +1,6 @@
 // FewRun page: language switch, figures and the task picker.
 import { TASKS, TRACKS } from './tasks.js';
-import { mountBudget, mountCurves, mountFresh, mountSearch, mountFolds, mountExact } from './charts.js';
+import { mountBudget, mountCurves, mountFresh, mountSearch, mountFolds, mountExact, mountHero, mountAlgo, mountPlans } from './charts.js';
 
 const DEMOS = {
   a1: ['demo_a1_othello.js', 'mountA1'], a2: ['demo_a2_algebra.js', 'mountA2'], a3: ['demo_a3_dsl.js', 'mountA3'],
@@ -104,16 +104,27 @@ function receipts(data, id, spec) {
 
 // Header: progress along the page and the section in view.
 {
-  const links = [...document.querySelectorAll('.top nav a[href^="#"]')], secs = links.map((a) => $(a.hash.slice(1))), prog = $('prog');
+  const links = [...document.querySelectorAll('.top nav a[href^="#"], .toc a')], secs = links.map((a) => $(a.hash.slice(1))), prog = $('prog'), toc = document.querySelector('.toc');
   let tick = 0;
   const mark = () => {
     tick = 0;
     const max = root.scrollHeight - innerHeight;
     prog.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
-    let on = -1;
-    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) on = i; });
-    if (secs[0] && secs[0].querySelector('h2').getBoundingClientRect().top > innerHeight * 0.6) on = -1;
-    links.forEach((a, i) => a.classList.toggle('on', i === on));
+    const first = $('results').querySelector('h2').getBoundingClientRect().top;
+    // the margin list steps aside while a wide figure passes behind it
+    const tr = toc.getBoundingClientRect(), clash = [...document.querySelectorAll('figure.wide, figure.hero, figure.mid, .wide.tasks')].some((w) => {
+      const r = w.getBoundingClientRect(); return r.left < tr.right && r.top < tr.bottom && r.bottom > tr.top;
+    });
+    toc.classList.toggle('show', first < innerHeight * 0.9 && !clash);
+    const hit = new Set();
+    secs.forEach((sec, i) => { if (sec && sec.getBoundingClientRect().top < innerHeight * 0.35) hit.add(i); });
+    // the deepest section above the line wins, separately for the header and the margin list
+    for (const group of [links.filter((a) => a.closest('.top')), links.filter((a) => a.closest('.toc'))]) {
+      let on = null;
+      for (const a of group) if (hit.has(links.indexOf(a))) on = a;
+      if (first > innerHeight * 0.6) on = null;
+      group.forEach((a) => a.classList.toggle('on', a === on));
+    }
   };
   const ask = () => { tick ||= requestAnimationFrame(mark); };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); mark();
@@ -135,6 +146,9 @@ function reveal() {
 }
 
 const data = await json('results.json');
+listeners.add(mountHero($('fig-hero'), data, t));
+listeners.add(mountAlgo($('algo'), data, t));
+listeners.add(mountPlans($('fig-plans'), data, t));
 listeners.add(mountBudget($('fig-budget'), data, t));
 listeners.add(mountCurves($('fig-curves'), data, t));
 listeners.add(mountFresh($('tbl-fresh'), data, t));

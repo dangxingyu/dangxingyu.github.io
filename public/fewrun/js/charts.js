@@ -125,8 +125,8 @@ function lines(host, { xs, series, height, target, targetName, refs = [], yMax =
     for (const s of series) {
       const pts = xs.map((v, i) => [v, s.v[i]]).filter((q) => q[1] != null);
       svg.append(sv('path', { d: pts.map((q, i) => `${i ? 'L' : 'M'}${x(q[0]).toFixed(1)} ${y(q[1]).toFixed(1)}`).join(''), class: 'ln', ...(s.dash ? {} : { pathLength: 1 }), fill: 'none', stroke: s.color, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': s.dash || 'none' }));
-      if (s.end) svg.append(sv('circle', { cx: x(pts.at(-1)[0]), cy: y(pts.at(-1)[1]), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 1.5 }));
-      if (s.dots) pts.forEach((q) => svg.append(sv('circle', { cx: x(q[0]), cy: y(q[1]), r: 4.5, fill: s.color, stroke: '#fff', 'stroke-width': 2 })));
+      if (s.end) svg.append(sv('circle', { cx: x(pts.at(-1)[0]), cy: y(pts.at(-1)[1]), r: 4, fill: s.color, stroke: 'var(--paper)', 'stroke-width': 1.5 }));
+      if (s.dots) pts.forEach((q) => svg.append(sv('circle', { cx: x(q[0]), cy: y(q[1]), r: 4.5, fill: s.color, stroke: 'var(--paper)', 'stroke-width': 2 })));
       if (ends) svg.append(sv('text', { x: x(pts.at(-1)[0]) + 12, y: y(pts.at(-1)[1]) + 5 + (s.dy || 0), class: 'end' }, s.name));
     }
     svg.onpointermove = (e) => {
@@ -159,7 +159,7 @@ export function mountCurves(root, data, t) {
       const S = (s, color, w) => ({ v: g[s], color, w, name: t(...NAMES[s]) });
       lines(host, { xs: data.budgets, height: 168, title: t(k.en, k.zh),
         fmtX: (v) => (v >= 1000 ? '1K' : v), pad: { l: 40, r: 12, b: 26 },
-        series: [S('classical_ml', 'var(--grey)', 1.5), ...LLM.map((s) => S(s, 'var(--orange)', 1.5)), { ...S('qwen_structured_v4', 'var(--blue)', 3), end: true }] });
+        series: [S('classical_ml', 'var(--grey)', 1.25), ...LLM.map((s) => S(s, 'var(--orange)', 1.25)), { ...S('qwen_structured_v4', 'var(--blue)', 2.25), end: true }] });
     });
   };
   build();
@@ -190,17 +190,26 @@ export function mountSearch(root, data, world, t) {
   const draws = Array.from({ length: 1024 }, () => train[Math.floor(rnd() * train.length)]);
   const glyph = (g) => {
     const c = el('canvas', { width: 10, height: 10 }), x = c.getContext('2d');
-    x.fillStyle = '#1f1f1f';
+    x.fillStyle = '#1d272a';
     world.prototypes[g].forEach((r, i) => r.forEach((v, j) => { if (v > 0.5) x.fillRect(j, i, 1, 1); }));
     return c;
   };
-  let chart;
+  let chart, counts = new Map();
+  const cellTip = (e) => {
+    const c = e.target.closest('.c');
+    if (!c) return hideTip();
+    const k = +c.dataset.k, a = k >> 4, b = (k >> 1) & 7, held = c.classList.contains('held');
+    showTip(e.clientX, e.clientY, t(`Glyph ${a + 1} with glyph ${b + 1}`, `字形 ${a + 1} 与字形 ${b + 1}`), held
+      ? [{ color: 'var(--orange)', value: '—', name: t('Never in training; the test uses only pairs like this', '从不出现在训练中；测试只考这样的字形对') }]
+      : [0, 1].map((o) => ({ color: 'var(--blue)', value: `${counts.get(k + o) || 0}×`, name: t(`with operator ${o + 1}, in ${num(data.budgets[cur])} examples`, `运算符 ${o + 1}，共 ${num(data.budgets[cur])} 个样本中`) })));
+  };
   const build = () => {
     const mat = el('div', { class: 'mat' }, el('span'), ...Array.from({ length: 8 }, (_, b) => glyph(b)));
     for (let a = 0; a < 8; a++) {
       mat.append(glyph(a));
       for (let b = 0; b < 8; b++) mat.append(el('div', { class: held[a][b] ? 'c held' : 'c', 'data-k': a * 16 + b * 2 }, el('i'), el('i')));
     }
+    mat.addEventListener('pointermove', cellTip); mat.addEventListener('pointerleave', hideTip);
     const right = el('div', { class: 'plot' });
     root.replaceChildren(
       el('div', { class: 'fig-head' }, legend([
@@ -210,13 +219,14 @@ export function mountSearch(root, data, world, t) {
       el('div', { class: 'two' }, el('div', {}, mat, el('p', { class: 'read' })), right));
     chart = lines(right, { xs: data.budgets, height: 400, yMax: 0.6, yTicks: [0, 0.2, 0.4, 0.6], ends: true, mark: cur,
       refs: [{ v: 0.125, name: t('Random guessing', '随机猜测') }],
-      series: [{ v: data.c3.validation, color: 'var(--blue)', w: 3, dots: 1, name: t('Cross-validation', '交叉验证') },
-        { v: data.c3.heldout, color: 'var(--orange)', w: 3, dots: 1, name: t('Test', '测试') }] });
+      series: [{ v: data.c3.validation, color: 'var(--blue)', w: 2.25, dots: 1, name: t('Cross-validation', '交叉验证') },
+        { v: data.c3.heldout, color: 'var(--orange)', w: 2.25, dots: 1, name: t('Test', '测试') }] });
     set(cur);
   };
   const set = (i) => {
     cur = i; press(root, i);
     const N = data.budgets[i], seen = new Set(draws.slice(0, N));
+    counts = new Map(); draws.slice(0, N).forEach((k) => counts.set(k, (counts.get(k) || 0) + 1));
     root.querySelectorAll('.mat .c').forEach((c) => [...c.children].forEach((h, o) => h.classList.toggle('on', seen.has(+c.dataset.k + o))));
     const p = 1 - (95 / 96) ** (0.75 * N);
     root.querySelector('.read').replaceChildren(el('b', {}, pct(p, p > 0.99 ? 2 : 0)), t(' of validation items repeat a combination from the training folds.', ' 的验证题重复了训练折中的组合。'));
@@ -248,11 +258,180 @@ export function mountExact(root, data, t) {
     root.replaceChildren(el('div', { class: 'fig-head' }, legend([
       { color: 'var(--blue)', name: t('New solver', '新求解器') },
       { color: 'var(--grey)', name: t('Previous solver', '之前的求解器') },
-      { color: 'var(--orange)', kind: 'dash', name: t('Ideal learner given glyph identities', '已知字形身份的理想学习器') }])), host);
+      { color: 'var(--teal)', name: t('Ideal learner given glyph identities', '已知字形身份的理想学习器') }])), host);
     lines(host, { xs: r.map((e) => e.n), height: 340, yTicks: [0, 0.25, 0.5, 0.75, 1], title: t('Examples', '样本数'),
-      series: [{ v: r.map((e) => e.old), color: 'var(--grey)', w: 3, dots: 1, name: t('Previous solver', '之前的求解器') },
-        { v: r.map((e) => e.new), color: 'var(--blue)', w: 3, dots: 1, name: t('New solver', '新求解器') },
-        { v: r.map((e) => e.ideal), color: 'var(--orange)', w: 2, dash: '6 5', name: t('Ideal learner', '理想学习器') }] });
+      series: [{ v: r.map((e) => e.old), color: 'var(--grey)', w: 2.25, dots: 1, name: t('Previous solver', '之前的求解器') },
+        { v: r.map((e) => e.new), color: 'var(--blue)', w: 2.25, dots: 1, name: t('New solver', '新求解器') },
+        { v: r.map((e) => e.ideal), color: 'var(--teal)', w: 1.5, name: t('Ideal learner', '理想学习器') }] });
+  };
+  build();
+  return build;
+}
+
+// ---- Hero: twenty learning curves with notes on either side ----
+export function mountHero(root, data, t) {
+  const B = data.budgets, G = data.grid, task = (id) => TASKS.find((k) => k.id === id);
+  const gen = (id) => B.map((_, i) => Math.max(...LLM.map((s) => G[id][s][i])));
+  const genBest = (id, i) => LLM.reduce((a, s) => (G[id][s][i] > G[id][a][i] ? s : a), LLM[0]);
+  const st = (id) => G[id].qwen_structured_v4;
+  const P = (v) => pct(v);
+  const F = data.fresh;
+  // n: badge number; id: task; who: 'st' or 'gen'; seg: segment of the line that carries the badge
+  const NOTES = [
+    { n: 1, id: 'c3', who: 'st', seg: 0, h: ['Sixteen examples', '十六个样本'],
+      p: () => [`On Glyph Machine the structured solver is at <b class="c-st">${P(st('c3')[0])}</b> after 16 examples and <b class="c-st">${P(st('c3')[1])}</b> from 64.`,
+        `在「字形机器」上，结构化求解器用 16 个样本就有 <b class="c-st">${P(st('c3')[0])}</b>，64 个起达到 <b class="c-st">${P(st('c3')[1])}</b>。`] },
+    { n: 2, id: 'a2', who: 'st', seg: 1, h: ['A table fills itself', '表格自己填满'],
+      p: () => [`Alien Algebra stays at <b class="c-st">${P(st('a2')[1])}</b> until 256 queries pin down its Latin squares, then reaches <b class="c-st">${P(st('a2')[2])}</b>.`,
+        `「外星代数」一直停在 <b class="c-st">${P(st('a2')[1])}</b>，直到 256 次查询把拉丁方确定下来，随即达到 <b class="c-st">${P(st('a2')[2])}</b>。`] },
+    { n: 3, id: 'b4', who: 'st', seg: 2, h: ['One score for five moves', '五步只给一个分'],
+      p: () => [`Delayed Assembly reports one total per five choices. Untangling them takes 1,024 steps, then the structured solver reaches <b class="c-st">${P(st('b4')[3])}</b>.`,
+        `「延迟装配」每五次选择只给一个总分。把它们拆开需要 1,024 步，之后结构化求解器达到 <b class="c-st">${P(st('b4')[3])}</b>。`] },
+    { n: 4, id: 'c1', who: 'gen', seg: 2, h: ['Where language helps', '语言有用的地方'],
+      p: () => [`Hidden Judge is where a general method comes closest: <span class="c-gen">${t(...NAMES[genBest('c1', 3)])}</span> reaches <b class="c-gen">${P(gen('c1')[3])}</b>.`,
+        `「隐藏评审」是通用方法最接近的任务：<span class="c-gen">${t(...NAMES[genBest('c1', 3)])}</span>达到 <b class="c-gen">${P(gen('c1')[3])}</b>。`] },
+    { n: 5, id: 'b3', who: 'st', seg: 2, h: ['The slowest task', '最慢的任务'],
+      p: () => [`Diagnostic Lab is at <b class="c-st">${P(st('b3')[2])}</b> after 256 steps and <b class="c-st">${P(st('b3')[3])}</b> after 1,024. With 2,048 it averages <b class="c-st">${pct(F.b3.mean)}</b> on 800 new worlds.`,
+        `「诊断实验室」256 步时 <b class="c-st">${P(st('b3')[2])}</b>，1,024 步时 <b class="c-st">${P(st('b3')[3])}</b>。用 2,048 步时，在 800 个新世界上平均 <b class="c-st">${pct(F.b3.mean)}</b>。`] },
+    { n: 6, id: 'b2', who: 'gen', seg: 1, h: ['A coin flip', '抛硬币'],
+      p: () => [`On Causal Lab the best general method stays at <b class="c-gen">${P(gen('b2')[3])}</b>, where guessing gives ${P(G.b2.random_floor[3])}. The structured solver reaches <b class="c-st">${P(st('b2')[3])}</b>.`,
+        `在「因果实验室」上，最好的通用方法停在 <b class="c-gen">${P(gen('b2')[3])}</b>，瞎猜也有 ${P(G.b2.random_floor[3])}。结构化求解器达到 <b class="c-st">${P(st('b2')[3])}</b>。`] },
+  ];
+  let svg, host, focus = null, x, y;
+  const series = TASKS.flatMap((k) => [{ id: k.id, who: 'gen', v: gen(k.id) }, { id: k.id, who: 'st', v: st(k.id) }]);
+  const key = (s) => `${s.id}-${s.who}`;
+  const note = (n) => el('div', { class: 'note', 'data-k': `${n.id}-${n.who}` });
+  const build = () => {
+    const l = el('div', { class: 'notes l' }), r = el('div', { class: 'notes r' });
+    NOTES.forEach((n) => {
+      const d = note(n), [en, zh] = n.p();
+      d.innerHTML = `<h4><i>${n.n}</i>${t(...n.h)}</h4><p>${t(en, zh)}</p>`;
+      d.addEventListener('pointerenter', () => setFocus(d.dataset.k)); d.addEventListener('pointerleave', () => setFocus(null));
+      (n.n % 2 ? l : r).append(d);
+    });
+    host = el('div', { class: 'hero-plot' });
+    const foot = el('div', { class: 'foot-row' });
+    foot.innerHTML = `<span>${t('Each line is one task: <b class="c-st">structured solver</b> and <b class="c-gen">best general Qwen3 method</b>. Five worlds per point.',
+      '每条线是一个任务：<b class="c-st">结构化求解器</b>与<b class="c-gen">最好的通用 Qwen3 方法</b>。每个点为五个世界的平均。')}</span><span>${t('Point at a line or a note.', '把鼠标移到线或注释上。')}</span>`;
+    root.replaceChildren(el('div', { class: 'hero-in' }, l, host, r), foot);
+    svg = sv('svg', { role: 'img', 'aria-label': t('Accuracy against examples for ten tasks', '十个任务的准确率随样本数变化') });
+    host.append(svg);
+    new ResizeObserver(draw).observe(host);
+    draw();
+  };
+  const draw = () => {
+    const W = host.clientWidth, H = Math.max(360, Math.min(470, W * 0.68));
+    if (!W) return;
+    const p = { l: 40, r: 12, t: 14, b: 34 };
+    x = (i) => p.l + (i / (B.length - 1)) * (W - p.l - p.r);
+    y = (v) => p.t + (1 - v) * (H - p.t - p.b);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.replaceChildren();
+    for (const v of [0, 0.5, 1]) svg.append(sv('line', { x1: p.l, x2: W - p.r, y1: y(v), y2: y(v), class: 'g' }), sv('text', { x: p.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'ax' }, pct(v)));
+    B.forEach((b, i) => svg.append(sv('text', { x: x(i), y: H - 10, 'text-anchor': i ? (i === B.length - 1 ? 'end' : 'middle') : 'start', class: 'ax' }, i === B.length - 1 ? t(`${num(b)} examples`, `${num(b)} 个样本`) : num(b))));
+    const curve = (v) => v.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(q).toFixed(1)}`).join('');
+    const marked = new Map(NOTES.map((n) => [`${n.id}-${n.who}`, n]));
+    // faint lines first, then the noted ones on top
+    const order = [...series].sort((a, b) => marked.has(key(a)) - marked.has(key(b)));
+    for (const s of order) {
+      const k = key(s), on = marked.has(k), c = s.who === 'st' ? 'var(--st)' : 'var(--gen)';
+      const g = sv('g', { 'data-k': k });
+      g.append(sv('path', { d: curve(s.v), class: 'hl ln', pathLength: 1, stroke: c, 'stroke-width': on ? 2 : 1.25, opacity: on ? 0.95 : 0.3 }), sv('path', { d: curve(s.v), class: 'hit' }));
+      g.addEventListener('pointerenter', () => setFocus(k));
+      g.addEventListener('pointermove', (e) => {
+        const kk = task(s.id), i = Math.round(((e.clientX - svg.getBoundingClientRect().left) - p.l) / ((W - p.l - p.r) / (B.length - 1)));
+        const j = Math.max(0, Math.min(B.length - 1, i));
+        showTip(e.clientX, e.clientY, `${t(kk.en, kk.zh)} · ${num(B[j])}`, [
+          { color: 'var(--st)', value: fine(st(s.id)[j]), name: t(...NAMES.qwen_structured_v4) },
+          { color: 'var(--gen)', value: fine(gen(s.id)[j]), name: t(...NAMES[genBest(s.id, j)]) }]);
+      });
+      g.addEventListener('pointerleave', () => { setFocus(null); hideTip(); });
+      svg.append(g);
+    }
+    for (const n of NOTES) {
+      const v = (n.who === 'st' ? st : gen)(n.id), cx = (x(n.seg) + x(n.seg + 1)) / 2, cy = (y(v[n.seg]) + y(v[n.seg + 1])) / 2;
+      const b = sv('g', { class: 'badge', 'data-k': `${n.id}-${n.who}` });
+      b.append(sv('circle', { cx, cy, r: 8.5 }), sv('text', { x: cx, y: cy + 3.8 }, n.n));
+      svg.append(b);
+    }
+    setFocus(focus);
+  };
+  const setFocus = (k) => {
+    focus = k;
+    root.classList.toggle('focus', !!k);
+    root.querySelectorAll('.note').forEach((d) => d.classList.toggle('on', d.dataset.k === k));
+    svg.querySelectorAll('g[data-k]').forEach((g) => {
+      const path = g.querySelector('.hl');
+      if (!path) { g.style.opacity = !k || g.dataset.k === k ? 1 : 0.25; return; }
+      const base = +path.getAttribute('opacity') > 0.5;
+      path.style.opacity = !k ? '' : g.dataset.k === k ? 1 : base ? 0.25 : 0.12;
+      path.style.strokeWidth = g.dataset.k === k ? 2.75 : '';
+      if (g.dataset.k === k) g.parentNode.insertBefore(g, svg.querySelector('.badge'));
+    });
+  };
+  build();
+  return build;
+}
+
+// ---- What the structured solver does on each task ----
+const ALGO = {
+  a1: ['Lists every combination of the hidden rules (edge wrapping, capture directions, scoring), rules out those that contradict the games it has seen, then plays with a depth-3 alpha-beta search.', '列出隐藏规则（边界回绕、翻子方向、计分方式）的所有组合，排除与已见对局矛盾的那些，再用深度 3 的 alpha-beta 搜索下棋。'],
+  a2: ['Queries the operation tables. Every row and column of a Latin square is a permutation, so each answer fixes other cells for free.', '查询运算表。拉丁方的每行每列都是一个排列，所以每查到一格，都能顺带推出其他格。'],
+  a3: ['Finds an instruction whose square is invertible, uses it to turn three-step results into single-step transitions, learns each instruction, and then simulates long programs.', '找到一条平方后可逆的指令，用它把三步程序的结果拆成单步转移，学出每条指令的含义，再模拟长程序。'],
+  b1: ['Plans the whole experiment before using any ingredients, discovers the recipe tree tier by tier, then crafts the target in dependency order.', '动用原料之前先规划整套实验，逐层试出配方树，再按依赖顺序合成目标。'],
+  b2: ['Intervenes on variables and fits every noisy logic gate jointly, under the constraint that the graph has no cycles, then answers multi-variable interventions with that graph.', '对变量做干预，在「图中无环」的约束下联合拟合每个带噪声的逻辑门，再用这张图回答多变量干预。'],
+  b3: ['Fits one decision tree to all patients, assigning tests to nodes by maximum-weight matching, and picks the next test by approximate information gain.', '用所有病人拟合一棵决策树，以最大权匹配把检测分配到各节点，再按近似信息增益选下一项检测。'],
+  b4: ['Spreads each five-step total back over pairs of consecutive parts with ridge regression, which recovers the 3×3 rule between neighbours.', '用岭回归把每五步的总分摊回相邻零件对上，从而还原相邻零件之间的 3×3 规则。'],
+  c1: ['<span class="qw">Calls Qwen3-4B.</span> Mines the judging criteria from training texts, pairs opposite phrasings, asks the model which way each clause leans, and fits a utility over the criteria.', '<span class="qw">调用 Qwen3-4B。</span>从训练文本中找出评审标准，把意思相反的说法配成对，让模型判断每个子句偏向哪一边，再拟合一个关于这些标准的效用函数。'],
+  c2: ['Reduces the 64 channels, then fits a low-rank quadratic boundary while modelling the 8% of flipped labels explicitly.', '先给 64 路信号降维，再拟合一个低秩二次边界，同时显式建模 8% 被翻转的标签。'],
+  c3: ['Clusters the glyphs while allowing for shifts, which recovers the eight prototypes, then solves for their values modulo 8.', '在允许平移的前提下对字形聚类，还原出八个原型，再解出它们模 8 下代表的数。'],
+};
+export function mountAlgo(root, data, t) {
+  const build = () => {
+    root.replaceChildren(...TASKS.flatMap((k) => {
+      const dd = el('dd'); dd.innerHTML = t(...ALGO[k.id]);
+      return [el('dt', {}, el('a', { href: `#task-${k.id}` }, t(k.en, k.zh))), dd];
+    }));
+  };
+  build();
+  return build;
+}
+
+// ---- Qwen's two answers on Glyph Machine ----
+export function mountPlans(root, data, t) {
+  const P = data.c3.plans, at = [256, 1024];
+  let cur = 0;
+  const show = (raw) => {
+    const pre = el('pre');
+    raw.forEach((o, i) => {
+      pre.append(i ? ',\n{' : '[{');
+      Object.entries(o).forEach(([k, v], j, a) => {
+        pre.append(`\n  "${k}": `);
+        const txt = JSON.stringify(v);
+        if (k === 'clusters') pre.append(el('mark', {}, txt)); else pre.append(txt);
+        if (j < a.length - 1) pre.append(',');
+      });
+      pre.append('\n}');
+    });
+    pre.append(']');
+    return pre;
+  };
+  const build = () => {
+    const card = (arm, h) => el('div', { class: `plan ${arm}` }, el('h4', {}, h), show(P[arm].raw),
+      el('div', { class: 'acc' }, el('b'), el('span')), el('div', { class: 'meter' }, el('i')));
+    root.replaceChildren(el('div', { class: 'fig-head' }, el('span', {}, t('Test accuracy of the search that used each answer', '使用各回答的搜索的测试准确率')),
+      stepper(at, cur, t('Examples', '样本数'), set)),
+    el('div', { class: 'plans' }, card('blind', t('Without the description', '看不到任务说明')), card('desc', t('With the description', '看到任务说明'))));
+    set(cur);
+  };
+  const set = (i) => {
+    cur = i; press(root, i);
+    for (const arm of ['blind', 'desc']) {
+      const c = root.querySelector(`.plan.${arm}`), v = P[arm].acc[i];
+      c.querySelector('.acc b').textContent = pct(v, 1);
+      c.querySelector('.acc span').textContent = t(`at ${num(at[i])} examples`, `${num(at[i])} 个样本时`);
+      c.querySelector('.meter i').style.width = `${v * 100}%`;
+    }
   };
   build();
   return build;

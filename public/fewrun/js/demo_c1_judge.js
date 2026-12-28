@@ -10,7 +10,7 @@ const CSS = `
 .fr-c1-grp { display: inline-flex; align-items: center; gap: 7px; }
 .fr-c1-glbl { font: 700 10px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #8d97a5; }
 .fr-c1-reveal.wbtn[aria-pressed="true"] { background: var(--I) !important; color: #fff !important; }
-.fr-c1-ctx { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; background: #f8f9fa; border-bottom: 1px solid var(--rule); }
+.fr-c1-ctx { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; background: #faf9f5; border-bottom: 1px solid var(--rule); }
 .fr-c1-ctx-k { flex: none; font: 700 10px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 4px; min-width: 64px; }
 .fr-c1-ctx-t { font: 400 14.5px/1.55 var(--read); color: var(--text); }
 .fr-c1-attrs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
@@ -34,7 +34,7 @@ const CSS = `
 .fr-c1-badge.lab { color: var(--ink); background: var(--bg); border-color: var(--rule-2); }
 .fr-c1-badge.flip { color: #fff; background: var(--err); border-color: var(--err); }
 .fr-c1-prose { font: 400 15px/1.74 var(--read); color: var(--text); margin: 0; text-wrap: pretty; }
-.fr-c1-syn { white-space: nowrap; background: var(--wash-i); color: #9a4a0e; border: 1px solid rgba(196,90,8,.38); border-radius: 5px; padding: 0 4px; font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.fr-c1-syn { white-space: nowrap; background: var(--wash-i); color: #9a4a0e; border: 1px solid rgba(201,138,23,.38); border-radius: 5px; padding: 0 4px; font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .fr-c1-neg { color: var(--err); text-decoration: underline 2px var(--err); text-underline-offset: 3px; text-decoration-skip-ink: none; font-weight: 600; }
 .fr-c1-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 16px; border-top: 1px solid var(--rule); font: 12px/1.45 var(--sans); color: var(--muted); }
 .fr-c1-legend .fr-c1-syn, .fr-c1-legend .fr-c1-neg { font-size: 11.5px; }
@@ -81,7 +81,7 @@ const CSS = `
 .fr-c1-u.win { box-shadow: inset 0 0 0 1.5px currentColor; }
 .fr-c1-flipnote { font: 600 12px/1.4 var(--sans); color: var(--err); }
 .fr-c1-hint { font: 11.5px/1.45 var(--sans); color: var(--faint); margin-top: 8px; }
-.fr-c1-fog { border: 1.5px dashed var(--rule-2); border-radius: 10px; padding: 16px; background: repeating-linear-gradient(135deg, #f8f9fa 0 10px, #f5f7fa 10px 20px); }
+.fr-c1-fog { border: 1.5px dashed var(--rule-2); border-radius: 10px; padding: 16px; background: repeating-linear-gradient(135deg, #faf9f5 0 10px, #f5f7fa 10px 20px); }
 .fr-c1-fog-rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
 .fr-c1-fog-cell { font: 600 11px/1.2 var(--mono); color: var(--faint); background: var(--bg); border: 1px dashed var(--rule-2); border-radius: 6px; padding: 7px 6px; text-align: center; }
 .fr-c1-fog p { margin: 0 0 12px; font: 13.5px/1.55 var(--sans); color: var(--text); }

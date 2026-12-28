@@ -5,8 +5,8 @@
 const STYLE_ID = 'fr-style-c3';
 
 const COL = {
-  ink: '#1f1f1f', muted: '#5f6368', faint: '#9aa0a6', rule: '#dadce0', rule2: '#c4c7c5',
-  O: '#0b57d0', I: '#c45a08', peer: '#0f766e', err: '#c0392b',
+  ink: '#1d272a', muted: '#6b7275', faint: '#9aa19e', rule: '#e4e1d8', rule2: '#cfcbc0',
+  O: '#7d3089', I: '#9a6400', peer: '#0f766e', err: '#c0392b',
 };
 
 const CSS = `
@@ -22,11 +22,11 @@ const CSS = `
 .fr-c3-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .fr-c3-pt { font: 700 12.5px/1.3 var(--sans); color: var(--ink); }
 .fr-c3-ps { font: 11.5px/1.35 var(--sans); color: var(--muted); }
-.fr-c3-stage { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 10px; padding: 16px 8px 12px; background: #f8f9fa; border: 1px solid var(--rule); border-radius: 10px; }
+.fr-c3-stage { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 10px; padding: 16px 8px 12px; background: #faf9f5; border: 1px solid var(--rule); border-radius: 10px; }
 .fr-c3-gl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .fr-c3-gl canvas { display: block; border: 1.5px solid var(--ink); border-radius: 3px; image-rendering: pixelated; background: #fff; }
-.fr-c3-root.rev .fr-c3-gl.g1 canvas { border-color: var(--O); box-shadow: 0 0 0 3px rgba(11,87,208,.18); }
-.fr-c3-root.rev .fr-c3-gl.g2 canvas { border-color: var(--I); box-shadow: 0 0 0 3px rgba(196,90,8,.18); }
+.fr-c3-root.rev .fr-c3-gl.g1 canvas { border-color: var(--O); box-shadow: 0 0 0 3px rgba(125,48,137,.18); }
+.fr-c3-root.rev .fr-c3-gl.g2 canvas { border-color: var(--I); box-shadow: 0 0 0 3px rgba(201,138,23,.18); }
 .fr-c3-gcap { font: 600 10.5px/1.3 var(--mono); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 .fr-c3-gcap b { color: var(--ink); }
 .fr-c3-gcap .o { color: var(--O); } .fr-c3-gcap .i { color: var(--I); }
@@ -43,8 +43,8 @@ const CSS = `
 .fr-c3-gal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .fr-c3-pc { border: 1.5px solid var(--rule); border-radius: 8px; padding: 6px 6px 5px; display: flex; flex-direction: column; align-items: center; gap: 5px; background: #fff; transition: border-color .15s, box-shadow .15s; }
 .fr-c3-pc canvas { display: block; image-rendering: pixelated; border-radius: 2px; }
-.fr-c3-pc.g1 { border-color: var(--O); box-shadow: 0 0 0 2px rgba(11,87,208,.16); }
-.fr-c3-pc.g2 { border-color: var(--I); box-shadow: 0 0 0 2px rgba(196,90,8,.16); }
+.fr-c3-pc.g1 { border-color: var(--O); box-shadow: 0 0 0 2px rgba(125,48,137,.16); }
+.fr-c3-pc.g2 { border-color: var(--I); box-shadow: 0 0 0 2px rgba(201,138,23,.16); }
 .fr-c3-pc.g1.g2 { border-color: var(--ink); }
 .fr-c3-pl { display: flex; justify-content: space-between; width: 100%; font: 600 10.5px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .fr-c3-pv { padding: 2px 5px; border-radius: 4px; background: var(--panel); color: var(--faint); }
@@ -257,7 +257,7 @@ export function mountC3(container, data, ctx) {
         const exI = exAt.get(`${i},${j}`);
         const attrs = exI != null ? `data-ex="${exI}"` : '';
         const tip = `(P${i}, P${j}) · ${held ? t('held-out eval pair', '留出评估对') : t('train pair', '训练对')}${exI != null ? ` · ${t('Ex', '例')} ${exI + 1}` : ''}`;
-        parts.push(`<g ${attrs}><title>${esc(tip)}</title><rect x="${x + 1}" y="${y + 1}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${held ? '#fdeadb' : 'rgba(15,118,110,0.10)'}" stroke="${held ? 'rgba(196,90,8,0.55)' : 'rgba(15,118,110,0.18)'}" stroke-width="1"/>`);
+        parts.push(`<g ${attrs}><title>${esc(tip)}</title><rect x="${x + 1}" y="${y + 1}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${held ? '#f8eedb' : 'rgba(15,118,110,0.10)'}" stroke="${held ? 'rgba(201,138,23,0.55)' : 'rgba(15,118,110,0.18)'}" stroke-width="1"/>`);
         if (state.reveal) {
           const r = apply(e.op_true, w.values[i], w.values[j]);
           parts.push(`<text x="${x + cs / 2}" y="${y + cs / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="${held ? 700 : 500}" fill="${held ? COL.I : 'rgba(15,118,110,0.75)'}" font-family="ui-monospace, Menlo, monospace">${r}</text>`);
@@ -348,7 +348,7 @@ export function mountC3(container, data, ctx) {
           ${matrixSvg(w, e)}
           <div class="fr-c3-mkey">
             <span><i style="background:rgba(15,118,110,0.10);border:1px solid rgba(15,118,110,0.25)"></i>${t('train pair', '训练对')}</span>
-            <span><i style="background:#fdeadb;border:1px solid rgba(196,90,8,0.55)"></i>${t('held-out eval pair', '留出评估对')}</span>
+            <span><i style="background:#f8eedb;border:1px solid rgba(201,138,23,0.55)"></i>${t('held-out eval pair', '留出评估对')}</span>
             <span><i style="border:2.5px solid ${COL.O}"></i>${t('active (g1, g2)', '当前 (g1, g2)')}</span>
             <span><i style="border:2px dashed ${COL.err}"></i>${t('mirror (g2, g1)', '镜像 (g2, g1)')}</span>
           </div>
