@@ -20,6 +20,7 @@
       <a href="#scoring"><span lang="en">Scoring</span><span lang="zh">计分</span></a>
       <a href="#t1"><span lang="en">The ten tasks</span><span lang="zh">十道题</span></a>
       <a href="#pilot"><span lang="en">Pilot</span><span lang="zh">试验</span></a>
+      <a href="#pros"><span lang="en">Playing with pros</span><span lang="zh">和 pro 下棋</span></a>
     </nav>
     <div class="langs" role="group" aria-label="Language">
       <button type="button" id="btn-lang-en" aria-pressed="true">EN</button>
@@ -31,11 +32,11 @@
 <main id="top">
   <article>
     <div class="col head">
-      <p class="crumb"><a href="../">← FewRun</a> · <span lang="en">Draft, December 27, 2026</span><span lang="zh">草稿，2026 年 12 月 27 日</span></p>
+      <p class="crumb"><a href="../">← FewRun</a> · <span lang="en">Draft, December 29, 2026</span><span lang="zh">草稿，2026 年 12 月 29 日</span></p>
       <h1><span lang="en">FewRun V1: ten tasks that stay hard after the rules are known</span><span lang="zh">FewRun V1：知道规则之后依然很难的十道题</span></h1>
       <p class="dek"><span lang="en">V0 is a warm-up quiz: once a world's hidden switches are known, a short program is optimal. In V1 the rules of every world are printed, and the difficulty is in playing well.</span><span lang="zh">V0 是一个热身小测验：一旦知道了世界的隐藏开关，一段很短的程序就是最优解。V1 把每个世界的规则都印出来，难点在于下得好。</span></p>
       <div class="v1-status">
-        <p><b><span lang="en">Status.</span><span lang="zh">现状。</span></b> <span lang="en">These are draft rules chosen by two agent panels. None of the ten is implemented yet. "Deep" is the panels' judgement; only Upkeep and Switch Crossing have a small search pilot, and no task has been tested with a trained policy. The diagrams below follow the rules, but most of their parameters are examples, marked under each diagram.</span><span lang="zh">这些是两轮 agent panel 选出的规则草稿，十道题都还没有实现。「有深度」是 panel 的判断；只有 Upkeep 和 Switch Crossing 跑过一个小的搜索试验，还没有任何一道题用训练出来的 policy 检验过。下面的示意图按规则运作，但多数参数是示例，每张图下面都有标注。</span></p>
+        <p><b><span lang="en">Status.</span><span lang="zh">现状。</span></b> <span lang="en">These are draft rules chosen by two agent panels. "Deep" is the panels' judgement. Only Upkeep and Switch Crossing have been implemented, on smaller boards, and <a href="#pros">tested with trained players</a>; you can play them below. The diagrams below follow the rules, but most of their parameters are examples, marked under each diagram.</span><span lang="zh">这些是两轮 agent panel 选出的规则草稿，「有深度」是 panel 的判断。目前只实现了小棋盘版的 Upkeep 和 Switch Crossing，并<a href="#pros">用训练出来的玩家检验过</a>，在下面可以直接和它们下。下面的示意图按规则运作，但多数参数是示例，每张图下面都有标注。</span></p>
       </div>
     </div>
 
@@ -65,6 +66,42 @@
       <figcaption><span lang="en"><b>Figure 12.</b> The pilot table from the draft, drawn as bars. Numbers are simulations per move; "scatter" is the scripted single-stone player.</span><span lang="zh"><b>图 12.</b> 草稿里的试验表，画成条形。数字是每步的模拟次数；scatter 是只下单颗子的脚本玩家。</span></figcaption>
     </figure>
 
+    <section class="col" id="pros">
+      <h2><span lang="en">Playing with pros</span><span lang="zh">和 pro 下棋</span></h2>
+      <p><span lang="en">People get strong at Go partly because they can play someone stronger. To test that here, we trained strong players for small versions of the two board games, Upkeep on 9×9 and Switch Crossing on 11×11, with PPO and self-play, and saved them along the way. Each run took 150 minutes on one H100.</span><span lang="zh">人能把围棋下好，一部分原因是有更强的人可以对局。为了在这里检验这一点，我们用 PPO 自我对弈，为两道棋类题的小棋盘版本（9×9 的 Upkeep 和 11×11 的 Switch Crossing）训练了很强的玩家，并在途中存下各个阶段的版本。每次训练在一张 H100 上跑 150 分钟。</span></p>
+    </section>
+    <figure class="wide"><div id="fig-climb"></div>
+      <figcaption><span lang="en"><b>Figure 13.</b> Rating of the pros by moves of self-play. Tree search with 400 simulations per move is 0. A lead of 400 points means winning about 91% of games.</span><span lang="zh"><b>图 13.</b> pro 的等级分随自我对弈步数的变化。每步模拟 400 次的树搜索为 0 分。领先 400 分约等于 91% 的胜率。</span></figcaption>
+    </figure>
+    <section class="col">
+      <p><span lang="en">Search with 1,600 simulations is rated between 108 and 407. In 40 games per world against search with 6,400 simulations, the best pro won all 40 in three worlds and 38 in the fourth, Switch Crossing B.</span><span lang="zh">每步模拟 1,600 次的搜索在 108 到 407 分之间。每个世界再和模拟 6,400 次的搜索下 40 局，最强的 pro 在三个世界里 40 局全胜，在第四个世界（Switch Crossing B）赢 38 局。</span></p>
+      <h3><span lang="en">What 3,000 games against them are worth</span><span lang="zh">和它们下 3,000 局值多少</span></h3>
+      <p><span lang="en">A learner then plays up to 3,000 games in a world. It starts either as a beginner or from a policy already trained on other worlds of the same game. It sees the pro's moves and learns from them by imitation, and from winning and losing by PPO. Its rating is measured against a separate set of pros it never met.</span><span lang="zh">然后让一个学习者在某个世界里最多下 3,000 局。它的起点要么是初学者，要么是在同一游戏的其他世界里练过的 policy。它能看到 pro 的每一步棋，一边模仿，一边用 PPO 从输赢中学习。等级分由另一批它从没见过的 pro 来测。</span></p>
+    </section>
+    <figure class="wide"><div id="fig-learn"></div>
+      <figcaption><span lang="en"><b>Figure 14.</b> The learner's rating by games played. Mean of two runs. Self-play continues to 30,000 games.</span><span lang="zh"><b>图 14.</b> 学习者的等级分随局数的变化。两次运行的平均。自我对弈一直下到 30,000 局。</span></figcaption>
+    </figure>
+    <section class="col">
+      <p><span lang="en">Playing the strongest pro was worth much more than the same number of games against itself. After 3,000 games the difference was 256 to 315 points for a beginner and 78 to 249 for a learner already trained on other worlds. A beginner playing itself needed between 10,000 and about 30,000 games to draw level. A learner trained on other worlds had not caught up in any world after 30,000.</span><span lang="zh">和最强的 pro 下，远比自己和自己下同样多局有用。3,000 局之后，初学者多出 256 到 315 分，在其他世界练过的学习者多出 78 到 249 分。初学者靠自我对弈，要下 10,000 到大约 30,000 局才能追平；在其他世界练过的学习者，自我对弈 30,000 局之后，在四个世界里都还没有追上。</span></p>
+      <p><span lang="en">Picking the opponent did not beat simply playing the strongest. Our first rule favours pros the learner beats about half the time. It did no better than the same opponents in random order, and it was behind the strongest pro in seven of eight cases. A second rule starts with the middle pro and moves up for good after winning 35% of recent games, or after 1,000 games. It was faster over the first 300 games in three of four worlds, but at 3,000 games it finished 121 points ahead in one world, level in one, and 83 and 101 behind in the others.</span><span lang="zh">自己选对手，并没有胜过一直和最强的下。第一条规则偏向选胜率接近一半的 pro，结果并不比把同样的对手打乱顺序更好，八种情况里有七种落后于一直和最强的下。第二条规则先和中档下，最近的胜率达到 35% 或下满 1,000 局后，就一直和最强的下。它在四个世界中的三个里，前 300 局进步更快；但到 3,000 局时，一个世界领先 121 分，一个打平，另外两个分别落后 83 分和 101 分。</span></p>
+      <h3><span lang="en">Copying or playing</span><span lang="zh">是模仿，还是对局</span></h3>
+      <p><span lang="en">Most of the benefit comes from the pro's moves. A learner that imitates them and ignores who won does as well as one that uses both, and about 200 points better for a beginner in Upkeep. A learner that ignores the moves and learns only from winning and losing gains little against the strongest pro, except in Upkeep B. A beginner does better this way when it chooses its opponent, but still ends below plain self-play.</span><span lang="zh">大部分好处来自 pro 的棋步本身。只模仿棋步、不管输赢的学习者，和两者都用的一样好，在 Upkeep 的初学者上还高约 200 分。不看棋步、只从输赢中学的学习者，和最强的 pro 下进步很小，只有 Upkeep B 例外。这种学法下，初学者自己选对手会好一些，但最后仍然不如自我对弈。</span></p>
+    </section>
+    <figure class="wide"><div id="fig-parts"></div>
+      <figcaption><span lang="en"><b>Figure 15.</b> Rating gained after 3,000 games against the strongest pro, by what the learner may use. Mean of two runs.</span><span lang="zh"><b>图 15.</b> 和最强的 pro 下 3,000 局之后涨了多少分，按学习者能用到的信息分开。两次运行的平均。</span></figcaption>
+    </figure>
+    <section class="col">
+      <h3><span lang="en">What this changes in the draft</span><span lang="zh">这对草稿意味着什么</span></h3>
+      <p><span lang="en">Pros can be offered as a resource with a price per game. Their moves are demonstrations, so a V1 score should say whether a solver used them. A fixed set of recorded pro games is the control we still need, to see what playing adds over reading.</span><span lang="zh">pro 可以作为一种按局计费的资源提供给解题者。它们的棋步就是示范，所以 V1 的成绩应当注明有没有用到。还缺一个对照：给学习者一批录好的 pro 棋谱，看亲自下棋比读谱多学到什么。</span></p>
+      <p><span lang="en">Two worlds need new settings. Between our two best pros, with all rules in force, the first player wins 6% of games in Switch Crossing B. The swap rule does not help, because the second player already has the better colour. In Upkeep B the first player wins 86%, so 6.5 points of compensation are too few. Switch Crossing B is also easy to transfer to: a policy trained only on other worlds starts 58 points below its best practice pro.</span><span lang="zh">有两个世界需要改设置。所有规则都生效时，让两个最强的 pro 对下，Switch Crossing B 的先手只赢 6%。换边规则帮不上忙，因为后手拿到的本来就是更好的颜色。Upkeep B 的先手赢 86%，说明 6.5 目的补偿不够。Switch Crossing B 还很容易迁移：只在其他世界练过的 policy，一开始就只比最强的陪练 pro 低 58 分。</span></p>
+      <p><span lang="en">These are small boards, two of the ten games, one learning method and two runs per setting. Beating our search does not show the pros are near perfect play. When the learners play each other directly, the order of the groups mostly holds, but some gaps shrink: in Switch Crossing A, the beginner taught by the strongest pro beats the self-taught one in 70% of games, where the ratings predict 86%.</span><span lang="zh">这些结果来自小棋盘、十道题中的两道、一种学习方法，每种设置跑两次。赢过我们的搜索，不等于 pro 已经接近完美。让学习者之间直接对局，各组的先后大体不变，但有些差距会变小：在 Switch Crossing A，由最强 pro 带出来的初学者对自学的初学者胜率是 70%，而按等级分推算应为 86%。</span></p>
+      <h3><span lang="en">Play one yourself</span><span lang="zh">自己和 pro 下一局</span></h3>
+      <p><span lang="en">The pros below run in your browser, about 2 MB each. They choose moves directly from the network, without search.</span><span lang="zh">下面的 pro 直接在你的浏览器里运行，每个约 2 MB。它们只靠网络出招，不做搜索。</span></p>
+    </section>
+    <figure class="mid"><div id="fig-play"></div>
+      <figcaption><span lang="en"><b>Figure 16.</b> A game against a trained pro.</span><span lang="zh"><b>图 16.</b> 和训练出来的 pro 对局。</span></figcaption>
+    </figure>
+
     <section class="col" id="reserves">
       <h2><span lang="en">Reserves</span><span lang="zh">替补题</span></h2>
       <div id="v1-reserves" class="v1-text"></div>
@@ -78,6 +115,7 @@
   <span><span lang="en">Xingyu Dang</span><span lang="zh">党星宇</span></span>
   <nav aria-label="Footer"><a href="../">FewRun V0</a><a href="#top"><span lang="en">Back to top</span><span lang="zh">回到顶部</span></a></nav>
 </div></footer>
+<div id="tip" hidden></div>
 <script type="module" src="../js/v1.js"></script>
 </body>
 </html>

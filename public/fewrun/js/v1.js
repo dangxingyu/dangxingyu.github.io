@@ -1,6 +1,7 @@
 // FewRun V1 draft page: the ten tasks, each with a small working diagram of its rule.
 // Rule text comes verbatim from V1_TASKS.md via v1/data.json. Diagram parameters marked "example" are illustrations.
 const $ = (s, r = document) => r.querySelector(s);
+import { mountPros } from './v1pros.js';
 const NS = 'http://www.w3.org/2000/svg';
 const root = document.documentElement, listeners = new Set();
 const lang = () => (root.dataset.lang === 'zh' ? 'zh' : 'en');
@@ -419,6 +420,7 @@ async function main() {
   };
   drawPilot(); listeners.add(drawPilot);
   $('#v1-pilot-text').append(...body(D.pilot.text)); $('#v1-reserves').append(...body(D.reserves)); $('#v1-chosen').append(...body(D.chosen));
+  mountPros(t).then((fs) => fs.forEach((f) => listeners.add(f))).catch((e) => console.error(e));
 }
 
 function setLang(next) { root.dataset.lang = next; root.lang = next === 'zh' ? 'zh-Hans' : 'en'; $('#btn-lang-en').setAttribute('aria-pressed', String(next === 'en')); $('#btn-lang-zh').setAttribute('aria-pressed', String(next === 'zh')); listeners.forEach((f) => f(next)); }
