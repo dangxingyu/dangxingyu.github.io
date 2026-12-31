@@ -320,3 +320,18 @@ canvas.v1-ca { width: min(450px, 100%); border: 1px solid var(--rule); backgroun
 .play-head { justify-content: flex-start; }
 .play-hit { cursor: pointer; } .play-hit:hover { fill: rgba(29, 39, 42, .18); }
 @media (max-width: 900px) { .v1-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* results and plan pages of the language model study */
+.lr-list { margin: 0 0 18px; padding-left: 20px; } .lr-list li { margin: 0 0 12px; }
+.lr-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; } .lr-two svg, .mid > div > svg { display: block; }
+.lr-x { margin: 6px 0 0; text-align: center; font-size: 13.5px; color: var(--muted); }
+.lr-wrap { padding-top: 6px; } .wide .lr-wrap { min-width: 820px; } .mid .lr-wrap { min-width: 620px; }
+.lr-cols .bar { width: 46px; } .lr-cols .bar b { font-size: 15px; } .lr-cols.few .grp { gap: 7px; } .lr-cols.few .bar { width: 54px; }
+.tip-r.lr { grid-template-columns: 12px auto 1fr; } .tip-r.lr b { white-space: nowrap; }
+.log { border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.55; } .log:last-of-type { border-bottom: 1px solid var(--rule); }
+.log summary { padding: 14px 0; cursor: pointer; font: 400 19px/1.35 var(--serif); color: var(--ink); } .log summary:hover { color: var(--st); }
+.log p { margin: 0 0 12px; } .log ul, .log ol { margin: 0 0 14px; padding-left: 20px; } .log li { margin: 0 0 7px; overflow-wrap: anywhere; } .log > :last-child { margin-bottom: 22px; }
+.log code { font: .92em var(--mono); }
+.log-t { margin: 4px 0 16px; font-size: 14px; } .log-t th { padding: 5px 14px 6px 0; text-align: left; font-weight: 400; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+.log-t td:not(:first-child) { white-space: nowrap; } .log-t td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+@media (max-width: 900px) { .lr-two { grid-template-columns: minmax(0, 1fr); } }
