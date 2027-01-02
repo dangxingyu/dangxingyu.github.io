@@ -74,6 +74,18 @@ fig('fig-steps', () => {
     h('p', { class: 'lr-x' }, t('Training steps', '训练步数'))];
 });
 
+fig('fig-pro', () => {
+  const N = { go: ['Go', '围棋'], A: ['A', 'A'], B: ['B', 'B'], C: [t('C (new)', 'C（新）'), t('C (new)', 'C（新）')], D: [t('D (new)', 'D（新）'), t('D (new)', 'D（新）')] };
+  return [columns(Object.entries(N).map(([k, n]) => ({ name: t(...n), bars: [{ c: 'var(--st)', v: [D.pro[k]], name: t('400 games', '400 局') }] })), true)];
+});
+
+fig('fig-hard', () => {
+  const C = { 0: 'var(--grey)', 30: 'var(--teal)', 250: 'var(--gen)', 900: 'var(--st)' }, steps = (x) => t(`${Number(x).toLocaleString('en')} steps`, `${Number(x).toLocaleString('en')} 步`), name = (k) => t(`${k} records`, `${k} 局棋谱`);
+  const G = [['0', 0, [D.hard.none]], ...['30', '900', '250'].flatMap((k) => Object.entries(D.hard[k]).map(([x, v]) => [k, +x, v]))].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  return [h('div', { class: 'fig-head' }, legend([['var(--teal)', name(30)], ['var(--gen)', name(250)], ['var(--st)', name(900)]], true)),
+    columns(G.map(([k, x, v]) => ({ name: x ? steps(x) : t('untrained', '没训练过'), bars: [{ c: C[k], v, name: x ? name(k) : t('one exam', '一次考试') }] })), true)];
+});
+
 fig('fig-rounds', () => {
   const N = { pe: ['var(--st)', 'new expert records', '新的专家棋谱'], now: ['var(--teal)', 'its own games, played by the improving model', '自己下，用不断变强的模型'], old: ['var(--gen)', 'its own games, played by the starting model', '自己下，一直用最初的模型'], own: ['var(--grey)', 'only its own moves in games it won', '只学自己赢的棋里自己的走法'] };
   const one = (title, rows) => h('div', {}, h('p', { class: 'v1-pt' }, title), lines({ y0: 50, y1: 100, step: 10, aria: title, xs: [0, 1, 2, 3, 4].map((r) => [r / 4, r ? String(r) : t('start', '起点')]), title: (x) => (/\d/.test(x) ? t(`Round ${x}`, `第 ${x} 轮`) : t('Start: 10 records', '起点：10 局棋谱')),

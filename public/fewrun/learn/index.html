@@ -20,6 +20,7 @@
       <a href="../v1/"><span lang="en">V1 draft</span><span lang="zh">V1 草稿</span></a>
       <a href="#forget"><span lang="en">Forgetting</span><span lang="zh">遗忘</span></a>
       <a href="#few"><span lang="en">Few games</span><span lang="zh">少量棋谱</span></a>
+      <a href="#hard"><span lang="en">Harder exam</span><span lang="zh">更难的考试</span></a>
       <a href="#play"><span lang="en">Playing experts</span><span lang="zh">和专家下</span></a>
       <a href="../plan/"><span lang="en">Plan and log</span><span lang="zh">计划与记录</span></a>
     </nav>
@@ -33,7 +34,7 @@
 <main id="top">
   <article>
     <div class="col head">
-      <p class="crumb"><a href="../">← FewRun</a> · <span lang="en">December 31, 2026</span><span lang="zh">2026 年 12 月 31 日</span></p>
+      <p class="crumb"><a href="../">← FewRun</a> · <span lang="en">January 1, 2027</span><span lang="zh">2027 年 1 月 1 日</span></p>
       <h1><span lang="en">Can a language model keep learning new games?</span><span lang="zh">语言模型能持续学会新棋吗？</span></h1>
       <p class="dek"><span lang="en">A model learns a board game with a changed rule from a few dozen games. Then the rule changes again.</span><span lang="zh">让模型用几十局棋学会一种改过规则的棋，然后再换一次规则。</span></p>
     </div>
@@ -73,11 +74,30 @@
       <figcaption><span lang="en"><b>Figure 2.</b> Win rate under rule B by training steps. With 30 records, the 640-step point is one run.</span><span lang="zh"><b>图 2.</b> 规则 B 下的胜率随训练步数的变化。30 局棋谱在 640 步的点只有一次训练。</span></figcaption>
     </figure>
     <section class="col">
+      <h2 id="hard"><span lang="en">A stronger expert and a harder exam</span><span lang="zh">更强的专家，更难的考试</span></h2>
+      <p><span lang="en">By now the best learners won more than 90% of their exam games, so the exam had little left to measure. The expert was not strong enough either: it lost eight to nine games in ten to a copy of itself that looked ahead before each move.</span><span lang="zh">最好的学习者在考试里已经赢 90% 以上，这套考试快测不出差别了。专家也不够强：同一个网络，每步先往前搜索，十局里就能赢原来的自己八到九局。</span></p>
+      <p><span lang="en">We are training a new expert in the style of AlphaZero, one network for five rules at once. After five and a half hours, choosing its moves without search, it beats the old experts in most games.</span><span lang="zh">我们正在按 AlphaZero 的方式训练新的专家，一个网络同时学五种规则。训练五个半小时后，不做搜索、直接出招，它对旧专家已经赢多输少。</span></p>
+    </section>
+    <figure class="mid"><div id="fig-pro"></div>
+      <figcaption><span lang="en"><b>Figure 3.</b> Win rate of the new expert against the old ones, both without search. C: every chain needs two liberties. D: chains of odd size need one, chains of even size three.</span><span lang="zh"><b>图 3.</b> 新专家对旧专家的胜率，双方都不搜索。C：每块棋都要两口气。D：奇数个子的棋块要一口气，偶数个子的要三口。</span></figcaption>
+    </figure>
+    <section class="col">
+      <p><span lang="en">The harder exam has eight opponents. The strongest is this new expert after three hours of training. The best learner, which won 92% of the old exam, wins 47% of this one. It beats the two weakest opponents almost always and has not won a game against the two strongest.</span><span lang="zh">新考试有八个对手，最强的是训练了三个小时的新专家。在旧考试里赢 92% 的学习者，在新考试里赢 47%：对最弱的两个几乎全胜，对最强的两个一局没赢。</span></p>
+      <p><span lang="en">The harder exam agrees with the first: what counts is practice. At the same number of steps, 30 records do as well as 900. Three times the steps lift the win rate from 30% to 47%, and 250 records get almost as far.</span><span lang="zh">新考试和旧考试的结论一致：关键是练了多少。步数相同，30 局和 900 局一样好。步数加到三倍，胜率从 30% 升到 47%；只有 250 局棋谱，也能走到差不多的地方。</span></p>
+    </section>
+    <figure class="mid"><div id="fig-hard"></div>
+      <figcaption><span lang="en"><b>Figure 4.</b> Win rate in the harder exam under rule B. Trained players: the mean of two training runs, 192 games each.</span><span lang="zh"><b>图 4.</b> 规则 B 下新考试的胜率。训练过的每组是两次训练的平均，每次考 192 局。</span></figcaption>
+    </figure>
+    <section class="col">
+      <p><span lang="en">Win rates need many games, so we also compare move by move. At 255 undecided positions we ask how much winning chance the model's move gives up against the expert's. Without training it is 17 points per move. The best learner gives up 7.</span><span lang="zh">胜率要下很多局才准，所以我们也逐步比较。在 255 个胜负未定的局面上，看模型的走法比专家的走法少了多少胜率：没训练过的模型每步少 17 个点，最好的学习者少 7 个点。</span></p>
+      <p><span lang="en">A stronger expert is not a better teacher at the same amount of practice: 900 of its games give 25%, against 30% from the old expert. Showing the model the expert's full spread of likely moves, and not only the move it played, does worse still, at 17%.</span><span lang="zh">练习量相同时，更强的专家并不是更好的老师：学它的 900 局，胜率是 25%，学旧专家的是 30%。如果不只给它看专家走的那一步，而是让它学专家对各种走法的整个概率分布，结果更差，是 17%。</span></p>
+    </section>
+    <section class="col">
       <h2 id="play"><span lang="en">Playing the experts, or reading their games</span><span lang="zh">和专家下，还是看专家的棋谱</span></h2>
       <p><span lang="en">People get strong partly by playing stronger players. Expert records show positions the experts reach. A learner's own games show the positions it reaches itself, so in theory they should teach more. We tested this over four rounds. In each round the learner gets 60 new games and trains on everything so far.</span><span lang="zh">人变强，一部分靠和更强的人下。专家棋谱里都是专家会走到的局面，自己下的棋里才是自己会走到的局面，所以按理说自己下应该学得更多。我们做了四轮来检验：每轮给学习者 60 局新棋，再用到目前为止的所有棋训练。</span></p>
     </section>
     <figure class="wide"><div id="fig-rounds"></div>
-      <figcaption><span lang="en"><b>Figure 3.</b> Win rate under rule B after each round. New expert records are the same line in both panels.</span><span lang="zh"><b>图 3.</b> 每一轮之后在规则 B 下的胜率。「新的专家棋谱」在两张图里是同一条线。</span></figcaption>
+      <figcaption><span lang="en"><b>Figure 5.</b> Win rate under rule B after each round. New expert records are the same line in both panels.</span><span lang="zh"><b>图 5.</b> 每一轮之后在规则 B 下的胜率。「新的专家棋谱」在两张图里是同一条线。</span></figcaption>
     </figure>
     <section class="col">
       <p><span lang="en">New records stay ahead: 91% after four rounds. Playing with an expert who names the right move at each position reaches 89%, and learning the winner's moves 87%. Learning only its own moves from games it won stalls at 77%. What play teaches comes mostly from the experts' moves.</span><span lang="zh">新棋谱一直领先，四轮后是 91%。自己下、由专家指出每个局面的正确走法，到 89%；学赢家的走法，到 87%。只学自己赢的棋里自己的走法，停在 77%。对局教会它的东西，主要来自专家的走法。</span></p>
@@ -89,7 +109,7 @@
       <p><span lang="en">Here there are no experts to copy. The learner plays 240 games a round and studies its own moves, giving more weight to games that went better than usual. As a control, the same weights are shuffled between the games. After 720 games the two differ by half a point, with an interval from −2 to 3.</span><span lang="zh">这里没有专家可以模仿。学习者每轮下 240 局，学自己的走法，下得比平时好的局权重更高。对照组用同样的权重，但在各局之间打乱。720 局之后，两组只差半个点，区间是 −2 到 3。</span></p>
     </section>
     <figure class="mid"><div id="fig-outcome"></div>
-      <figcaption><span lang="en"><b>Figure 4.</b> Win rate under rule B when the learner only sees its own games and their results.</span><span lang="zh"><b>图 4.</b> 学习者只能看到自己的棋和输赢时，在规则 B 下的胜率。</span></figcaption>
+      <figcaption><span lang="en"><b>Figure 6.</b> Win rate under rule B when the learner only sees its own games and their results.</span><span lang="zh"><b>图 6.</b> 学习者只能看到自己的棋和输赢时，在规则 B 下的胜率。</span></figcaption>
     </figure>
     <section class="col">
       <p><span lang="en">This is one simple form of reinforcement learning. Others may work.</span><span lang="zh">这只是强化学习的一种简单做法，别的做法也许有效。</span></p>
@@ -97,18 +117,18 @@
       <p><span lang="en">The weights can also stay fixed while the model keeps notes. Notes it wrote itself did not help. Notes written for it by a stronger model from expert games gave 43% against 38% without, which is within the noise.</span><span lang="zh">也可以不改权重，让模型记笔记。它自己写的笔记没有用。由更强的模型看过专家棋谱后替它写的笔记，胜率是 43%，没有笔记是 38%，差距在噪声以内。</span></p>
     </section>
     <figure class="mid"><div id="fig-notes"></div>
-      <figcaption><span lang="en"><b>Figure 5.</b> Win rate under rule B with fixed weights and notes, thinking before each move, and with trained weights, answering at once.</span><span lang="zh"><b>图 5.</b> 规则 B 下的胜率：前四组权重不变、只带笔记，每步先思考；最后一组训练过权重，直接出招。</span></figcaption>
+      <figcaption><span lang="en"><b>Figure 7.</b> Win rate under rule B with fixed weights and notes, thinking before each move, and with trained weights, answering at once.</span><span lang="zh"><b>图 7.</b> 规则 B 下的胜率：前四组权重不变、只带笔记，每步先思考；最后一组训练过权重，直接出招。</span></figcaption>
     </figure>
     <section class="col">
       <p><span lang="en">We also gave a larger model, DeepSeek-V4.1-Flash, 100 games against the experts or itself and let it rewrite its notes. The better of two runs won 29 of 72 exam games, against 35 without notes. Good notes did carry over to this model: with the ones written for it, it won 61 of 72 under the earlier exam rule, against 20 without. So notes can hold what is needed, but the model did not find it by itself.</span><span lang="zh">我们还让更大的模型 DeepSeek-V4.1-Flash 下 100 局，对手是专家或它自己，边下边改写笔记。两次运行中较好的一次，考试 72 局赢 29 局，没有笔记时赢 35 局。好笔记对它是有用的：带上别人替它写的笔记，在之前的考试规则下 72 局赢 61 局，没有笔记只赢 20 局。所以笔记装得下需要的东西，只是它自己没有找到。</span></p>
       <p><span lang="en">Once the weights are trained, thinking before a move makes the model worse, by 7 to 14 points.</span><span lang="zh">权重训练过之后，出招前先思考反而更差，低 7 到 14 个点。</span></p>
     </section>
     <figure class="mid"><div id="fig-think"></div>
-      <figcaption><span lang="en"><b>Figure 6.</b> Trained players under rule B, answering at once (384 games) and after thinking (192 games). One run each.</span><span lang="zh"><b>图 6.</b> 训练过的模型在规则 B 下的胜率：直接出招（384 局）和先思考（192 局）。每组一次训练。</span></figcaption>
+      <figcaption><span lang="en"><b>Figure 8.</b> Trained players under rule B, answering at once (384 games) and after thinking (192 games). One run each.</span><span lang="zh"><b>图 8.</b> 训练过的模型在规则 B 下的胜率：直接出招（384 局）和先思考（192 局）。每组一次训练。</span></figcaption>
     </figure>
     <section class="col">
       <h2 id="limits"><span lang="en">What this does not show yet</span><span lang="zh">还不能说明什么</span></h2>
-      <p><span lang="en">This is one small board game with two rules, one model for the weight-changing methods and two runs per setting. Two rules in a row are a short test of memory. The next step is a longer sequence of rules, to see whether rehearsing its own games still holds. The <a href="../plan/">plan and the full log</a> are on their own page.</span><span lang="zh">这里只有一种小棋盘的棋、两种规则，改权重的方法只试了一个模型，每种设置训练两次。连续学两种规则，对记忆的考验还很短。下一步是更长的规则序列，看自己下棋来复习还管不管用。<a href="../plan/">计划和完整记录</a>在另一页。</span></p>
+      <p><span lang="en">This is one small board game with two rules, one model for the weight-changing methods and two runs per setting. Two rules in a row are a short test of memory. A sequence of five rules is running now, to see whether rehearsing its own games still holds. The <a href="../plan/">plan and the full log</a> are on their own page.</span><span lang="zh">这里只有一种小棋盘的棋、两种规则，改权重的方法只试了一个模型，每种设置训练两次。连续学两种规则，对记忆的考验还很短。现在正在跑连续五种规则的实验，看自己下棋来复习还管不管用。<a href="../plan/">计划和完整记录</a>在另一页。</span></p>
     </section>
   </article>
 </main>
